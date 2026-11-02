@@ -3,6 +3,7 @@ import {
   predictionEngine,
   profileService,
   questRecommender,
+  tasteBreakdown,
   type CheckIn,
   type QuestFeedback,
   type RecommenderState,
@@ -30,6 +31,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     useState<AppStateValue['lastReaction']>(null)
 
   const quests = useMemo(() => questRecommender.rank(recommender), [recommender])
+  const taste = useMemo(() => tasteBreakdown(recommender), [recommender])
 
   const setVerdict = useCallback((predictionId: string, verdict: Verdict) => {
     setCheckIn((prev) => ({ ...prev, [predictionId]: verdict }))
@@ -75,6 +77,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       score,
       resetCheckIn,
       quests,
+      taste,
+      questFeedback: recommender.feedback,
       reactToQuest,
       lastReaction,
     }),
@@ -87,6 +91,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       score,
       resetCheckIn,
       quests,
+      taste,
+      recommender.feedback,
       reactToQuest,
       lastReaction,
     ],

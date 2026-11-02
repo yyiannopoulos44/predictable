@@ -2,6 +2,9 @@ import { CATEGORIES, QUESTS, USER, type Quest, type QuestFeedback } from '../dat
 import { clamp } from './random'
 import type { QuestRecommender, RankedQuest, RecommenderState } from './types'
 
+/** Below this the ranking is not really recommending the quest at all. */
+const LOW_MATCH = 0.42
+
 /** What each half of the score is worth. They sum to 1. */
 const WEIGHTS = {
   appeal: 0.28,
@@ -40,7 +43,8 @@ const comfort = (quest: Quest) => 1 - (quest.disruption - 1) / 2
 function explain(
   quest: Quest,
   state: RecommenderState,
-  parts: { category: number; tags: number; comfort: number },
+  parts: { appeal: number; category: number; tags: number; comfort: number },
+  score: number,
 ): string {
   const reaction = state.feedback[quest.id]
   if (reaction === 'done') return 'You already did this one today.'
@@ -48,14 +52,33 @@ function explain(
   if (reaction === 'less') return 'You asked for fewer like this.'
   if (reaction === 'skipped') return 'You skipped this, so it dropped back.'
 
-  const top = (['category', 'tags', 'comfort'] as const).reduce((a, b) =>
-    parts[a] >= parts[b] ? a : b,
+  // Down here nothing in the profile is actually arguing for it; saying it
+  // suits you would be a lie the user can check against the ranking.
+  if (score < LOW_MATCH)
+    return 'Furthest from your usual — here if you want a jolt.'
+
+  // Compare what each part actually contributed, not its raw value: comfort
+  // is a flat 1 for every easy quest, so unweighted it would always win and
+  // half the list would carry the same sentence.
+  const contribution = {
+    appeal: WEIGHTS.appeal * parts.appeal,
+    category: WEIGHTS.category * parts.category,
+    tags: WEIGHTS.tags * parts.tags,
+    comfort: WEIGHTS.comfort * parts.comfort,
+  }
+  const top = (['appeal', 'category', 'tags', 'comfort'] as const).reduce(
+    (a, b) => (contribution[a] >= contribution[b] ? a : b),
   )
+
   if (top === 'category') return `You tend to go for ${quest.category} ones.`
   if (top === 'comfort')
     return quest.disruption === 1
       ? 'Small enough that you will actually do it.'
       : 'A real change of plan, and you have been up for those.'
+  if (top === 'appeal')
+    return quest.baseAppeal >= 0.6
+      ? 'This one works for almost everybody.'
+      : 'No strong signal either way — call it a coin toss.'
   const strongest = [...quest.tags].sort(
     (a, b) => (state.tagAffinity[b] ?? 0.5) - (state.tagAffinity[a] ?? 0.5),
   )[0]
@@ -74,12 +97,13 @@ export const questRecommender: QuestRecommender = {
   rank(state) {
     const ranked: RankedQuest[] = QUESTS.map((quest) => {
       const parts = {
+        appeal: quest.baseAppeal,
         category: state.taste[quest.category] ?? 0.5,
         tags: meanTagAffinity(quest, state.tagAffinity),
         comfort: comfort(quest),
       }
       const base =
-        WEIGHTS.appeal * quest.baseAppeal +
+        WEIGHTS.appeal * parts.appeal +
         WEIGHTS.category * parts.category +
         WEIGHTS.tags * parts.tags +
         WEIGHTS.comfort * parts.comfort
@@ -87,7 +111,7 @@ export const questRecommender: QuestRecommender = {
       const reaction = state.feedback[quest.id]
       const score = clamp(base + (reaction ? FEEDBACK_SHIFT[reaction] : 0))
 
-      return { quest, score, why: explain(quest, state, parts) }
+      return { quest, score, why: explain(quest, state, parts, score) }
     })
 
     // Ties broken by id so the order never wobbles between renders.

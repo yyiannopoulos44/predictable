@@ -3,6 +3,18 @@ import type { ProfileService } from './types'
 
 const DAY = 24 * 60 * 60 * 1000
 
+/**
+ * The history keeps the day's mean confidence and how many were defied, which
+ * is enough to rebuild the score the engine gives a live day.
+ */
+function predictabilityOf(d: { total: number; defied: number; avgConfidence: number }) {
+  return Math.round(
+    ((d.total - d.defied) * d.avgConfidence +
+      d.defied * (100 - d.avgConfidence)) /
+      Math.max(1, d.total),
+  )
+}
+
 /** "Yesterday", "Mon", … — short enough for a row label. */
 function labelFor(date: Date, daysAgo: number): string {
   if (daysAgo === 0) return 'Today'
@@ -27,7 +39,12 @@ export const profileService: ProfileService = {
     const now = Date.now()
     return HISTORY.map((record) => {
       const date = new Date(now - record.daysAgo * DAY)
-      return { ...record, date, label: labelFor(date, record.daysAgo) }
+      return {
+        ...record,
+        date,
+        label: labelFor(date, record.daysAgo),
+        predictability: predictabilityOf(record),
+      }
     })
   },
 
@@ -36,16 +53,7 @@ export const profileService: ProfileService = {
   },
 
   averagePredictability() {
-    // The history keeps the day's mean confidence and how many were defied,
-    // which is enough to rebuild the same score the engine gives a live day.
-    const total = HISTORY.reduce(
-      (sum, d) =>
-        sum +
-        ((d.total - d.defied) * d.avgConfidence +
-          d.defied * (100 - d.avgConfidence)) /
-          d.total,
-      0,
-    )
+    const total = HISTORY.reduce((sum, d) => sum + predictabilityOf(d), 0)
     return Math.round(total / Math.max(1, HISTORY.length))
   },
 

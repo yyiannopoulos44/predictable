@@ -1,5 +1,6 @@
 import { createContext } from 'react'
 import type {
+  Category,
   CheckIn,
   DayScore,
   Prediction,
@@ -23,6 +24,10 @@ export type AppStateValue = {
   resetCheckIn: () => void
 
   quests: RankedQuest[]
+  /** Category affinity as it stands now, strongest first. */
+  taste: { category: Category; value: number }[]
+  /** Every reaction so far, so each card can show its own state. */
+  questFeedback: Record<string, QuestFeedback>
   reactToQuest: (questId: string, feedback: QuestFeedback) => void
   /** Set when the last reaction moved a quest, for the "it moved" note. */
   lastReaction: {

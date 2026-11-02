@@ -1,10 +1,154 @@
-import { Placeholder } from '../components/Placeholder'
+import { Card } from '../components/Card'
+import { Meter } from '../components/Meter'
+import {
+  CATEGORY_LABELS,
+  SAMPLE_DATA_NOTICE,
+  profileService,
+} from '../services'
+import { useAppState } from '../store/useAppState'
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-border bg-surface px-3 py-3">
+      <div className="text-[20px] leading-none font-semibold tabular-nums">
+        {value}
+      </div>
+      <div className="mt-1.5 text-[11px] leading-tight text-muted">{label}</div>
+    </div>
+  )
+}
+
+/** Fourteen days of predictability, oldest on the left. */
+function HistoryChart() {
+  const history = [...profileService.history()].reverse()
+  const average = profileService.averagePredictability()
+
+  return (
+    <Card>
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-[13px] font-semibold">How predictable you were</h2>
+        <span className="text-[11px] text-muted tabular-nums">
+          avg {average}
+        </span>
+      </div>
+
+      <div className="relative mt-4 flex h-24 items-end gap-[3px]">
+        {/* The average, so a bar can be read against something. */}
+        <div
+          className="absolute inset-x-0 border-t border-dashed border-border"
+          style={{ bottom: `${average}%` }}
+          aria-hidden
+        />
+        {history.map((day) => (
+          <div
+            key={day.daysAgo}
+            className="relative flex-1 rounded-t-[3px] bg-accent"
+            style={{ height: `${day.predictability}%` }}
+            title={`${day.label}: ${day.predictability} predictable`}
+          />
+        ))}
+      </div>
+
+      <div className="mt-2 flex justify-between text-[10px] text-muted">
+        <span>{history[0]?.label}</span>
+        <span>{history[history.length - 1]?.label}</span>
+      </div>
+      <p className="mt-3 border-t border-border pt-3 text-[12px] leading-relaxed text-muted">
+        Lower is better: a short bar is a day the model did not see coming.
+      </p>
+    </Card>
+  )
+}
 
 export function You() {
+  const { taste, score } = useAppState()
+  const me = profileService.summary()
+  const insights = profileService.insights()
+
   return (
-    <Placeholder
-      title="You"
-      note="Your streak, your habits, and what the model thinks it knows."
-    />
+    <div className="flex min-h-full flex-col gap-4 px-5 pt-5 pb-8">
+      <header className="flex items-center gap-3">
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-[15px] font-bold text-accent-ink">
+          {me.name.slice(0, 2).toUpperCase()}
+        </span>
+        <div>
+          <h1 className="text-[20px] leading-tight font-semibold tracking-tight">
+            {me.name}
+          </h1>
+          <p className="text-[13px] text-muted">
+            {me.handle} · {me.daysTracked} days tracked
+          </p>
+        </div>
+      </header>
+
+      <div className="grid grid-cols-3 gap-2">
+        <Stat
+          label="Day streak"
+          value={`${score ? score.streakAfter : me.streak}`}
+        />
+        <Stat label="Best streak" value={`${me.bestStreak}`} />
+        <Stat
+          label="Proved wrong, all time"
+          value={`${Math.round(me.defyRate * 100)}%`}
+        />
+      </div>
+
+      <HistoryChart />
+
+      <section>
+        <h2 className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
+          What it thinks it knows
+        </h2>
+        <ul className="mt-2 space-y-2">
+          {insights.map((insight) => (
+            <li
+              key={insight.id}
+              className="rounded-2xl border border-border bg-surface p-3.5"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="text-[14px] leading-snug font-semibold">
+                  {insight.label}
+                </h3>
+                <span className="shrink-0 text-[11px] text-muted tabular-nums">
+                  {Math.round(insight.strength * 100)}%
+                </span>
+              </div>
+              <p className="mt-1 text-[12px] leading-relaxed text-muted">
+                {insight.detail}
+              </p>
+              <Meter value={insight.strength * 100} className="mt-2.5 h-1" />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2 className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
+          What you go for
+        </h2>
+        <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+          Shifts every time you react to a side quest.
+        </p>
+        <Card className="mt-2">
+          <ul className="space-y-2.5">
+            {taste.map(({ category, value }) => (
+              <li key={category} className="flex items-center gap-3">
+                <span className="w-20 shrink-0 text-[12px] font-medium">
+                  {CATEGORY_LABELS[category]}
+                </span>
+                <Meter value={value * 100} tone="bg-accent-ink" className="h-1.5" />
+                <span className="w-8 shrink-0 text-right text-[11px] text-muted tabular-nums">
+                  {Math.round(value * 100)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </section>
+
+      <p className="mt-auto pt-2 text-center text-[12px] leading-relaxed text-muted">
+        {SAMPLE_DATA_NOTICE}
+      </p>
+    </div>
   )
 }

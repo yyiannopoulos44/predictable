@@ -1,0 +1,100 @@
+import { Card } from './Card'
+import { CategoryChip } from './CategoryChip'
+import type { QuestFeedback, RankedQuest } from '../services'
+
+type Props = {
+  rank: number
+  ranked: RankedQuest
+  reaction: QuestFeedback | undefined
+  onReact: (feedback: QuestFeedback) => void
+}
+
+const DISRUPTION_LABEL = ['', 'easy', 'a push', 'a real break'] as const
+
+export function QuestCard({ rank, ranked, reaction, onReact }: Props) {
+  const { quest, why } = ranked
+  const done = reaction === 'done'
+
+  return (
+    <Card className={done ? 'opacity-60' : undefined}>
+      <div className="flex items-start gap-3">
+        <span
+          className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface-2 text-[12px] font-bold tabular-nums"
+          aria-label={`Ranked ${rank}`}
+        >
+          {rank}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3
+            className={`text-[16px] leading-snug font-semibold ${done ? 'line-through' : ''}`}
+          >
+            {quest.title}
+          </h3>
+          <p className="mt-1 text-[13px] leading-relaxed text-muted">
+            {quest.blurb}
+          </p>
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] text-muted">
+            <CategoryChip category={quest.category} />
+            <span>{quest.effort === 0 ? 'no time' : `${quest.effort} min`}</span>
+            <span aria-hidden>·</span>
+            <span>{DISRUPTION_LABEL[quest.disruption]}</span>
+          </div>
+
+          <p className="mt-2.5 border-l-2 border-accent pl-2.5 text-[12px] leading-relaxed text-muted">
+            {why}
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-3 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => onReact('done')}
+          aria-pressed={done}
+          className={`flex-1 rounded-xl px-3 py-2 text-[13px] font-semibold transition-all active:scale-[0.98] ${
+            done
+              ? 'bg-win-soft text-win'
+              : 'bg-accent text-accent-fg hover:opacity-90'
+          }`}
+        >
+          {done ? 'Done today' : 'Did it'}
+        </button>
+        <button
+          type="button"
+          onClick={() => onReact('more')}
+          aria-pressed={reaction === 'more'}
+          aria-label="More quests like this"
+          className={`rounded-xl border px-3 py-2 text-[13px] font-semibold transition-all active:scale-[0.98] ${
+            reaction === 'more'
+              ? 'border-accent-ink bg-accent-soft text-accent-ink'
+              : 'border-border bg-surface-2 text-muted hover:text-text'
+          }`}
+        >
+          More
+        </button>
+        <button
+          type="button"
+          onClick={() => onReact('less')}
+          aria-pressed={reaction === 'less'}
+          aria-label="Fewer quests like this"
+          className={`rounded-xl border px-3 py-2 text-[13px] font-semibold transition-all active:scale-[0.98] ${
+            reaction === 'less'
+              ? 'border-lose bg-lose-soft text-lose'
+              : 'border-border bg-surface-2 text-muted hover:text-text'
+          }`}
+        >
+          Less
+        </button>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onReact('skipped')}
+        className="mt-2 w-full text-right text-[12px] font-medium text-muted"
+      >
+        {reaction === 'skipped' ? 'Skipped' : 'Not today'}
+      </button>
+    </Card>
+  )
+}

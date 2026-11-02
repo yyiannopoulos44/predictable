@@ -91,8 +91,15 @@ export interface ProfileService {
     defyRate: number
     daysTracked: number
   }
-  /** Newest first, with the offsets resolved against today. */
-  history(): (DayRecord & { date: Date; label: string })[]
+  /**
+   * Newest first, with the offsets resolved against today and each day
+   * rescored on the same 0–100 scale a live day uses.
+   */
+  history(): (DayRecord & {
+    date: Date
+    label: string
+    predictability: number
+  })[]
   insights(): Insight[]
   crew(): CrewMember[]
   /**

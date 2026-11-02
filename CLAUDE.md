@@ -88,6 +88,12 @@ src/
   slots, so the service has something to choose and tomorrow differs from
   today. Each seed carries weighted `signals` that sum to 1 — those are the
   "why" the user gets to read.
+- **The recommender has to be seen moving.** Reacting to a quest prints where
+  it went ("#1 to #12") and shifts the taste bars on the You screen. A
+  reordering nobody notices is indistinguishable from a static list.
+- **Never claim a quest suits the user when it does not.** Below `LOW_MATCH`
+  the explanation says so outright; the ranking is on screen, so a flattering
+  reason there is a lie the user can check.
 - **The "why" is never hidden.** Every prediction card can open its evidence:
   the weighted signals and what would count as proving it wrong. A confidence
   number with no reasoning behind it is the thing this app is arguing against.
@@ -109,7 +115,8 @@ src/
       predictions, the check-in and the recommender state.
 - [x] **5. Check-in + Results** — marking each prediction, the weighted
       score, and the line-by-line breakdown with a "surprise" per row.
-- [ ] 6. Quests + Crew + You.
+- [x] **6. Quests + Crew + You** — the recommender made visible, the crew
+      board, and the profile with history, insights and the taste bars.
 - [ ] 7. Polish, light/dark pass, final check.
 
 ## Running it
