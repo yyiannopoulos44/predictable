@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: the <html> element carries `.dark`. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --p-bg: #f7f7fb;
+  --p-surface: #ffffff;
+  --p-surface-2: #f1f0f7;
+  --p-border: #e4e2ee;
+  --p-text: #16141f;
+  --p-muted: #6b6880;
+  --p-accent: #6d4aff;
+  --p-accent-soft: #ece7ff;
+  --p-accent-fg: #ffffff;
+  --p-win: #1f7a43;
+  --p-win-soft: #dcf5e6;
+  --p-lose: #b4430c;
+  --p-lose-soft: #fdeade;
+}
+
+.dark {
+  --p-bg: #0e0d13;
+  --p-surface: #17161f;
+  --p-surface-2: #1f1e2a;
+  --p-border: #2b2937;
+  --p-text: #f4f3f8;
+  --p-muted: #9b98ad;
+  --p-accent: #8b6bff;
+  --p-accent-soft: #241f3d;
+  --p-accent-fg: #0e0d13;
+  --p-win: #6ee7a0;
+  --p-win-soft: #10281c;
+  --p-lose: #fdba74;
+  --p-lose-soft: #2c1a10;
+}
+
+/* `inline` keeps the var reference in the utility, so colors flip with .dark */
+@theme inline {
+  --color-bg: var(--p-bg);
+  --color-surface: var(--p-surface);
+  --color-surface-2: var(--p-surface-2);
+  --color-border: var(--p-border);
+  --color-text: var(--p-text);
+  --color-muted: var(--p-muted);
+  --color-accent: var(--p-accent);
+  --color-accent-soft: var(--p-accent-soft);
+  --color-accent-fg: var(--p-accent-fg);
+  --color-win: var(--p-win);
+  --color-win-soft: var(--p-win-soft);
+  --color-lose: var(--p-lose);
+  --color-lose-soft: var(--p-lose-soft);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+}
+
+html {
+  background-color: var(--p-bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--p-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hide scrollbars inside the phone frame without losing scrollability. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

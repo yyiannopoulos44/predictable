@@ -1,0 +1,81 @@
+# Predictable
+
+A mobile app mockup for a university assignment. An AI predicts three things
+you will do today; your job is to prove it wrong.
+
+- **Audience:** 18–26.
+- **Deliverable:** an interactive mockup that looks and behaves like a real
+  app, is understandable to a first-time user with no explanation, and can grow
+  over the semester.
+- **Language:** the app's UI is English. Talk to the user in Greek.
+
+## The two mechanics the assignment requires
+
+1. **Predictive model** — daily predictions, each with a confidence percentage
+   and a plain-language reason for why the model believes it.
+2. **Recommender system** — side quests whose order changes in response to
+   user feedback.
+
+Both are mocked today, but they live behind service interfaces so a real model
+can replace them without touching a single screen.
+
+## Stack
+
+React 19 · TypeScript · Vite 8 · Tailwind CSS 4. No router — screen state in
+`App.tsx` stands in for one, which keeps every transition visible in one place.
+
+## Layout
+
+```
+src/
+  App.tsx          screen state, the stand-in router
+  navigation.ts    ScreenId / TabId, the bottom-bar tabs
+  index.css        theme tokens for light and dark
+  components/      shell, nav, shared UI
+  screens/         Onboarding, Today, CheckIn, Results, Quests, Crew, You
+  data/            all sample data, typed
+  services/        prediction + recommendation logic behind interfaces
+  theme/           light/dark/system provider
+```
+
+## Rules
+
+- **Mobile first.** The shell is a phone-width frame, full-bleed on a phone and
+  a centered device on desktop so it still reads as mobile in a presentation.
+- **Light and dark both work.** Colors come from the tokens in `index.css`
+  (`bg-surface`, `text-muted`, `bg-accent`, …), never hardcoded hex. Dark mode
+  is class-based on `<html>`; the default follows the system.
+- **Sample data is never hidden.** The badge in the header stays visible on
+  every screen.
+- **Screens do not compute.** They read from `src/services`. Services read from
+  `src/data`. Nothing in `screens/` imports from `data/` directly.
+- **Small, clean commits**, one per completed step.
+- No GitHub repo and no push unless the user asks.
+
+## Progress
+
+- [x] **1. Scaffold** — Vite + React + TS + Tailwind, theme provider with
+      light/dark/system, phone-frame shell, bottom navigation, sample-data
+      badge, placeholder screens, `git init`.
+- [ ] 2. `src/data` — sample data, typed.
+- [ ] 3. `src/services` — prediction and recommender behind interfaces.
+- [ ] 4. Onboarding + Today.
+- [ ] 5. Check-in + Results.
+- [ ] 6. Quests + Crew + You.
+- [ ] 7. Polish, light/dark pass, final check.
+
+## Running it
+
+```bash
+npm install
+npm run dev     # http://localhost:5173
+npm run build   # tsc -b && vite build
+```
+
+## History
+
+The original brief referenced an existing `index.html` mockup and `README.md`
+as the source of truth for flows and content. Neither was present in the
+folder, so this project was built from the brief instead. The folder also holds
+an unrelated video-export project; Predictable lives in `predictable/` to keep
+them apart.
