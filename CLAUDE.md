@@ -59,7 +59,14 @@ src/
 - **Sample data is never hidden.** The badge in the header stays visible on
   every screen.
 - **Screens do not compute.** They read from `src/services`. Services read from
-  `src/data`. Nothing in `screens/` imports from `data/` directly.
+  `src/data`. Nothing in `screens/` imports from `data/` directly — the one
+  door in is `src/data/index.ts`.
+- **Sample data stays fresh.** History is stored as `daysAgo` offsets, never as
+  dates, so it cannot go stale however long the project sits.
+- **The pool is bigger than a day needs.** 14 prediction seeds for 3 daily
+  slots, so the service has something to choose and tomorrow differs from
+  today. Each seed carries weighted `signals` that sum to 1 — those are the
+  "why" the user gets to read.
 - **Small, clean commits**, one per completed step.
 - No GitHub repo and no push unless the user asks.
 
@@ -70,7 +77,8 @@ src/
 - [x] **1. Scaffold** — Vite + React + TS + Tailwind, theme provider with
       light/dark/system, phone-frame shell, bottom navigation, sample-data
       badge, placeholder screens, `git init`.
-- [ ] 2. `src/data` — sample data, typed.
+- [x] **2. `src/data`** — domain types plus a pool of 14 predictions, 12
+      quests, crew, a fortnight of history and the model's own insights.
 - [ ] 3. `src/services` — prediction and recommender behind interfaces.
 - [ ] 4. Onboarding + Today.
 - [ ] 5. Check-in + Results.
