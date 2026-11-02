@@ -45,6 +45,12 @@ src/
 - **Light and dark both work.** Colors come from the tokens in `index.css`
   (`bg-surface`, `text-muted`, `bg-accent`, …), never hardcoded hex. Dark mode
   is class-based on `<html>`; the default follows the system.
+- **Warm and earthy, not cool.** Cream paper and warm near-black, gold as the
+  single accent, sage for a win and clay for a loss. Use `accent-ink` rather
+  than `accent` whenever the gold is *text* — the button gold is too light to
+  read as a label on cream.
+- **Never signal with colour alone.** The active tab carries a pill as well as
+  a colour; results should do the same.
 - **Sample data is never hidden.** The badge in the header stays visible on
   every screen.
 - **Screens do not compute.** They read from `src/services`. Services read from

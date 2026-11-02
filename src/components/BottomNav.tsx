@@ -29,12 +29,20 @@ export function BottomNav({ active, onSelect }: Props) {
                 type="button"
                 onClick={() => onSelect(id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex w-full flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${
-                  isActive ? 'text-accent' : 'text-muted hover:text-text'
+                className={`flex w-full flex-col items-center gap-1 py-2 text-[11px] font-medium transition-colors ${
+                  isActive ? 'text-accent-ink' : 'text-muted hover:text-text'
                 }`}
               >
-                <span className="h-[22px] w-[22px]">
-                  <Icon />
+                {/* The pill carries the active state too, so it does not rest
+                    on colour alone. */}
+                <span
+                  className={`grid h-7 w-12 place-items-center rounded-full transition-colors ${
+                    isActive ? 'bg-accent-soft' : 'bg-transparent'
+                  }`}
+                >
+                  <span className="h-[21px] w-[21px]">
+                    <Icon />
+                  </span>
                 </span>
                 {label}
               </button>

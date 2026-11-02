@@ -4,35 +4,37 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --p-bg: #f7f7fb;
-  --p-surface: #ffffff;
-  --p-surface-2: #f1f0f7;
-  --p-border: #e4e2ee;
-  --p-text: #16141f;
-  --p-muted: #6b6880;
-  --p-accent: #6d4aff;
-  --p-accent-soft: #ece7ff;
-  --p-accent-fg: #ffffff;
-  --p-win: #1f7a43;
-  --p-win-soft: #dcf5e6;
-  --p-lose: #b4430c;
-  --p-lose-soft: #fdeade;
+  --p-bg: #f7f2e9;
+  --p-surface: #fffcf6;
+  --p-surface-2: #efe7d9;
+  --p-border: #e1d6c3;
+  --p-text: #2a2118;
+  --p-muted: #736552;
+  --p-accent: #c89050;
+  --p-accent-ink: #8a5f28;
+  --p-accent-soft: #f3e7d2;
+  --p-accent-fg: #2a2118;
+  --p-win: #4a6b43;
+  --p-win-soft: #e6ede0;
+  --p-lose: #a85432;
+  --p-lose-soft: #f7e7de;
 }
 
 .dark {
-  --p-bg: #0e0d13;
-  --p-surface: #17161f;
-  --p-surface-2: #1f1e2a;
-  --p-border: #2b2937;
-  --p-text: #f4f3f8;
-  --p-muted: #9b98ad;
-  --p-accent: #8b6bff;
-  --p-accent-soft: #241f3d;
-  --p-accent-fg: #0e0d13;
-  --p-win: #6ee7a0;
-  --p-win-soft: #10281c;
-  --p-lose: #fdba74;
-  --p-lose-soft: #2c1a10;
+  --p-bg: #16110c;
+  --p-surface: #1f1811;
+  --p-surface-2: #292017;
+  --p-border: #3a2e22;
+  --p-text: #f3eadc;
+  --p-muted: #a4937c;
+  --p-accent: #d9a86c;
+  --p-accent-ink: #d9a86c;
+  --p-accent-soft: #2e2317;
+  --p-accent-fg: #1a1309;
+  --p-win: #a3c28c;
+  --p-win-soft: #1d2417;
+  --p-lose: #e0a17c;
+  --p-lose-soft: #2c1d14;
 }
 
 /* `inline` keeps the var reference in the utility, so colors flip with .dark */
@@ -44,6 +46,7 @@
   --color-text: var(--p-text);
   --color-muted: var(--p-muted);
   --color-accent: var(--p-accent);
+  --color-accent-ink: var(--p-accent-ink);
   --color-accent-soft: var(--p-accent-soft);
   --color-accent-fg: var(--p-accent-fg);
   --color-win: var(--p-win);
