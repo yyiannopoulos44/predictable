@@ -39,7 +39,7 @@ export function AppShell({
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-accent text-[13px] font-bold text-accent-fg">
                 P
               </span>
-              <span className="text-[15px] font-semibold tracking-tight">
+              <span className="font-display text-[17px] font-semibold tracking-tight">
                 Predictable
               </span>
             </div>
@@ -54,7 +54,13 @@ export function AppShell({
           ref={mainRef}
           className="no-scrollbar flex-1 overflow-y-auto overscroll-contain"
         >
-          <div key={scrollKey} className="screen-enter min-h-full">
+          {/* The screen inside must still be able to fill the frame: a plain
+              wrapper gives it no definite height, and every `mt-auto` footer
+              collapses upward. */}
+          <div
+            key={scrollKey}
+            className="screen-enter flex min-h-full flex-col [&>*]:flex-1"
+          >
             {children}
           </div>
         </main>

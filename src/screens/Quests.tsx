@@ -20,7 +20,7 @@ export function Quests() {
   return (
     <div className="flex min-h-full flex-col gap-4 px-5 pt-5 pb-8">
       <header>
-        <h1 className="text-[26px] leading-tight font-semibold tracking-tight">
+        <h1 className="font-display text-[30px] leading-[1.15] font-semibold">
           Side quests
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-muted">

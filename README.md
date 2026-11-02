@@ -38,7 +38,8 @@ Onboarding · Today · Check-in · Results · Quests · Crew · You
 
 ## How it is put together
 
-React 19, TypeScript, Vite and Tailwind CSS 4.
+React 19, TypeScript, Vite and Tailwind CSS 4, with Playfair Display for
+headings.
 
 ```
 src/

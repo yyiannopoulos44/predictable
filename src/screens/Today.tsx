@@ -23,7 +23,7 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
         <p className="text-[12px] font-medium tracking-wide text-muted uppercase">
           {dateLabel(today)}
         </p>
-        <h1 className="mt-1 text-[26px] leading-tight font-semibold tracking-tight">
+        <h1 className="font-display mt-1.5 text-[30px] leading-[1.15] font-semibold">
           Three guesses about
           <br />
           your day.

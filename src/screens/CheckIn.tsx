@@ -22,7 +22,7 @@ export function CheckIn({ onFinish, onCancel }: Props) {
         >
           ‹ Today
         </button>
-        <h1 className="mt-2 text-[26px] leading-tight font-semibold tracking-tight">
+        <h1 className="font-display mt-2 text-[30px] leading-[1.15] font-semibold">
           How did today
           <br />
           actually go?

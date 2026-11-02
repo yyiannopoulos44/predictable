@@ -72,7 +72,7 @@ export function You() {
           {me.name.slice(0, 2).toUpperCase()}
         </span>
         <div>
-          <h1 className="text-[20px] leading-tight font-semibold tracking-tight">
+          <h1 className="font-display text-[23px] leading-tight font-semibold">
             {me.name}
           </h1>
           <p className="text-[13px] text-muted">

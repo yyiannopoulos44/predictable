@@ -36,7 +36,7 @@ export function ScoreRing({ value, label, size = 148 }: Props) {
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
-          <div className="text-[38px] leading-none font-semibold tabular-nums">
+          <div className="font-display text-[42px] leading-none font-semibold tabular-nums">
             {value}
           </div>
           <div className="mt-1 text-[10px] font-semibold tracking-[0.1em] text-muted uppercase">

@@ -35,7 +35,8 @@ How the numbers work:
 
 ## Stack
 
-React 19 · TypeScript · Vite 8 · Tailwind CSS 4. No router — screen state in
+React 19 · TypeScript · Vite 8 · Tailwind CSS 4. Playfair Display from
+Google Fonts for headings; the system sans for everything else. No router — screen state in
 `App.tsx` stands in for one, which keeps every transition visible in one place.
 
 ## Layout
@@ -60,6 +61,10 @@ src/
 - **Light and dark both work.** Colors come from the tokens in `index.css`
   (`bg-surface`, `text-muted`, `bg-accent`, …), never hardcoded hex. Dark mode
   is class-based on `<html>`; the default follows the system.
+- **Serif for headings, sans for everything else.** `font-display` (Playfair
+  Display, falling back to Georgia) carries the wordmark, every screen's h1
+  and the score in the results ring. Body text, labels and data stay sans:
+  Playfair is high contrast and gets fragile below about 20px.
 - **Warm and earthy, not cool.** Cream paper and warm near-black, gold as the
   single accent, sage for a win and clay for a loss. Use `accent-ink` rather
   than `accent` whenever the gold is *text* — the button gold is too light to

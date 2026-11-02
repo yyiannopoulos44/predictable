@@ -4,7 +4,7 @@ import { SampleDataBadge } from '../components/SampleDataBadge'
 import { Meter } from '../components/Meter'
 
 type Step = {
-  title: string
+  title: React.ReactNode
   body: string
   figure: () => React.ReactElement
 }
@@ -78,17 +78,35 @@ function QuestPreview() {
 
 const STEPS: Step[] = [
   {
-    title: 'Every morning,\nwe guess your day.',
+    title: (
+      <>
+        Every morning,
+        <br />
+        we <em className="italic">guess</em> your day.
+      </>
+    ),
     body: 'Three predictions, each with a confidence and the reason behind it. Nothing is hidden from you.',
     figure: PredictionPreview,
   },
   {
-    title: 'Your job is to\nprove us wrong.',
+    title: (
+      <>
+        Your job is to
+        <br />
+        prove us <em className="italic">wrong</em>.
+      </>
+    ),
     body: 'Check in at the end of the day. Breaking a prediction the model was sure about counts for more.',
     figure: VerdictPreview,
   },
   {
-    title: 'Side quests,\nif you need a push.',
+    title: (
+      <>
+        Side quests,
+        <br />
+        if you need a <em className="italic">push</em>.
+      </>
+    ),
     body: 'Small nudges out of your routine. Tell us what you think of them and the list rearranges itself.',
     figure: QuestPreview,
   },
@@ -110,7 +128,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       </div>
 
       <div className="flex flex-1 flex-col justify-center py-8">
-        <h1 className="text-[30px] leading-[1.12] font-semibold tracking-tight whitespace-pre-line">
+        <h1 className="font-display text-[34px] leading-[1.15] font-semibold">
           {current.title}
         </h1>
         <p className="mt-3 text-[14px] leading-relaxed text-muted">
@@ -123,9 +141,9 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 
       <div className="space-y-4">
         <div className="flex justify-center gap-1.5" aria-hidden>
-          {STEPS.map((s, i) => (
+          {STEPS.map((_, i) => (
             <span
-              key={s.title}
+              key={i}
               className={`h-1.5 rounded-full transition-all duration-300 ${
                 i === step ? 'w-6 bg-accent' : 'w-1.5 bg-border'
               }`}
