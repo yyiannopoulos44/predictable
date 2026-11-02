@@ -45,6 +45,7 @@ export default function App() {
 
   return (
     <AppShell
+      scrollKey={screen}
       showHeader={screen !== 'onboarding'}
       nav={
         isTab(screen) ? <BottomNav active={screen} onSelect={goToTab} /> : undefined

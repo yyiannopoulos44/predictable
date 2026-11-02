@@ -1,5 +1,7 @@
 import { Button } from '../components/Button'
-import { Placeholder } from '../components/Placeholder'
+import { PredictionCard } from '../components/PredictionCard'
+import { VerdictToggle } from '../components/VerdictToggle'
+import { useAppState } from '../store/useAppState'
 
 type Props = {
   onFinish: () => void
@@ -7,19 +9,54 @@ type Props = {
 }
 
 export function CheckIn({ onFinish, onCancel }: Props) {
+  const { predictions, checkIn, setVerdict, checkInComplete } = useAppState()
+  const marked = predictions.filter((p) => checkIn[p.id]).length
+
   return (
-    <Placeholder
-      title="Check in"
-      note="Mark each prediction as hit or missed."
-    >
-      <div className="space-y-2">
-        <Button onClick={onFinish} className="w-full">
-          See the verdict
-        </Button>
-        <Button variant="ghost" onClick={onCancel} className="w-full">
-          Back to today
+    <div className="flex min-h-full flex-col gap-5 px-5 pt-5 pb-8">
+      <header>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="text-[13px] font-semibold text-muted"
+        >
+          ‹ Today
+        </button>
+        <h1 className="mt-2 text-[26px] leading-tight font-semibold tracking-tight">
+          How did today
+          <br />
+          actually go?
+        </h1>
+        <p className="mt-2 text-[14px] text-muted">
+          {marked} of {predictions.length} marked.
+        </p>
+      </header>
+
+      <ol className="space-y-3">
+        {predictions.map((prediction) => (
+          <li key={prediction.id}>
+            <PredictionCard prediction={prediction}>
+              <VerdictToggle
+                label={prediction.statement}
+                value={checkIn[prediction.id]}
+                onChange={(verdict) => setVerdict(prediction.id, verdict)}
+              />
+            </PredictionCard>
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-auto space-y-2 pt-2">
+        <Button
+          onClick={onFinish}
+          disabled={!checkInComplete}
+          className="w-full"
+        >
+          {checkInComplete
+            ? 'See the verdict'
+            : `Mark ${predictions.length - marked} more`}
         </Button>
       </div>
-    </Placeholder>
+    </div>
   )
 }

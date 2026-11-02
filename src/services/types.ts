@@ -95,4 +95,9 @@ export interface ProfileService {
   history(): (DayRecord & { date: Date; label: string })[]
   insights(): Insight[]
   crew(): CrewMember[]
+  /**
+   * Mean predictability across the stored history, 0–100, on the same scale
+   * as a single day's score so the two can sit side by side.
+   */
+  averagePredictability(): number
 }

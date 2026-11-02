@@ -70,7 +70,13 @@ src/
   against the *centre* of the gradient, not the edge — `muted` and
   `accent-ink` are tuned to clear AA at the darkest point.
 - **Never signal with colour alone.** The active tab carries a pill as well as
-  a colour; results should do the same.
+  a colour; result rows carry a ✓/✕ glyph as well as sage or clay.
+- **Sage is the user's win, clay is the model's.** Proving a prediction wrong
+  is the good outcome, so `win` marks the defied rows and `lose` the ones the
+  model called correctly. It reads backwards if you think of it as pass/fail.
+- **A new screen opens at the top.** `AppShell` resets the scroll on every
+  screen change; without it a user arriving at the results landed halfway
+  down them.
 - **Sample data is never hidden.** The badge in the header stays visible on
   every screen.
 - **Screens do not compute.** They read from `src/services`. Services read from
@@ -101,7 +107,8 @@ src/
       `profileService`, each behind an interface in `services/types.ts`.
 - [x] **4. Onboarding + Today** — plus the app store that holds the day's
       predictions, the check-in and the recommender state.
-- [ ] 5. Check-in + Results.
+- [x] **5. Check-in + Results** — marking each prediction, the weighted
+      score, and the line-by-line breakdown with a "surprise" per row.
 - [ ] 6. Quests + Crew + You.
 - [ ] 7. Polish, light/dark pass, final check.
 

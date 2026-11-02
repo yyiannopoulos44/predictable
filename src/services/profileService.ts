@@ -35,6 +35,20 @@ export const profileService: ProfileService = {
     return [...INSIGHTS].sort((a, b) => b.strength - a.strength)
   },
 
+  averagePredictability() {
+    // The history keeps the day's mean confidence and how many were defied,
+    // which is enough to rebuild the same score the engine gives a live day.
+    const total = HISTORY.reduce(
+      (sum, d) =>
+        sum +
+        ((d.total - d.defied) * d.avgConfidence +
+          d.defied * (100 - d.avgConfidence)) /
+          d.total,
+      0,
+    )
+    return Math.round(total / Math.max(1, HISTORY.length))
+  },
+
   crew() {
     // Checked in first, then by how much of today they beat.
     return [...CREW].sort((a, b) => {

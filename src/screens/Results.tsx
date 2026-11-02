@@ -1,15 +1,130 @@
 import { Button } from '../components/Button'
-import { Placeholder } from '../components/Placeholder'
+import { Card } from '../components/Card'
+import { ScoreRing } from '../components/ScoreRing'
+import { profileService, type ScoredPrediction } from '../services'
+import { useAppState } from '../store/useAppState'
+
+function Line({ line }: { line: ScoredPrediction }) {
+  const defied = line.verdict === 'defied'
+  return (
+    <li className="flex gap-3 border-b border-border py-3 last:border-0">
+      <span
+        className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-[12px] font-bold ${
+          defied ? 'bg-win-soft text-win' : 'bg-lose-soft text-lose'
+        }`}
+        aria-hidden
+      >
+        {defied ? '✕' : '✓'}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] leading-snug font-medium">
+          {line.prediction.statement}
+        </p>
+        <p className="mt-0.5 text-[12px] text-muted">
+          {defied ? 'Proved wrong' : 'It called it'} · it was{' '}
+          {line.prediction.confidence}% sure
+        </p>
+      </div>
+      <span
+        className={`shrink-0 text-right text-[12px] font-semibold tabular-nums ${
+          defied ? 'text-win' : 'text-muted'
+        }`}
+      >
+        {defied ? `+${line.surprise}` : `${line.surprise}`}
+        <span className="block text-[10px] font-normal text-muted">
+          surprise
+        </span>
+      </span>
+    </li>
+  )
+}
 
 export function Results({ onDone }: { onDone: () => void }) {
+  const { score, resetCheckIn } = useAppState()
+  const average = profileService.averagePredictability()
+
+  if (!score) {
+    return (
+      <div className="flex min-h-full flex-col items-center justify-center gap-4 px-6 text-center">
+        <p className="text-[15px] text-muted">
+          There is nothing to score until you have marked all three.
+        </p>
+        <Button onClick={onDone}>Back to today</Button>
+      </div>
+    )
+  }
+
+  const diff = score.predictability - average
+
   return (
-    <Placeholder
-      title="Results"
-      note="How predictable you turned out to be today."
-    >
-      <Button variant="secondary" onClick={onDone} className="w-full">
-        Done
-      </Button>
-    </Placeholder>
+    <div className="flex min-h-full flex-col gap-5 px-5 pt-5 pb-8">
+      <div className="flex flex-col items-center pt-2 text-center">
+        <ScoreRing value={score.predictability} label="Predictable" />
+        <h1 className="mt-5 text-[28px] leading-tight font-semibold tracking-tight">
+          {score.verdict}
+        </h1>
+        <p className="mt-1.5 max-w-[17rem] text-[14px] leading-relaxed text-muted">
+          {score.blurb}
+        </p>
+      </div>
+
+      <Card>
+        <div className="flex items-center justify-between text-[13px]">
+          <span className="text-muted">Proved wrong today</span>
+          <span className="font-semibold tabular-nums">
+            {score.defied} of {score.total}
+          </span>
+        </div>
+        <div className="mt-2.5 flex items-center justify-between text-[13px]">
+          <span className="text-muted">Your 14-day average</span>
+          <span className="font-semibold tabular-nums">{average}</span>
+        </div>
+        <div className="mt-2.5 flex items-center justify-between text-[13px]">
+          <span className="text-muted">Streak</span>
+          <span className="font-semibold tabular-nums">
+            {score.streakAfter} days
+          </span>
+        </div>
+        <p className="mt-3 border-t border-border pt-3 text-[12px] leading-relaxed text-muted">
+          {diff === 0
+            ? 'Exactly as predictable as usual.'
+            : diff < 0
+              ? `${Math.abs(diff)} points less predictable than your average.`
+              : `${diff} points more predictable than your average.`}
+        </p>
+      </Card>
+
+      <section>
+        <h2 className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
+          Line by line
+        </h2>
+        <ul className="mt-1">
+          {score.lines.map((line) => (
+            <Line key={line.prediction.id} line={line} />
+          ))}
+        </ul>
+        <p className="mt-2 text-[12px] leading-relaxed text-muted">
+          Surprise is how much an outcome went against the model. Breaking
+          something it was 90% sure of is worth far more than breaking a coin
+          flip.
+        </p>
+      </section>
+
+      <div className="mt-auto space-y-2 pt-2">
+        <Button onClick={onDone} className="w-full">
+          Done
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            resetCheckIn()
+            onDone()
+          }}
+          className="w-full"
+        >
+          Clear today and start over
+        </Button>
+      </div>
+    </div>
   )
 }
