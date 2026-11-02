@@ -4,37 +4,41 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --p-bg: #f7f2e9;
-  --p-surface: #fffcf6;
-  --p-surface-2: #efe7d9;
-  --p-border: #e1d6c3;
-  --p-text: #2a2118;
-  --p-muted: #736552;
-  --p-accent: #c89050;
-  --p-accent-ink: #8a5f28;
-  --p-accent-soft: #f3e7d2;
-  --p-accent-fg: #2a2118;
-  --p-win: #4a6b43;
-  --p-win-soft: #e6ede0;
-  --p-lose: #a85432;
-  --p-lose-soft: #f7e7de;
+  --p-bg: #f9f1e4;
+  --p-surface: #fffbf2;
+  --p-surface-2: #f1e5d2;
+  --p-border: #e5d7bf;
+  --p-text: #2b2016;
+  --p-muted: #695739;
+  --p-accent: #ce8f44;
+  --p-accent-ink: #7d5115;
+  --p-accent-soft: #f7e8ce;
+  --p-accent-fg: #2b2016;
+  --p-win: #4f6b3e;
+  --p-win-soft: #e9eedd;
+  --p-lose: #af5228;
+  --p-lose-soft: #f9e6d9;
+  /* Light theme darkens toward the centre, with the deep brown. */
+  --p-bg-centre: rgb(43 32 22 / 0.13);
 }
 
 .dark {
-  --p-bg: #16110c;
-  --p-surface: #1f1811;
-  --p-surface-2: #292017;
-  --p-border: #3a2e22;
-  --p-text: #f3eadc;
-  --p-muted: #a4937c;
-  --p-accent: #d9a86c;
-  --p-accent-ink: #d9a86c;
-  --p-accent-soft: #2e2317;
-  --p-accent-fg: #1a1309;
-  --p-win: #a3c28c;
-  --p-win-soft: #1d2417;
-  --p-lose: #e0a17c;
-  --p-lose-soft: #2c1d14;
+  --p-bg: #17110a;
+  --p-surface: #211810;
+  --p-surface-2: #2b2015;
+  --p-border: #3d2e1f;
+  --p-text: #f5ead8;
+  --p-muted: #ab9679;
+  --p-accent: #e0ac66;
+  --p-accent-ink: #e0ac66;
+  --p-accent-soft: #312315;
+  --p-accent-fg: #1b1308;
+  --p-win: #a8c488;
+  --p-win-soft: #1e2415;
+  --p-lose: #e8a376;
+  --p-lose-soft: #2e1d12;
+  /* Dark theme lifts toward the centre, with the button gold. */
+  --p-bg-centre: rgb(224 172 102 / 0.13);
 }
 
 /* `inline` keeps the var reference in the utility, so colors flip with .dark */
@@ -68,6 +72,15 @@ body {
   font-family: var(--font-sans);
   color: var(--p-text);
   -webkit-font-smoothing: antialiased;
+}
+
+.app-canvas {
+  background-color: var(--p-bg);
+  background-image: radial-gradient(
+    105% 58% at 50% 44%,
+    var(--p-bg-centre) 0%,
+    transparent 72%
+  );
 }
 
 /* Hide scrollbars inside the phone frame without losing scrollability. */

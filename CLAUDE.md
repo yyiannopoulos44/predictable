@@ -49,6 +49,11 @@ src/
   single accent, sage for a win and clay for a loss. Use `accent-ink` rather
   than `accent` whenever the gold is *text* — the button gold is too light to
   read as a label on cream.
+- **The canvas blooms at the centre.** `.app-canvas` lays a radial gradient
+  over the flat background: light darkens toward the deep brown, dark lifts
+  toward the button gold. Because the background moves, check text contrast
+  against the *centre* of the gradient, not the edge — `muted` and
+  `accent-ink` are tuned to clear AA at the darkest point.
 - **Never signal with colour alone.** The active tab carries a pill as well as
   a colour; results should do the same.
 - **Sample data is never hidden.** The badge in the header stays visible on
@@ -60,6 +65,8 @@ src/
 
 ## Progress
 
+- [x] **0. Palette** — warm earthy tokens, centre gradient, AA verified in
+      both themes.
 - [x] **1. Scaffold** — Vite + React + TS + Tailwind, theme provider with
       light/dark/system, phone-frame shell, bottom navigation, sample-data
       badge, placeholder screens, `git init`.

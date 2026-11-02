@@ -17,7 +17,7 @@ type Props = {
 export function AppShell({ children, nav, showHeader = true }: Props) {
   return (
     <div className="min-h-dvh bg-surface-2 sm:grid sm:min-h-dvh sm:place-items-center sm:p-6">
-      <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-bg sm:h-[844px] sm:max-h-[92vh] sm:w-[400px] sm:rounded-[2.25rem] sm:border sm:border-border sm:shadow-2xl">
+      <div className="relative flex h-dvh w-full flex-col app-canvas overflow-hidden sm:h-[844px] sm:max-h-[92vh] sm:w-[400px] sm:rounded-[2.25rem] sm:border sm:border-border sm:shadow-2xl">
         {showHeader && (
           <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
             <div className="flex items-center gap-2">
