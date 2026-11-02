@@ -1,0 +1,98 @@
+import type {
+  CheckIn,
+  CrewMember,
+  DayRecord,
+  Insight,
+  Prediction,
+  Quest,
+  QuestFeedback,
+  TasteProfile,
+  Verdict,
+} from '../data'
+
+/** One prediction, judged. */
+export type ScoredPrediction = {
+  prediction: Prediction
+  verdict: Verdict
+  /** How surprising the outcome was, 0–100. Defying a 94% is a 94. */
+  surprise: number
+}
+
+/** The verdict on a finished day. */
+export type DayScore = {
+  total: number
+  defied: number
+  hit: number
+  /**
+   * 0–100. Weighted by confidence, so defying something the model was sure
+   * about counts for more than defying a coin flip.
+   */
+  predictability: number
+  /** Headline for the results screen. */
+  verdict: string
+  /** One supporting sentence. */
+  blurb: string
+  lines: ScoredPrediction[]
+  streakAfter: number
+}
+
+/**
+ * Everything the recommender personalises against. Held by the app and passed
+ * back in, so the service itself stays stateless and swappable.
+ */
+export type RecommenderState = {
+  taste: TasteProfile
+  tagAffinity: Record<string, number>
+  /** The last reaction per quest, if any. */
+  feedback: Record<string, QuestFeedback>
+}
+
+export type RankedQuest = {
+  quest: Quest
+  /** 0–1. */
+  score: number
+  /** Why it sits where it sits, in words the user can read. */
+  why: string
+}
+
+/**
+ * Swap the implementation and the screens do not change. A real model has to
+ * produce `Prediction`s with a `reason` and weighted `signals`; the UI is
+ * built on the promise that the "why" is always there.
+ */
+export interface PredictionEngine {
+  /** The three predictions for that calendar day. Stable for a given date. */
+  predictionsFor(date: Date): Prediction[]
+  /** Judge a finished check-in. */
+  score(predictions: Prediction[], checkIn: CheckIn, streakBefore: number): DayScore
+}
+
+/** Same contract for the recommender half of the assignment. */
+export interface QuestRecommender {
+  /** The starting profile, before any feedback. */
+  initialState(): RecommenderState
+  /** Best first. */
+  rank(state: RecommenderState): RankedQuest[]
+  /** Returns a new state; never mutates the one passed in. */
+  applyFeedback(
+    state: RecommenderState,
+    questId: string,
+    feedback: QuestFeedback,
+  ): RecommenderState
+}
+
+/** Read-only views the Crew and You screens need. */
+export interface ProfileService {
+  summary(): {
+    name: string
+    handle: string
+    streak: number
+    bestStreak: number
+    defyRate: number
+    daysTracked: number
+  }
+  /** Newest first, with the offsets resolved against today. */
+  history(): (DayRecord & { date: Date; label: string })[]
+  insights(): Insight[]
+  crew(): CrewMember[]
+}

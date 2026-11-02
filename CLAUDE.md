@@ -16,8 +16,22 @@ you will do today; your job is to prove it wrong.
 2. **Recommender system** — side quests whose order changes in response to
    user feedback.
 
-Both are mocked today, but they live behind service interfaces so a real model
-can replace them without touching a single screen.
+Both are mocked today, but they live behind the interfaces in
+`services/types.ts` so a real model can replace them without touching a single
+screen. Two things the UI is built to assume, so any implementation must keep
+them: a prediction always carries a `reason` and weighted `signals`, and the
+recommender is **stateless** — the app holds `RecommenderState` and passes it
+back in, and `applyFeedback` returns a new one rather than mutating it.
+
+How the numbers work:
+
+- **Predictability** is weighted by confidence. Hitting a 94% says more about
+  you than hitting a 55%, and defying that 94% is the bigger upset. A day
+  scores `mean(hit ? confidence : 100 - confidence)`.
+- **Predictions are seeded by the date**, so a given day always returns the
+  same three. A mockup that reshuffles on reload cannot be demonstrated.
+- **Ranking is deterministic**, ties broken by id, so the list never wobbles
+  between renders — only feedback moves it.
 
 ## Stack
 
@@ -79,7 +93,8 @@ src/
       badge, placeholder screens, `git init`.
 - [x] **2. `src/data`** — domain types plus a pool of 14 predictions, 12
       quests, crew, a fortnight of history and the model's own insights.
-- [ ] 3. `src/services` — prediction and recommender behind interfaces.
+- [x] **3. `src/services`** — `predictionEngine`, `questRecommender` and
+      `profileService`, each behind an interface in `services/types.ts`.
 - [ ] 4. Onboarding + Today.
 - [ ] 5. Check-in + Results.
 - [ ] 6. Quests + Crew + You.
