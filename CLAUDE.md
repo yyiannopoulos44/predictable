@@ -47,6 +47,7 @@ src/
   index.css        theme tokens for light and dark
   components/      shell, nav, shared UI
   screens/         Onboarding, Today, CheckIn, Results, Quests, Crew, You
+  store/           the day's state: predictions, check-in, recommender
   data/            all sample data, typed
   services/        prediction + recommendation logic behind interfaces
   theme/           light/dark/system provider
@@ -81,6 +82,9 @@ src/
   slots, so the service has something to choose and tomorrow differs from
   today. Each seed carries weighted `signals` that sum to 1 — those are the
   "why" the user gets to read.
+- **The "why" is never hidden.** Every prediction card can open its evidence:
+  the weighted signals and what would count as proving it wrong. A confidence
+  number with no reasoning behind it is the thing this app is arguing against.
 - **Small, clean commits**, one per completed step.
 - No GitHub repo and no push unless the user asks.
 
@@ -95,7 +99,8 @@ src/
       quests, crew, a fortnight of history and the model's own insights.
 - [x] **3. `src/services`** — `predictionEngine`, `questRecommender` and
       `profileService`, each behind an interface in `services/types.ts`.
-- [ ] 4. Onboarding + Today.
+- [x] **4. Onboarding + Today** — plus the app store that holds the day's
+      predictions, the check-in and the recommender state.
 - [ ] 5. Check-in + Results.
 - [ ] 6. Quests + Crew + You.
 - [ ] 7. Polish, light/dark pass, final check.

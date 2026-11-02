@@ -1,15 +1,68 @@
 import { Button } from '../components/Button'
-import { Placeholder } from '../components/Placeholder'
+import { PredictionCard } from '../components/PredictionCard'
+import { useAppState } from '../store/useAppState'
+
+const dateLabel = (d: Date) =>
+  d.toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
 
 export function Today({ onCheckIn }: { onCheckIn: () => void }) {
+  const { today, predictions, checkInComplete, score } = useAppState()
+
+  const overall = Math.round(
+    predictions.reduce((sum, p) => sum + p.confidence, 0) /
+      Math.max(1, predictions.length),
+  )
+
   return (
-    <Placeholder
-      title="Today"
-      note="Three predictions, each with a confidence and a reason."
-    >
-      <Button onClick={onCheckIn} className="w-full">
-        Check in
-      </Button>
-    </Placeholder>
+    <div className="flex min-h-full flex-col gap-5 px-5 pt-5 pb-8">
+      <header>
+        <p className="text-[12px] font-medium tracking-wide text-muted uppercase">
+          {dateLabel(today)}
+        </p>
+        <h1 className="mt-1 text-[26px] leading-tight font-semibold tracking-tight">
+          Three guesses about
+          <br />
+          your day.
+        </h1>
+        <p className="mt-2 text-[14px] leading-relaxed text-muted">
+          The model is {overall}% sure overall. Your job is to make it wrong.
+        </p>
+      </header>
+
+      <ol className="space-y-3">
+        {predictions.map((prediction) => (
+          <li key={prediction.id}>
+            <PredictionCard prediction={prediction} />
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-auto space-y-2 pt-2">
+        {checkInComplete && score ? (
+          <>
+            <p className="text-center text-[13px] text-muted">
+              You already checked in: {score.defied} of {score.total} proved
+              wrong.
+            </p>
+            <Button variant="secondary" onClick={onCheckIn} className="w-full">
+              Review today
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button onClick={onCheckIn} className="w-full">
+              Check in on today
+            </Button>
+            <p className="text-center text-[12px] text-muted">
+              Mark each one as it happened, or did not.
+            </p>
+          </>
+        )}
+      </div>
+    </div>
   )
 }

@@ -1,0 +1,36 @@
+import { createContext } from 'react'
+import type {
+  CheckIn,
+  DayScore,
+  Prediction,
+  QuestFeedback,
+  RankedQuest,
+  Verdict,
+} from '../services'
+
+export type AppStateValue = {
+  /** The day the app is showing. Fixed for the session. */
+  today: Date
+  predictions: Prediction[]
+  /** What the user has marked so far. Empty until they check in. */
+  checkIn: CheckIn
+  setVerdict: (predictionId: string, verdict: Verdict) => void
+  /** True once every prediction has a verdict. */
+  checkInComplete: boolean
+  /** The verdict on the day, available once the check-in is complete. */
+  score: DayScore | null
+  /** Clears the check-in so the flow can be run again. */
+  resetCheckIn: () => void
+
+  quests: RankedQuest[]
+  reactToQuest: (questId: string, feedback: QuestFeedback) => void
+  /** Set when the last reaction moved a quest, for the "it moved" note. */
+  lastReaction: {
+    questId: string
+    feedback: QuestFeedback
+    from: number
+    to: number
+  } | null
+}
+
+export const AppStateContext = createContext<AppStateValue | null>(null)
