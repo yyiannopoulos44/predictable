@@ -22,8 +22,10 @@ npm run build   # type-check and bundle into dist/
 npm run build:standalone
 ```
 
-Produces `standalone/index.html`: one self-contained file, about 290 KB, with
-the CSS and JavaScript inlined. Open it from anywhere — a USB stick, a shared
+Produces `Predictable.html` in the project root: one self-contained file,
+about 290 KB, with the CSS and JavaScript inlined. It is deliberately not
+called `index.html` — the source and the `dist/` build already use that name,
+and opening the wrong one shows a blank page. Open it from anywhere — a USB stick, a shared
 drive, a machine with no Node installed.
 
 The ordinary `dist/` build does **not** work this way. A browser refuses to

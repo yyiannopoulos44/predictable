@@ -140,7 +140,7 @@ src/
 npm install
 npm run dev              # http://localhost:5173
 npm run build            # tsc -b && vite build  -> dist/
-npm run build:standalone # one self-contained HTML -> standalone/
+npm run build:standalone # one self-contained HTML -> Predictable.html
 ```
 
 **Opening the HTML directly never works for the dev build.** `index.html` is

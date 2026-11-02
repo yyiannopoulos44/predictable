@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "build:standalone": "tsc -b && vite build --config vite.config.standalone.ts"
+    "build:standalone": "tsc -b && vite build --config vite.config.standalone.ts && mv standalone/index.html Predictable.html && rm -rf standalone"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
