@@ -1,32 +1,57 @@
-# React + TypeScript + Vite
+# Predictable
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An AI predicts three things you will do today. Your job is to prove it wrong.
 
-Currently, two official plugins are available:
+A mobile-first interactive mockup, built for a university project. Everything
+on screen is sample data — no model is running and no data is collected.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Running it
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev     # http://localhost:5173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+```bash
+npm run build   # type-check and bundle
+```
+
+It is designed for a phone. On a desktop browser it renders inside a
+phone-shaped frame; narrow the window below 640px and it goes full screen.
+
+## The two mechanics
+
+**Predictive model.** Each day brings three predictions, each with a
+confidence and the reasoning behind it. Opening a card shows the weighted
+signals the call was built from and what would count as breaking it. The
+day's score is weighted by confidence: breaking a prediction the model was
+90% sure of counts for far more than breaking a coin flip.
+
+**Recommender system.** Side quests are ranked against a taste profile. React
+to one and the list reorders in front of you — the app says where the quest
+moved to and why — and the underlying profile shifts with it, which you can
+watch on the You screen.
+
+## Screens
+
+Onboarding · Today · Check-in · Results · Quests · Crew · You
+
+## How it is put together
+
+React 19, TypeScript, Vite and Tailwind CSS 4.
+
+```
+src/
+  data/        all sample data, typed
+  services/    prediction, recommendation and profile logic
+  store/       the day's state
+  screens/     one file per screen
+  components/  shared UI
+  theme/       light / dark / system
+```
+
+The two mechanics sit behind the interfaces in `src/services/types.ts`.
+Screens never touch `src/data` — they read from services only — so a real
+model can replace the mocked one without any screen changing.
+
+`CLAUDE.md` holds the project's conventions and the decisions behind them.

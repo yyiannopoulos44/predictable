@@ -54,7 +54,9 @@ export function AppShell({
           ref={mainRef}
           className="no-scrollbar flex-1 overflow-y-auto overscroll-contain"
         >
-          {children}
+          <div key={scrollKey} className="screen-enter min-h-full">
+            {children}
+          </div>
         </main>
 
         {nav}

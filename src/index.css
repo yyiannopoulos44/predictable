@@ -83,6 +83,38 @@ body {
   );
 }
 
+/* Keyboard focus has to be visible on both themes; the gold reads against
+   cream and against the warm black. */
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  /* The browser's own ring is near-black, which vanishes against the dark
+     theme. Longhands, so one unresolved value cannot drop the whole rule. */
+  outline-style: solid;
+  outline-width: 2px;
+  outline-color: var(--p-accent-ink);
+  outline-offset: 2px;
+}
+
+/* Each screen arrives rather than snapping in. */
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.screen-enter {
+  animation: screen-in 260ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
 /* Hide scrollbars inside the phone frame without losing scrollability. */
 .no-scrollbar {
   scrollbar-width: none;

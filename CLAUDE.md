@@ -117,7 +117,17 @@ src/
       score, and the line-by-line breakdown with a "surprise" per row.
 - [x] **6. Quests + Crew + You** — the recommender made visible, the crew
       board, and the profile with history, insights and the taste bars.
-- [ ] 7. Polish, light/dark pass, final check.
+- [x] **7. Polish** — keyboard focus ring, screen transition, a real
+      `README.md`, and a pass at 320px in both themes.
+
+## Accessibility notes
+
+- The focus ring is the app's own gold, set with longhands. The browser's
+  default ring renders near-black and vanishes against the dark theme.
+- Nothing is signalled by colour alone: ✓/✕ on results, a pill on the active
+  tab, text labels on the check-in toggles.
+- `prefers-reduced-motion` cuts every transition, including the screen
+  entrance.
 
 ## Running it
 
