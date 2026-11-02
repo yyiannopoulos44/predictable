@@ -138,9 +138,17 @@ src/
 
 ```bash
 npm install
-npm run dev     # http://localhost:5173
-npm run build   # tsc -b && vite build
+npm run dev              # http://localhost:5173
+npm run build            # tsc -b && vite build  -> dist/
+npm run build:standalone # one self-contained HTML -> standalone/
 ```
+
+**Opening the HTML directly never works for the dev build.** `index.html` is
+an empty shell that loads `/src/main.tsx`: browsers do not run TypeScript, and
+the leading slash points at the filesystem root. Even the built `dist/` fails
+on `file://`, because a browser will not fetch a `type="module"` script from
+there. Only `build:standalone`, which inlines everything into one file, opens
+by double-click — that is the build to hand in or put on a USB stick.
 
 ## History
 

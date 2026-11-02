@@ -13,8 +13,26 @@ npm run dev     # http://localhost:5173
 ```
 
 ```bash
-npm run build   # type-check and bundle
+npm run build   # type-check and bundle into dist/
 ```
+
+### A copy that opens by double-click
+
+```bash
+npm run build:standalone
+```
+
+Produces `standalone/index.html`: one self-contained file, about 290 KB, with
+the CSS and JavaScript inlined. Open it from anywhere — a USB stick, a shared
+drive, a machine with no Node installed.
+
+The ordinary `dist/` build does **not** work this way. A browser refuses to
+fetch a `type="module"` script over `file://`, so double-clicking it shows a
+blank page however the paths are written. Inlining the script avoids the
+fetch altogether.
+
+Headings fall back to Georgia if the machine is offline, since the webfont
+comes from Google Fonts.
 
 It is designed for a phone. On a desktop browser it renders inside a
 phone-shaped frame; narrow the window below 640px and it goes full screen.
