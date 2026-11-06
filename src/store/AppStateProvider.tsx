@@ -4,12 +4,16 @@ import {
   profileService,
   questRecommender,
   tasteBreakdown,
+  type Answers,
   type CheckIn,
+  type Identity,
   type QuestFeedback,
   type RecommenderState,
+  type UserProfile,
   type Verdict,
 } from '../services'
 import { AppStateContext, type AppStateValue } from './app-context'
+import { clearProfile, loadProfile, saveProfile } from './profileStorage'
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   // Fixed once per session: the predictions must not change under the user
@@ -23,6 +27,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   /** The streak the user walks in with, before today counts. */
   const streakBefore = useMemo(() => profileService.summary().streak, [])
 
+  // Read once; every later write goes through the setters below so storage
+  // and state cannot drift apart.
+  const [profile, setProfile] = useState<UserProfile | null>(loadProfile)
+
   const [checkIn, setCheckIn] = useState<CheckIn>({})
   const [recommender, setRecommender] = useState<RecommenderState>(() =>
     questRecommender.initialState(),
@@ -32,6 +40,33 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const quests = useMemo(() => questRecommender.rank(recommender), [recommender])
   const taste = useMemo(() => tasteBreakdown(recommender), [recommender])
+
+  const saveIdentity = useCallback((identity: Identity) => {
+    setProfile((prev) => {
+      const next: UserProfile = prev
+        ? { ...prev, identity }
+        : { identity, answers: {}, createdAt: Date.now() }
+      saveProfile(next)
+      return next
+    })
+  }, [])
+
+  const saveAnswers = useCallback((answers: Answers) => {
+    setProfile((prev) => {
+      if (!prev) return prev
+      const next: UserProfile = { ...prev, answers }
+      saveProfile(next)
+      return next
+    })
+  }, [])
+
+  const resetProfile = useCallback(() => {
+    clearProfile()
+    setProfile(null)
+    setCheckIn({})
+    setRecommender(questRecommender.initialState())
+    setLastReaction(null)
+  }, [])
 
   const setVerdict = useCallback((predictionId: string, verdict: Verdict) => {
     setCheckIn((prev) => ({ ...prev, [predictionId]: verdict }))
@@ -67,8 +102,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [],
   )
 
+  const profileComplete =
+    profile !== null && Object.keys(profile.answers).length > 0
+
   const value = useMemo<AppStateValue>(
     () => ({
+      profile,
+      profileComplete,
+      saveIdentity,
+      saveAnswers,
+      resetProfile,
       today,
       predictions,
       checkIn,
@@ -83,6 +126,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       lastReaction,
     }),
     [
+      profile,
+      profileComplete,
+      saveIdentity,
+      saveAnswers,
+      resetProfile,
       today,
       predictions,
       checkIn,

@@ -134,7 +134,8 @@ two mechanics.
 - [x] **1. Profile model** — `UserProfile`, the questions as data in
       `src/data/profileQuestions.ts`, browser-only persistence, and the
       derivation from answers to taste and tag affinity.
-- [ ] 2. Sign-up screen.
+- [x] **2. Sign-up screen** — name, email, age and gender, validated on
+      submit, with the profile persisted to the browser.
 - [ ] 3. Lifestyle questions screen.
 - [ ] 4. Personalise predictions and quests from the profile.
 - [ ] 5. Edit and reset from You; rebuild the standalone file.

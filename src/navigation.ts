@@ -1,6 +1,7 @@
 /** Every screen the mockup can show. */
 export type ScreenId =
   | 'onboarding'
+  | 'signup'
   | 'today'
   | 'checkin'
   | 'results'

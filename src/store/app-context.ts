@@ -1,15 +1,27 @@
 import { createContext } from 'react'
 import type {
+  Answers,
   Category,
   CheckIn,
+  Identity,
   DayScore,
   Prediction,
   QuestFeedback,
   RankedQuest,
+  UserProfile,
   Verdict,
 } from '../services'
 
 export type AppStateValue = {
+  /** Null until the user signs up. Lives in this browser only. */
+  profile: UserProfile | null
+  /** True once identity and the lifestyle answers are both in. */
+  profileComplete: boolean
+  saveIdentity: (identity: Identity) => void
+  saveAnswers: (answers: Answers) => void
+  /** Wipes the profile and the day, back to a first run. */
+  resetProfile: () => void
+
   /** The day the app is showing. Fixed for the session. */
   today: Date
   predictions: Prediction[]
