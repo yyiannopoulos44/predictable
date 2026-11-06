@@ -1,8 +1,11 @@
+import { useState } from 'react'
+import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { Meter } from '../components/Meter'
 import {
   CATEGORY_LABELS,
   SAMPLE_DATA_NOTICE,
+  answerSummary,
   profileService,
 } from '../services'
 import { useAppState } from '../store/useAppState'
@@ -60,10 +63,18 @@ function HistoryChart() {
   )
 }
 
-export function You() {
-  const { profile, taste, score } = useAppState()
+type Props = {
+  onEditDetails: () => void
+  onEditAnswers: () => void
+}
+
+export function You({ onEditDetails, onEditAnswers }: Props) {
+  const { profile, taste, score, resetProfile } = useAppState()
+  // Wiping the profile cannot be undone, so it takes a second tap.
+  const [confirmingReset, setConfirmingReset] = useState(false)
   const me = profileService.summary(profile)
   const insights = profileService.insights(profile)
+  const answers = answerSummary(profile)
 
   return (
     <div className="flex min-h-full flex-col gap-4 px-5 pt-5 pb-8">
@@ -144,6 +155,77 @@ export function You() {
             ))}
           </ul>
         </Card>
+      </section>
+
+      {answers.length > 0 && (
+        <section>
+          <h2 className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
+            What you told us
+          </h2>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+            Everything above is built from these. Change one and the app
+            changes with it.
+          </p>
+          <Card className="mt-2">
+            <dl className="space-y-2.5">
+              {answers.map((row) => (
+                <div key={row.id} className="flex items-baseline gap-3">
+                  <dt className="flex-1 text-[12px] leading-snug text-muted">
+                    {row.label}
+                  </dt>
+                  <dd className="shrink-0 text-right text-[12px] font-semibold">
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <Button variant="secondary" onClick={onEditAnswers}>
+              Edit answers
+            </Button>
+            <Button variant="secondary" onClick={onEditDetails}>
+              Edit details
+            </Button>
+          </div>
+        </section>
+      )}
+
+      <section className="mt-2">
+        {confirmingReset ? (
+          <Card>
+            <p className="text-[13px] leading-relaxed font-semibold">
+              Delete your profile?
+            </p>
+            <p className="mt-1 text-[12px] leading-relaxed text-muted">
+              Your answers and today's check-in go with it, and there is no
+              copy anywhere else.
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={resetProfile}
+                className="rounded-xl border border-lose bg-lose-soft px-3 py-2.5 text-[13px] font-semibold text-lose active:scale-[0.98]"
+              >
+                Delete it
+              </button>
+              <Button
+                variant="secondary"
+                onClick={() => setConfirmingReset(false)}
+              >
+                Keep it
+              </Button>
+            </div>
+          </Card>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmingReset(true)}
+            className="w-full py-2 text-center text-[12px] font-medium text-muted underline underline-offset-2"
+          >
+            Delete my profile and start over
+          </button>
+        )}
       </section>
 
       <p className="mt-auto pt-2 text-center text-[12px] leading-relaxed text-muted">

@@ -46,6 +46,7 @@ export { predictionEngine } from './predictionService'
 export { questRecommender, tasteBreakdown } from './recommenderService'
 export { profileService } from './profileService'
 export {
+  answerSummary,
   deriveTagAffinity,
   deriveTaste,
   fitsProfile,

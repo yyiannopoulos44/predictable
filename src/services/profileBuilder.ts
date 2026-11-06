@@ -191,6 +191,37 @@ export function pruneHiddenAnswers(answers: Answers): Answers {
   return kept
 }
 
+/**
+ * The answers as readable pairs, for showing back what the user told us.
+ * Option values are translated to their labels — nobody should be shown
+ * "verylate".
+ */
+export function answerSummary(
+  profile: UserProfile | null,
+): { id: string; label: string; value: string }[] {
+  if (!profile) return []
+  const rows: { id: string; label: string; value: string }[] = []
+
+  for (const question of ALL_QUESTIONS) {
+    if (!isQuestionVisible(question, profile.answers)) continue
+    const raw = profile.answers[question.id]
+    if (raw === undefined || raw === '') continue
+
+    const values = Array.isArray(raw) ? raw : [raw]
+    if (values.length === 0) continue
+
+    const labels = values.map(
+      (v) => question.options?.find((o) => o.value === v)?.label ?? v,
+    )
+    rows.push({
+      id: question.id,
+      label: question.label,
+      value: labels.join(', '),
+    })
+  }
+  return rows
+}
+
 /** "Maria Papadopoulou" becomes "@mariap". Falls back to the email's name. */
 export function handleFor(identity: Identity): string {
   const source = identity.name.trim() || identity.email.split('@')[0] || 'you'

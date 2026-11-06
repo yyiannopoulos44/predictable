@@ -149,7 +149,8 @@ two mechanics.
 - [x] **4. Personalisation** — predictions filtered by `requires`, the
       recommender seeded from the answers, insights filtered too, and the
       user's own name on the profile screens.
-- [ ] 5. Edit and reset from You; rebuild the standalone file.
+- [x] **5. Edit and reset** — the answers shown back on You, both flows
+      reopenable from there, and a confirmed delete that returns to the start.
 
 Rules this phase adds:
 
@@ -161,6 +162,13 @@ Rules this phase adds:
   reads is a form the user fills in for nothing.
 - **No password, and say where the data goes.** There is no server and no
   account; the sign-up screen states that the answers stay in this browser.
+- **Show the answers back, and let them be changed.** The You screen lists
+  what the user told us with the option labels, not the stored values, and
+  both flows reopen from there and return to You rather than dropping the
+  user back at Today.
+- **Deleting the profile returns to the start.** Without that the user stays
+  on You looking at the sample person the services fall back to, which reads
+  as the delete having failed.
 - **The profile is untrusted input.** It is read back from `localStorage`,
   which an older build may have written in another shape, so it is validated
   on load rather than cast.

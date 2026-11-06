@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AppShell } from './components/AppShell'
 import { BottomNav } from './components/BottomNav'
 import { CheckIn } from './screens/CheckIn'
@@ -28,20 +28,55 @@ export default function App() {
     if (profileComplete) return 'today'
     return profile ? 'lifestyle' : 'onboarding'
   })
+  /**
+   * Where the sign-up flow should land when it finishes. During first run
+   * that is Today; when the flow was opened from You to edit something, it
+   * is You — otherwise editing an answer would dump the user somewhere else.
+   */
+  const [returnTo, setReturnTo] = useState<TabId>('today')
 
-  const goToTab = (tab: TabId) => setScreen(tab)
+  // Deleting the profile has to take the user back to the start. Without
+  // this they stay on You, looking at the sample person the services fall
+  // back to, which reads as the delete having failed.
+  useEffect(() => {
+    if (!profile && screen !== 'onboarding' && screen !== 'signup') {
+      setScreen('onboarding')
+    }
+  }, [profile, screen])
+
+  const editFrom = (tab: TabId, target: ScreenId) => {
+    setReturnTo(tab)
+    setScreen(target)
+  }
+
+  const goToTab = (tab: TabId) => {
+    setReturnTo('today')
+    setScreen(tab)
+  }
 
   const body = () => {
     switch (screen) {
       case 'onboarding':
         return <Onboarding onDone={() => setScreen('signup')} />
       case 'signup':
-        return <SignUp onDone={() => setScreen('lifestyle')} />
+        return (
+          <SignUp
+            onDone={() =>
+              // Editing details returns where it came from; a first run
+              // carries on into the questions.
+              returnTo === 'today' && !profileComplete
+                ? setScreen('lifestyle')
+                : setScreen(returnTo)
+            }
+          />
+        )
       case 'lifestyle':
         return (
           <Lifestyle
-            onDone={() => goToTab('today')}
-            onBack={() => setScreen('signup')}
+            onDone={() => setScreen(returnTo)}
+            onBack={() =>
+              profileComplete ? setScreen(returnTo) : setScreen('signup')
+            }
           />
         )
       case 'today':
@@ -60,7 +95,12 @@ export default function App() {
       case 'crew':
         return <Crew />
       case 'you':
-        return <You />
+        return (
+          <You
+            onEditDetails={() => editFrom('you', 'signup')}
+            onEditAnswers={() => editFrom('you', 'lifestyle')}
+          />
+        )
     }
   }
 
