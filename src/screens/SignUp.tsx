@@ -139,8 +139,8 @@ export function SignUp({ onDone }: { onDone: () => void }) {
         <button
           type="button"
           onClick={() => {
-            setName('Alex Rigas')
-            setEmail('alex@example.com')
+            setName('Nikos Pappas')
+            setEmail('nikos@example.com')
             setAge('21')
             setGender('unsaid')
             setShowErrors(false)

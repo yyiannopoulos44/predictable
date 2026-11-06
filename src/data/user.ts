@@ -5,8 +5,8 @@ import type { User } from './types'
  * personalises against; a real system would learn them rather than ship them.
  */
 export const USER: User = {
-  name: 'Alex',
-  handle: '@alexr',
+  name: 'Nikos',
+  handle: '@nikosp',
   joinedDaysAgo: 34,
   streak: 6,
   bestStreak: 11,
