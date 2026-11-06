@@ -19,21 +19,25 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   // Fixed once per session: the predictions must not change under the user
   // mid-flow just because midnight passed.
   const [today] = useState(() => new Date())
-  const predictions = useMemo(
-    () => predictionEngine.predictionsFor(today),
-    [today],
-  )
-
-  /** The streak the user walks in with, before today counts. */
-  const streakBefore = useMemo(() => profileService.summary().streak, [])
 
   // Read once; every later write goes through the setters below so storage
   // and state cannot drift apart.
   const [profile, setProfile] = useState<UserProfile | null>(loadProfile)
 
+  const predictions = useMemo(
+    () => predictionEngine.predictionsFor(today, profile),
+    [today, profile],
+  )
+
+  /** The streak the user walks in with, before today counts. */
+  const streakBefore = useMemo(
+    () => profileService.summary(profile).streak,
+    [profile],
+  )
+
   const [checkIn, setCheckIn] = useState<CheckIn>({})
   const [recommender, setRecommender] = useState<RecommenderState>(() =>
-    questRecommender.initialState(),
+    questRecommender.initialState(profile),
   )
   const [lastReaction, setLastReaction] =
     useState<AppStateValue['lastReaction']>(null)
@@ -56,6 +60,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       if (!prev) return prev
       const next: UserProfile = { ...prev, answers }
       saveProfile(next)
+      // The answers are what the recommender is built from, so it has to be
+      // rebuilt rather than left holding the neutral starting profile.
+      setRecommender(questRecommender.initialState(next))
       return next
     })
   }, [])
@@ -64,7 +71,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     clearProfile()
     setProfile(null)
     setCheckIn({})
-    setRecommender(questRecommender.initialState())
+    setRecommender(questRecommender.initialState(null))
     setLastReaction(null)
   }, [])
 

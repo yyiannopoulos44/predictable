@@ -1,4 +1,5 @@
 import { CREW, HISTORY, INSIGHTS, USER } from '../data'
+import { fitsProfile, handleFor, initialsFor } from './profileBuilder'
 import type { ProfileService } from './types'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -23,15 +24,20 @@ function labelFor(date: Date, daysAgo: number): string {
 }
 
 export const profileService: ProfileService = {
-  summary() {
-    const { name, handle, streak, bestStreak, defyRate, joinedDaysAgo } = USER
+  summary(profile) {
+    const { streak, bestStreak, defyRate, joinedDaysAgo } = USER
+    // The streak history stays sample data; only who you are is yours.
+    const identity = profile?.identity
     return {
-      name,
-      handle,
+      name: identity?.name || USER.name,
+      handle: identity ? handleFor(identity) : USER.handle,
+      initials: identity ? initialsFor(identity) : USER.name.slice(0, 2).toUpperCase(),
       streak,
       bestStreak,
       defyRate,
-      daysTracked: joinedDaysAgo,
+      daysTracked: profile
+        ? Math.max(1, Math.round((Date.now() - profile.createdAt) / 86_400_000))
+        : joinedDaysAgo,
     }
   },
 
@@ -48,8 +54,12 @@ export const profileService: ProfileService = {
     })
   },
 
-  insights() {
-    return [...INSIGHTS].sort((a, b) => b.strength - a.strength)
+  insights(profile) {
+    // Telling someone who does not study that they work to the deadline is
+    // the kind of detail that gives a mockup away.
+    return INSIGHTS.filter((insight) => fitsProfile(insight.requires, profile))
+      .slice()
+      .sort((a, b) => b.strength - a.strength)
   },
 
   averagePredictability() {

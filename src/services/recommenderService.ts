@@ -1,4 +1,10 @@
-import { CATEGORIES, QUESTS, USER, type Quest, type QuestFeedback } from '../data'
+import {
+  CATEGORIES,
+  QUESTS,
+  type Quest,
+  type QuestFeedback,
+} from '../data'
+import { deriveTagAffinity, deriveTaste } from './profileBuilder'
 import { clamp } from './random'
 import type { QuestRecommender, RankedQuest, RecommenderState } from './types'
 
@@ -86,10 +92,10 @@ function explain(
 }
 
 export const questRecommender: QuestRecommender = {
-  initialState() {
+  initialState(profile) {
     return {
-      taste: { ...USER.taste },
-      tagAffinity: { ...USER.tagAffinity },
+      taste: deriveTaste(profile),
+      tagAffinity: deriveTagAffinity(profile),
       feedback: {},
     }
   },

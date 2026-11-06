@@ -41,6 +41,14 @@ export type Signal = {
 }
 
 /**
+ * Which profiles a prediction applies to: each key is a question id, and the
+ * answer must be one of the listed values. All keys must match. A seed with
+ * no requirement fits anybody, and the pool keeps enough of those that every
+ * profile can still be given a full day.
+ */
+export type SeedRequirement = Record<string, string[]>
+
+/**
  * A candidate prediction. The pool holds more than a day needs; the prediction
  * service picks three and fixes the confidence for that date.
  */
@@ -58,6 +66,8 @@ export type PredictionSeed = {
   defyHint: string
   /** Days this is plausible on. Empty means any day. 0 = Sunday. */
   weekdays: number[]
+  /** Who it applies to. Absent means everyone. */
+  requires?: SeedRequirement
 }
 
 /** A prediction as issued for a given day. */
@@ -201,4 +211,6 @@ export type Insight = {
   detail: string
   /** How settled the pattern is, 0–1. */
   strength: number
+  /** Who it applies to, same shape as a prediction's. Absent means everyone. */
+  requires?: SeedRequirement
 }

@@ -10,6 +10,7 @@ const WEEKEND = [0, 6]
 export const PREDICTION_SEEDS: PredictionSeed[] = [
   {
     id: 'snooze',
+    requires: { wake: ['normal', 'late', 'verylate'] },
     category: 'sleep',
     statement: 'You will snooze your first alarm.',
     baseConfidence: 88,
@@ -36,6 +37,7 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'coffee-first',
+    requires: { coffee: ['one', 'several'] },
     category: 'food',
     statement: 'Coffee before your first lecture.',
     baseConfidence: 91,
@@ -78,6 +80,7 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'notes-not-assignment',
+    requires: { studies: ['yes'] },
     category: 'study',
     statement: 'You will open your notes but not the assignment.',
     baseConfidence: 72,
@@ -100,6 +103,7 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'library-not-home',
+    requires: { studies: ['yes'], studySpot: ['library', 'cafe', 'nowhere'] },
     category: 'study',
     statement: 'You will study at the library, not at home.',
     baseConfidence: 76,
@@ -121,6 +125,7 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'read-group-chat',
+    requires: { social: ['lots', 'some'] },
     category: 'social',
     statement: 'You will leave the group chat on read for over an hour.',
     baseConfidence: 69,
@@ -142,6 +147,7 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'skip-gym',
+    requires: { sport: ['gym', 'running', 'team', 'swimming', 'dance', 'cycling'] },
     category: 'movement',
     statement: 'You will skip the gym and move it to tomorrow.',
     baseConfidence: 66,
@@ -184,6 +190,7 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'morning-scroll',
+    requires: { screen: ['mid', 'high', 'unknown'] },
     category: 'screen',
     statement: 'Over forty minutes of scrolling before noon.',
     baseConfidence: 82,
@@ -205,6 +212,7 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'yes-to-plans',
+    requires: { social: ['lots', 'some'] },
     category: 'social',
     statement: 'You will say yes to plans you regret by 23:00.',
     baseConfidence: 59,
@@ -226,6 +234,7 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'late-bed',
+    requires: { chronotype: ['night', 'neither'] },
     category: 'sleep',
     statement: 'You will be in bed after 01:00.',
     baseConfidence: 78,
@@ -268,6 +277,7 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'weekend-lie-in',
+    requires: { wake: ['late', 'verylate', 'normal'] },
     category: 'sleep',
     statement: 'You will be awake later than 11:00.',
     baseConfidence: 81,
@@ -289,6 +299,7 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'order-in',
+    requires: { coffee: ['none', 'one', 'several'] },
     category: 'food',
     statement: 'You will order food instead of cooking.',
     baseConfidence: 70,
@@ -306,6 +317,229 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
         detail: 'No shop in your calendar since Wednesday',
         weight: 0.4,
       },
+    ],
+  },
+
+  /* ------------------------------------------------- fits anybody -------- */
+  {
+    id: 'phone-last',
+    category: 'screen',
+    statement: 'The last thing you look at tonight will be a screen.',
+    baseConfidence: 89,
+    reason: 'Your evenings end the same way your mornings start.',
+    defyHint: 'Put it down ten minutes before you sleep.',
+    weekdays: [],
+    signals: [
+      {
+        label: 'Last 3 weeks',
+        detail: 'Screen on within 15 minutes of your last movement',
+        weight: 0.72,
+      },
+      { label: 'Charger position', detail: 'Still beside the bed', weight: 0.28 },
+    ],
+  },
+  {
+    id: 'same-route',
+    category: 'movement',
+    statement: 'You will take exactly the route you always take.',
+    baseConfidence: 83,
+    reason: 'You have not varied it once since we started watching.',
+    defyHint: 'Go a way you have never been.',
+    weekdays: [],
+    signals: [
+      {
+        label: 'Last 28 trips',
+        detail: 'The same path on 26 of them',
+        weight: 0.66,
+      },
+      {
+        label: 'Detours',
+        detail: 'The two exceptions were both road closures',
+        weight: 0.34,
+      },
+    ],
+  },
+  {
+    id: 'snack-standing',
+    category: 'food',
+    statement: 'You will eat something standing up.',
+    baseConfidence: 76,
+    reason: 'Meals happen at a table. Everything else happens on your feet.',
+    defyHint: 'Sit down for everything you eat, even the biscuit.',
+    weekdays: [],
+    signals: [
+      {
+        label: 'Last fortnight',
+        detail: 'At least one standing meal on 11 days',
+        weight: 0.61,
+      },
+      { label: 'Time of day', detail: 'Usually between 16:00 and 18:00', weight: 0.39 },
+    ],
+  },
+  {
+    id: 'reply-later',
+    category: 'social',
+    statement: 'You will compose a reply in your head and not send it.',
+    baseConfidence: 71,
+    reason: 'You answer quickly when it is easy and go quiet when it is not.',
+    defyHint: 'Send the one you have been putting off.',
+    weekdays: [],
+    signals: [
+      {
+        label: 'Open conversations',
+        detail: 'Three have been waiting more than a day',
+        weight: 0.58,
+      },
+      { label: 'Pattern', detail: 'The longer it waits, the longer it waits', weight: 0.42 },
+    ],
+  },
+  {
+    id: 'plan-tomorrow',
+    category: 'study',
+    statement: 'You will make a plan for tomorrow you would not keep today.',
+    baseConfidence: 74,
+    reason: 'Tomorrow always gets the ambitious version of your schedule.',
+    defyHint: 'Write a plan you would start right now.',
+    weekdays: [],
+    signals: [
+      {
+        label: 'Last 10 plans',
+        detail: 'Average 2.4 items finished out of 6',
+        weight: 0.63,
+      },
+      { label: 'Written when', detail: 'Almost always after 22:00', weight: 0.37 },
+    ],
+  },
+
+  /* ------------------------------------------- profile-specific ---------- */
+  {
+    id: 'study-at-home',
+    category: 'study',
+    requires: { studies: ['yes'], studySpot: ['home'] },
+    statement: 'You will start at your desk and end up somewhere else.',
+    baseConfidence: 72,
+    reason: 'You study at home, and home has more exits than a library.',
+    defyHint: 'Finish a whole block without leaving the chair.',
+    weekdays: [1, 2, 3, 4, 5],
+    signals: [
+      {
+        label: 'Home sessions',
+        detail: 'Median 24 minutes before the first break',
+        weight: 0.59,
+      },
+      { label: 'Breaks', detail: 'Most of them end the session', weight: 0.41 },
+    ],
+  },
+  {
+    id: 'work-clock',
+    category: 'study',
+    requires: { works: ['part', 'full'] },
+    statement: 'You will check the time more than you check anything else.',
+    baseConfidence: 78,
+    reason: 'Shifts do that. The clock becomes the most-read screen you own.',
+    defyHint: 'Go an hour without looking.',
+    weekdays: [1, 2, 3, 4, 5],
+    signals: [
+      { label: 'On shift days', detail: 'Screen woken 40% more often', weight: 0.64 },
+      { label: 'Last hour of a shift', detail: 'The rate roughly doubles', weight: 0.36 },
+    ],
+  },
+  {
+    id: 'desk-bound',
+    category: 'movement',
+    requires: { works: ['full'] },
+    statement: 'You will sit for more than three hours without standing.',
+    baseConfidence: 80,
+    reason: 'A full day at work leaves very few reasons to get up.',
+    defyHint: 'Stand every hour, even for a minute.',
+    weekdays: [1, 2, 3, 4, 5],
+    signals: [
+      { label: 'Workdays', detail: 'Longest sitting stretch averages 3h40', weight: 0.68 },
+      { label: 'Weekends', detail: 'The same stretch drops to 1h10', weight: 0.32 },
+    ],
+  },
+  {
+    id: 'no-sport-day',
+    category: 'movement',
+    requires: { sport: ['none'] },
+    statement: 'You will not move beyond getting from one place to another.',
+    baseConfidence: 85,
+    reason: 'You told us you do not train, and nothing in the data argues.',
+    defyHint: 'Do twenty minutes of anything on purpose.',
+    weekdays: [],
+    signals: [
+      { label: 'Deliberate movement', detail: 'None logged in the last fortnight', weight: 0.74 },
+      { label: 'Step count', detail: 'Flat across the whole week', weight: 0.26 },
+    ],
+  },
+  {
+    id: 'walk-longer',
+    category: 'movement',
+    requires: { commute: ['walk', 'bike'] },
+    statement: 'You will shave a corner off your usual route.',
+    baseConfidence: 69,
+    reason: 'You walk everywhere, and walkers optimise without noticing.',
+    defyHint: 'Take the longer way on purpose.',
+    weekdays: [],
+    signals: [
+      { label: 'Route length', detail: 'Down 7% over the last month', weight: 0.62 },
+      { label: 'Timing', detail: 'The shortcuts appear when you leave late', weight: 0.38 },
+    ],
+  },
+  {
+    id: 'transit-scroll',
+    category: 'screen',
+    requires: { commute: ['transit'] },
+    statement: 'The whole journey will be spent looking down.',
+    baseConfidence: 87,
+    reason: 'Public transport is where most of your screen time hides.',
+    defyHint: 'Keep it in your pocket for one full journey.',
+    weekdays: [],
+    signals: [
+      { label: 'Journeys', detail: 'Phone out within 90 seconds on 9 of 10', weight: 0.7 },
+      { label: 'Duration', detail: 'Rarely put away before the last stop', weight: 0.3 },
+    ],
+  },
+  {
+    id: 'home-all-day',
+    category: 'movement',
+    requires: { commute: ['home'] },
+    statement: 'You will not leave the building.',
+    baseConfidence: 81,
+    reason: 'You said you barely go out, and the days confirm it.',
+    defyHint: 'Go outside once, for any reason.',
+    weekdays: [],
+    signals: [
+      { label: 'Last 14 days', detail: 'No trip out on 9 of them', weight: 0.71 },
+      { label: 'When you do', detail: 'Almost always for something you ran out of', weight: 0.29 },
+    ],
+  },
+  {
+    id: 'alone-by-choice',
+    category: 'social',
+    requires: { social: ['little'] },
+    statement: 'You will turn down the one thing you are invited to.',
+    baseConfidence: 73,
+    reason: 'You keep your week to yourself, and that is consistent.',
+    defyHint: 'Say yes to something, however small.',
+    weekdays: [],
+    signals: [
+      { label: 'Last month', detail: 'Two invitations out of nine accepted', weight: 0.6 },
+      { label: 'Reply speed', detail: 'The nos come fastest', weight: 0.4 },
+    ],
+  },
+  {
+    id: 'early-fade',
+    category: 'sleep',
+    requires: { chronotype: ['morning'] },
+    statement: 'You will be finished for the day by 22:00.',
+    baseConfidence: 82,
+    reason: 'Morning people run out of road early, and you are one.',
+    defyHint: 'Still be doing something that matters at 23:00.',
+    weekdays: [],
+    signals: [
+      { label: 'Evening activity', detail: 'Drops off sharply after 21:30', weight: 0.67 },
+      { label: 'Late nights', detail: 'Three in the last month, all planned', weight: 0.33 },
     ],
   },
 ]

@@ -89,10 +89,18 @@ src/
   door in is `src/data/index.ts`.
 - **Sample data stays fresh.** History is stored as `daysAgo` offsets, never as
   dates, so it cannot go stale however long the project sits.
-- **The pool is bigger than a day needs.** 14 prediction seeds for 3 daily
+- **The pool is bigger than a day needs.** 28 prediction seeds for 3 daily
   slots, so the service has something to choose and tomorrow differs from
   today. Each seed carries weighted `signals` that sum to 1 — those are the
   "why" the user gets to read.
+- **Never tell a user something their profile contradicts.** A non-student
+  is never given a lecture prediction, and someone who does no sport is never
+  told they will skip the gym. `requires` gates both predictions and
+  insights, through one shared `fitsProfile`.
+- **Keep enough seeds that fit anybody.** Filtering by profile can starve a
+  narrow one, and the Today screen would come up short in silence. Seeds with
+  no `requires` are the safety net, and the check script proves every profile
+  on every weekday still gets three.
 - **The recommender has to be seen moving.** Reacting to a quest prints where
   it went ("#1 to #12") and shifts the taste bars on the You screen. A
   reordering nobody notices is indistinguishable from a static list.
@@ -138,7 +146,9 @@ two mechanics.
       submit, with the profile persisted to the browser.
 - [x] **3. Lifestyle questions** — six steps rendered from the question
       data, with `dependsOn` and `skipWhen` deciding what is on screen.
-- [ ] 4. Personalise predictions and quests from the profile.
+- [x] **4. Personalisation** — predictions filtered by `requires`, the
+      recommender seeded from the answers, insights filtered too, and the
+      user's own name on the profile screens.
 - [ ] 5. Edit and reset from You; rebuild the standalone file.
 
 Rules this phase adds:

@@ -48,6 +48,7 @@ export { profileService } from './profileService'
 export {
   deriveTagAffinity,
   deriveTaste,
+  fitsProfile,
   handleFor,
   initialsFor,
   isQuestionVisible,

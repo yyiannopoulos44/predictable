@@ -68,8 +68,8 @@ function Row({
 }
 
 export function Crew() {
-  const { score } = useAppState()
-  const me = profileService.summary()
+  const { profile, score } = useAppState()
+  const me = profileService.summary(profile)
   const crew: CrewMember[] = profileService.crew()
 
   const checkedIn = crew.filter((c) => c.defiedToday !== null)
@@ -104,7 +104,7 @@ export function Crew() {
       <ul className="space-y-2">
         <Row
           highlight
-          initials={me.name.slice(0, 2).toUpperCase()}
+          initials={me.initials}
           name={me.name}
           status={
             score

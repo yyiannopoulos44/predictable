@@ -7,6 +7,7 @@ import type {
   Quest,
   QuestFeedback,
   TasteProfile,
+  UserProfile,
   Verdict,
 } from '../data'
 
@@ -61,16 +62,19 @@ export type RankedQuest = {
  * built on the promise that the "why" is always there.
  */
 export interface PredictionEngine {
-  /** The three predictions for that calendar day. Stable for a given date. */
-  predictionsFor(date: Date): Prediction[]
+  /**
+   * The three predictions for that calendar day. Stable for a given date and
+   * profile. A null profile falls back to the whole pool.
+   */
+  predictionsFor(date: Date, profile: UserProfile | null): Prediction[]
   /** Judge a finished check-in. */
   score(predictions: Prediction[], checkIn: CheckIn, streakBefore: number): DayScore
 }
 
 /** Same contract for the recommender half of the assignment. */
 export interface QuestRecommender {
-  /** The starting profile, before any feedback. */
-  initialState(): RecommenderState
+  /** The starting profile: the user's own answers, before any feedback. */
+  initialState(profile: UserProfile | null): RecommenderState
   /** Best first. */
   rank(state: RecommenderState): RankedQuest[]
   /** Returns a new state; never mutates the one passed in. */
@@ -83,9 +87,11 @@ export interface QuestRecommender {
 
 /** Read-only views the Crew and You screens need. */
 export interface ProfileService {
-  summary(): {
+  /** Identity comes from the live profile; the streak history is sample data. */
+  summary(profile: UserProfile | null): {
     name: string
     handle: string
+    initials: string
     streak: number
     bestStreak: number
     defyRate: number
@@ -100,7 +106,8 @@ export interface ProfileService {
     label: string
     predictability: number
   })[]
-  insights(): Insight[]
+  /** Only the patterns that apply to this profile. */
+  insights(profile: UserProfile | null): Insight[]
   crew(): CrewMember[]
   /**
    * Mean predictability across the stored history, 0–100, on the same scale

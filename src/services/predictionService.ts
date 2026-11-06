@@ -3,11 +3,32 @@ import {
   type CheckIn,
   type Prediction,
   type PredictionSeed,
+  type Signal,
+  type UserProfile,
 } from '../data'
+import { fitsProfile, multi } from './profileBuilder'
 import { dayKey, makeRandom, shuffle } from './random'
 import type { PredictionEngine, ScoredPrediction } from './types'
 
 const PER_DAY = 3
+
+/**
+ * Habits the user said they want to break. The model reads that as "you do
+ * this a lot", so it predicts it harder and says where that came from.
+ */
+function targetedCategories(profile: UserProfile | null): Set<string> {
+  return new Set(profile ? multi(profile, 'breakHabits') : [])
+}
+
+/** Adds the "you told us" line and renormalises, since weights sum to 1. */
+function withProfileSignal(signals: Signal[]): Signal[] {
+  const own: Signal = {
+    label: 'From your answers',
+    detail: 'You said this is one of the habits you want to break',
+    weight: 0.2,
+  }
+  return [...signals.map((s) => ({ ...s, weight: s.weight * 0.8 })), own]
+}
 
 /** Confidence wobbles a little day to day, as a real estimate would. */
 function confidenceFor(seed: PredictionSeed, rand: () => number): number {
@@ -15,9 +36,21 @@ function confidenceFor(seed: PredictionSeed, rand: () => number): number {
   return Math.min(97, Math.max(52, seed.baseConfidence + jitter))
 }
 
-function toPrediction(seed: PredictionSeed, rand: () => number): Prediction {
-  const { baseConfidence: _b, weekdays: _w, ...rest } = seed
-  return { ...rest, confidence: confidenceFor(seed, rand) }
+function toPrediction(
+  seed: PredictionSeed,
+  rand: () => number,
+  targeted: Set<string>,
+): Prediction {
+  const { baseConfidence: _b, weekdays: _w, requires: _r, ...rest } = seed
+  const isTargeted = targeted.has(seed.category)
+  return {
+    ...rest,
+    signals: isTargeted ? withProfileSignal(seed.signals) : seed.signals,
+    confidence: Math.min(
+      97,
+      confidenceFor(seed, rand) + (isTargeted ? 6 : 0),
+    ),
+  }
 }
 
 /**
@@ -71,14 +104,27 @@ const BANDS: { min: number; verdict: string; blurb: string }[] = [
 ]
 
 export const predictionEngine: PredictionEngine = {
-  predictionsFor(date) {
+  predictionsFor(date, profile) {
     const rand = makeRandom(dayKey(date))
     const weekday = date.getDay()
+    const onDay = (s: PredictionSeed) =>
+      s.weekdays.length === 0 || s.weekdays.includes(weekday)
+
     const eligible = PREDICTION_SEEDS.filter(
-      (s) => s.weekdays.length === 0 || s.weekdays.includes(weekday),
+      (s) => onDay(s) && fitsProfile(s.requires, profile),
     )
-    return pickDiverse(shuffle(eligible, rand), PER_DAY).map((s) =>
-      toPrediction(s, rand),
+
+    // A narrow profile could leave fewer than a day needs. Seeds with no
+    // requirement fit anybody, so they are the safety net — without this the
+    // Today screen would quietly come up short.
+    const universal = PREDICTION_SEEDS.filter(
+      (s) => onDay(s) && !s.requires && !eligible.includes(s),
+    )
+    const pool = [...shuffle(eligible, rand), ...shuffle(universal, rand)]
+
+    const targeted = targetedCategories(profile)
+    return pickDiverse(pool, PER_DAY).map((s) =>
+      toPrediction(s, rand, targeted),
     )
   },
 

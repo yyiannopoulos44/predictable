@@ -7,6 +7,7 @@ import {
   type Category,
   type Identity,
   type Question,
+  type SeedRequirement,
   type TasteProfile,
   type UserProfile,
 } from '../data'
@@ -134,6 +135,27 @@ export function deriveTagAffinity(
   }
 
   return tags
+}
+
+/**
+ * Whether a profile satisfies a requirement: every listed question must have
+ * an answer among the accepted values, and a multi-choice answer counts if any
+ * of its values match. Shared by predictions and insights so one rule governs
+ * both.
+ */
+export function fitsProfile(
+  requires: SeedRequirement | undefined,
+  profile: UserProfile | null,
+): boolean {
+  if (!requires) return true
+  if (!profile) return true
+  for (const [questionId, accepted] of Object.entries(requires)) {
+    const answer = profile.answers[questionId]
+    const values = Array.isArray(answer) ? answer : answer ? [answer] : []
+    if (values.length === 0) return false
+    if (!values.some((v) => accepted.includes(v))) return false
+  }
+  return true
 }
 
 /**

@@ -61,15 +61,15 @@ function HistoryChart() {
 }
 
 export function You() {
-  const { taste, score } = useAppState()
-  const me = profileService.summary()
-  const insights = profileService.insights()
+  const { profile, taste, score } = useAppState()
+  const me = profileService.summary(profile)
+  const insights = profileService.insights(profile)
 
   return (
     <div className="flex min-h-full flex-col gap-4 px-5 pt-5 pb-8">
       <header className="flex items-center gap-3">
         <span className="grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-[15px] font-bold text-accent-ink">
-          {me.name.slice(0, 2).toUpperCase()}
+          {me.initials}
         </span>
         <div>
           <h1 className="font-display text-[23px] leading-tight font-semibold">
