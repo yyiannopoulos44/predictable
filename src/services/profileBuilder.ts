@@ -1,0 +1,152 @@
+import {
+  CATEGORIES,
+  QUESTS,
+  USER,
+  type Category,
+  type Identity,
+  type TasteProfile,
+  type UserProfile,
+} from '../data'
+import { clamp } from './random'
+
+/** Every tag any quest carries, so the affinity map can never miss one. */
+const ALL_TAGS = [...new Set(QUESTS.flatMap((q) => q.tags))]
+
+const CATEGORY_SET = new Set<string>(CATEGORIES)
+const isCategory = (value: string): value is Category => CATEGORY_SET.has(value)
+
+/** The answer to a single-choice question, or undefined if unanswered. */
+export function single(
+  profile: UserProfile,
+  questionId: string,
+): string | undefined {
+  const value = profile.answers[questionId]
+  return typeof value === 'string' && value !== '' ? value : undefined
+}
+
+/** The answers to a multi-choice question. Always an array. */
+export function multi(profile: UserProfile, questionId: string): string[] {
+  const value = profile.answers[questionId]
+  if (Array.isArray(value)) return value
+  return typeof value === 'string' && value !== '' ? [value] : []
+}
+
+/**
+ * Category affinity from the answers. Neutral at 0.5, moved by what the user
+ * said; with no profile at all we fall back to the sample user, so the app
+ * still behaves if someone skips the questions.
+ */
+export function deriveTaste(profile: UserProfile | null): TasteProfile {
+  if (!profile) return { ...USER.taste }
+
+  const taste = Object.fromEntries(
+    CATEGORIES.map((c) => [c, 0.5]),
+  ) as TasteProfile
+  const bump = (c: Category, by: number) => {
+    taste[c] = clamp(taste[c] + by)
+  }
+
+  // "What would you like to break?" is the most direct statement of intent
+  // the user ever gives us, so it moves the most.
+  for (const value of multi(profile, 'breakHabits')) {
+    if (isCategory(value)) bump(value, 0.28)
+  }
+
+  if (single(profile, 'studies') === 'yes') bump('study', 0.12)
+  else if (single(profile, 'studies') === 'no') bump('study', -0.15)
+
+  const sports = multi(profile, 'sport').filter((s) => s !== 'none')
+  if (sports.length > 0) bump('movement', 0.14)
+  const freq = single(profile, 'sportFreq')
+  if (freq === 'most') bump('movement', 0.08)
+  if (freq === 'rare') bump('movement', -0.08)
+
+  const social = single(profile, 'social')
+  if (social === 'lots') bump('social', 0.14)
+  if (social === 'little') bump('social', -0.12)
+
+  const screen = single(profile, 'screen')
+  if (screen === 'high') bump('screen', 0.16)
+  if (screen === 'low') bump('screen', -0.1)
+
+  if (single(profile, 'chronotype') === 'night') bump('sleep', 0.12)
+  const wake = single(profile, 'wake')
+  if (wake === 'late' || wake === 'verylate') bump('sleep', 0.1)
+
+  if (single(profile, 'coffee') === 'several') bump('food', 0.1)
+
+  return taste
+}
+
+/** The same idea for quest tags: how willing, how social, how outdoors. */
+export function deriveTagAffinity(
+  profile: UserProfile | null,
+): Record<string, number> {
+  if (!profile) return { ...USER.tagAffinity }
+
+  const tags = Object.fromEntries(ALL_TAGS.map((t) => [t, 0.5]))
+  const bump = (tag: string, by: number) => {
+    if (tag in tags) tags[tag] = clamp(tags[tag] + by)
+  }
+
+  // How hard the user asked to be pushed, which they answered directly.
+  const appetite = single(profile, 'appetite')
+  if (appetite === 'gentle') {
+    bump('easy', 0.2)
+    bump('hard', -0.2)
+  }
+  if (appetite === 'bold') {
+    bump('hard', 0.22)
+    bump('brave', 0.15)
+    bump('easy', -0.1)
+  }
+
+  // Full-time work means less room in the day, whatever the appetite says.
+  if (single(profile, 'works') === 'full') {
+    bump('easy', 0.12)
+    bump('hard', -0.12)
+  }
+
+  const commute = single(profile, 'commute')
+  if (commute === 'walk' || commute === 'bike') bump('outdoors', 0.18)
+  if (commute === 'car' || commute === 'home') bump('outdoors', -0.1)
+
+  const social = single(profile, 'social')
+  if (social === 'lots') {
+    bump('people', 0.18)
+    bump('solo', -0.08)
+  }
+  if (social === 'little') {
+    bump('solo', 0.18)
+    bump('people', -0.1)
+  }
+
+  const spot = single(profile, 'studySpot')
+  if (spot === 'home') bump('home', 0.15)
+  if (spot === 'library' || spot === 'cafe') bump('home', -0.1)
+  if (spot === 'nowhere') bump('focus', 0.15)
+
+  if (multi(profile, 'sport').filter((s) => s !== 'none').length > 0) {
+    bump('discipline', 0.1)
+  }
+
+  return tags
+}
+
+/** "Maria Papadopoulou" becomes "@mariap". Falls back to the email's name. */
+export function handleFor(identity: Identity): string {
+  const source = identity.name.trim() || identity.email.split('@')[0] || 'you'
+  const [first = '', second = ''] = source.split(/\s+/)
+  const slug = `${first}${second.slice(0, 1)}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+  return `@${slug || 'you'}`
+}
+
+/** Two letters for the avatar circle. */
+export function initialsFor(identity: Identity): string {
+  const parts = identity.name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return (identity.email[0] ?? 'Y').toUpperCase()
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[1][0]).toUpperCase()
+}

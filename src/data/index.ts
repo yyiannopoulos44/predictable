@@ -9,6 +9,7 @@ export { USER } from './user'
 export { CREW } from './crew'
 export { HISTORY } from './history'
 export { INSIGHTS } from './insights'
+export { QUESTION_STEPS, ALL_QUESTIONS } from './profileQuestions'
 
 /** Shown wherever the app needs to say out loud that none of this is real. */
 export const SAMPLE_DATA_NOTICE =

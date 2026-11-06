@@ -125,6 +125,31 @@ src/
 - [x] **7. Polish** — keyboard focus ring, screen transition, a real
       `README.md`, and a pass at 320px in both themes.
 
+## Phase 2 — a profile instead of a sample user
+
+The app now asks who you are before it guesses anything. Sign-up collects
+identity, a second flow collects how the day actually runs, and both feed the
+two mechanics.
+
+- [x] **1. Profile model** — `UserProfile`, the questions as data in
+      `src/data/profileQuestions.ts`, browser-only persistence, and the
+      derivation from answers to taste and tag affinity.
+- [ ] 2. Sign-up screen.
+- [ ] 3. Lifestyle questions screen.
+- [ ] 4. Personalise predictions and quests from the profile.
+- [ ] 5. Edit and reset from You; rebuild the standalone file.
+
+Rules this phase adds:
+
+- **Every question must change something downstream.** Either it narrows
+  which predictions are eligible or it moves the ranking. A question nothing
+  reads is a form the user fills in for nothing.
+- **No password, and say where the data goes.** There is no server and no
+  account; the sign-up screen states that the answers stay in this browser.
+- **The profile is untrusted input.** It is read back from `localStorage`,
+  which an older build may have written in another shape, so it is validated
+  on load rather than cast.
+
 ## Accessibility notes
 
 - The focus ring is the app's own gold, set with longhands. The browser's

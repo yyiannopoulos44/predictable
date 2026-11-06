@@ -91,6 +91,66 @@ export type QuestFeedback = 'more' | 'less' | 'done' | 'skipped'
 /** Affinity per category, 0–1. */
 export type TasteProfile = Record<Category, number>
 
+/* ---------------------------------------------------------------- profile */
+
+export type Gender = 'female' | 'male' | 'nonbinary' | 'unsaid'
+
+/** What the sign-up screen collects. No password: there is no account. */
+export type Identity = {
+  name: string
+  email: string
+  /** Null until answered; the field starts empty rather than at zero. */
+  age: number | null
+  gender: Gender
+}
+
+/** How a question is answered. */
+export type QuestionKind = 'single' | 'multi' | 'text'
+
+export type QuestionOption = {
+  value: string
+  label: string
+}
+
+export type Question = {
+  id: string
+  /** The question itself, in the second person. */
+  label: string
+  /** One line under it, where the question needs framing. */
+  hint?: string
+  kind: QuestionKind
+  options?: QuestionOption[]
+  placeholder?: string
+  /** Asked only when another answer matches — "what are you studying?". */
+  dependsOn?: { id: string; equals: string }
+  /** Unanswered is fine; the profile still works without it. */
+  optional?: boolean
+}
+
+/** One screenful of questions. */
+export type QuestionStep = {
+  id: string
+  title: string
+  blurb: string
+  questions: Question[]
+}
+
+/** Answers keyed by question id. `multi` answers hold several values. */
+export type Answers = Record<string, string | string[]>
+
+/**
+ * Everything the user told us. Held in the browser and nowhere else — this is
+ * a mockup with no server, and the sign-up screen says so.
+ */
+export type UserProfile = {
+  identity: Identity
+  answers: Answers
+  /** Epoch ms. Stands in for "member since". */
+  createdAt: number
+}
+
+/* ------------------------------------------------------------------- stats */
+
 export type User = {
   name: string
   handle: string

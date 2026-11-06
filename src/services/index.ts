@@ -5,20 +5,30 @@
 /* The domain types travel with the services: screens import everything from
    here, and never reach into `src/data` themselves. */
 export {
+  ALL_QUESTIONS,
   CATEGORIES,
   CATEGORY_LABELS,
+  QUESTION_STEPS,
   SAMPLE_DATA_NOTICE,
 } from '../data'
 export type {
+  Answers,
   Category,
   CheckIn,
   CrewMember,
   DayRecord,
+  Gender,
+  Identity,
   Insight,
   Prediction,
+  Question,
+  QuestionOption,
+  QuestionStep,
   Quest,
   QuestFeedback,
   Signal,
+  TasteProfile,
+  UserProfile,
   Verdict,
 } from '../data'
 
@@ -35,3 +45,11 @@ export type {
 export { predictionEngine } from './predictionService'
 export { questRecommender, tasteBreakdown } from './recommenderService'
 export { profileService } from './profileService'
+export {
+  deriveTagAffinity,
+  deriveTaste,
+  handleFor,
+  initialsFor,
+  multi,
+  single,
+} from './profileBuilder'
