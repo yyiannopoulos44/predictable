@@ -50,6 +50,8 @@ export {
   deriveTaste,
   handleFor,
   initialsFor,
+  isQuestionVisible,
+  pruneHiddenAnswers,
   multi,
   single,
 } from './profileBuilder'

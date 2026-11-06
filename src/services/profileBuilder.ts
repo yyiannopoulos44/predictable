@@ -1,9 +1,12 @@
 import {
+  ALL_QUESTIONS,
   CATEGORIES,
   QUESTS,
   USER,
+  type Answers,
   type Category,
   type Identity,
+  type Question,
   type TasteProfile,
   type UserProfile,
 } from '../data'
@@ -131,6 +134,39 @@ export function deriveTagAffinity(
   }
 
   return tags
+}
+
+/**
+ * Whether a question should be on screen at all, given what has been answered
+ * so far. Screens ask this rather than working it out themselves.
+ */
+export function isQuestionVisible(
+  question: Question,
+  answers: Answers,
+): boolean {
+  if (question.dependsOn) {
+    const parent = answers[question.dependsOn.id]
+    if (parent !== question.dependsOn.equals) return false
+  }
+  if (question.skipWhen) {
+    const parent = answers[question.skipWhen.id]
+    const values = Array.isArray(parent) ? parent : parent ? [parent] : []
+    if (values.includes(question.skipWhen.includes)) return false
+  }
+  return true
+}
+
+/**
+ * Answers for questions that are no longer on screen, removed. Without this a
+ * profile keeps saying the user studies law after they answered "no".
+ */
+export function pruneHiddenAnswers(answers: Answers): Answers {
+  const kept: Answers = {}
+  for (const question of ALL_QUESTIONS) {
+    if (!isQuestionVisible(question, answers)) continue
+    if (question.id in answers) kept[question.id] = answers[question.id]
+  }
+  return kept
 }
 
 /** "Maria Papadopoulou" becomes "@mariap". Falls back to the email's name. */

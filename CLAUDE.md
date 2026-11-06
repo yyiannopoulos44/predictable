@@ -136,12 +136,16 @@ two mechanics.
       derivation from answers to taste and tag affinity.
 - [x] **2. Sign-up screen** — name, email, age and gender, validated on
       submit, with the profile persisted to the browser.
-- [ ] 3. Lifestyle questions screen.
+- [x] **3. Lifestyle questions** — six steps rendered from the question
+      data, with `dependsOn` and `skipWhen` deciding what is on screen.
 - [ ] 4. Personalise predictions and quests from the profile.
 - [ ] 5. Edit and reset from You; rebuild the standalone file.
 
 Rules this phase adds:
 
+- **A hidden question is never required, and its answer is never kept.**
+  `pruneHiddenAnswers` runs on every change, so a profile cannot go on
+  claiming the user studies law after they answered "no".
 - **Every question must change something downstream.** Either it narrows
   which predictions are eligible or it moves the ranking. A question nothing
   reads is a form the user fills in for nothing.

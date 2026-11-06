@@ -123,6 +123,11 @@ export type Question = {
   placeholder?: string
   /** Asked only when another answer matches — "what are you studying?". */
   dependsOn?: { id: string; equals: string }
+  /**
+   * Dropped when a multi-choice answer contains this value — asking how often
+   * someone trains after they said "none of it" is how forms lose people.
+   */
+  skipWhen?: { id: string; includes: string }
   /** Unanswered is fine; the profile still works without it. */
   optional?: boolean
 }

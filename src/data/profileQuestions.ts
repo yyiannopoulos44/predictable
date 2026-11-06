@@ -135,6 +135,7 @@ export const QUESTION_STEPS: QuestionStep[] = [
         label: 'How often, honestly?',
         hint: 'The honest number is more useful than the intended one.',
         kind: 'single',
+        skipWhen: { id: 'sport', includes: 'none' },
         options: [
           { value: 'rare', label: 'Rarely' },
           { value: 'weekly', label: 'Once a week' },
