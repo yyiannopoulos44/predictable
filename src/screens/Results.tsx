@@ -1,5 +1,6 @@
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
+import { Explainer } from '../components/Explainer'
 import { ScoreRing } from '../components/ScoreRing'
 import { profileService, type ScoredPrediction } from '../services'
 import { useAppState } from '../store/useAppState'
@@ -87,6 +88,37 @@ export function Results({ onDone }: { onDone: () => void }) {
           {score.blurb}
         </p>
       </div>
+
+      <Explainer
+        summary={
+          <>
+            Each guess counts for how sure the model was when it came true,
+            and for the remainder when you broke it. The three are averaged.
+            Points are separate: only breaks score.
+          </>
+        }
+        example={
+          <>
+            {score.lines.map((line, i) => (
+              <span key={line.prediction.id}>
+                {i > 0 && ' + '}
+                <strong>
+                  {line.verdict === 'hit'
+                    ? line.prediction.confidence
+                    : 100 - line.prediction.confidence}
+                </strong>
+                <span className="text-muted">
+                  {' '}
+                  ({line.prediction.confidence}%{' '}
+                  {line.verdict === 'hit' ? 'came true' : 'broken'})
+                </span>
+              </span>
+            ))}
+            {' = '}
+            <strong>{score.predictability}</strong> once averaged.
+          </>
+        }
+      />
 
       <Card>
         <div className="flex items-center justify-between text-[13px]">

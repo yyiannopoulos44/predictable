@@ -1,4 +1,5 @@
 import { Button } from '../components/Button'
+import { Explainer } from '../components/Explainer'
 import { PredictionCard } from '../components/PredictionCard'
 import { useAppState } from '../store/useAppState'
 
@@ -34,6 +35,23 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
         </p>
       </header>
 
+      <Explainer
+        summary={
+          <>
+            Tonight&rsquo;s score is the model&rsquo;s own confidence turned
+            against it. Letting a guess come true counts for what it was sure
+            of; breaking it counts for the rest. Lower is harder to predict.
+          </>
+        }
+        example={
+          <>
+            A guess the model is <strong>85% sure</strong> of counts{' '}
+            <strong>85</strong> if it happens and <strong>15</strong> if you
+            break it. Your three are averaged into one number.
+          </>
+        }
+      />
+
       <ol className="space-y-3">
         {predictions.map((prediction) => (
           <li key={prediction.id}>
@@ -61,8 +79,9 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
             <Button onClick={onCheckIn} className="w-full">
               Check in on today
             </Button>
-            <p className="text-center text-[12px] text-muted">
-              Mark each one as it happened, or did not.
+            <p className="text-center text-[12px] leading-relaxed text-muted">
+              Once a day, in the evening. Mark each one as it happened, or did
+              not — you can change your mind until you see the verdict.
             </p>
           </>
         )}
