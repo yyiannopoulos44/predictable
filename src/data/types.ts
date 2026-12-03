@@ -165,6 +165,15 @@ export type QuestionStep = {
 /** Answers keyed by question id. `multi` answers hold several values. */
 export type Answers = Record<string, string | string[]>
 
+/** Choices about the app rather than about the user. */
+export type ProfileSettings = {
+  /**
+   * Whether a finished quest is shared with the crew without being asked.
+   * Off unless the user turns it on: sharing is a decision, not a default.
+   */
+  shareQuestsByDefault: boolean
+}
+
 /**
  * Everything the user told us. Held in the browser and nowhere else — this is
  * a mockup with no server, and the sign-up screen says so.
@@ -174,6 +183,8 @@ export type UserProfile = {
   answers: Answers
   /** Epoch ms. Stands in for "member since". */
   createdAt: number
+  /** Absent on profiles written before settings existed. */
+  settings?: ProfileSettings
 }
 
 /* ------------------------------------------------------------------- stats */

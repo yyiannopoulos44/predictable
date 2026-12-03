@@ -21,6 +21,7 @@ export type {
   Identity,
   Insight,
   Prediction,
+  ProfileSettings,
   Question,
   QuestionOption,
   QuestionStep,
@@ -48,6 +49,7 @@ export { predictionEngine } from './predictionService'
 export {
   questForPrediction,
   questRecommender,
+  questsDoneOn,
   tasteBreakdown,
 } from './recommenderService'
 export { profileService } from './profileService'
@@ -60,6 +62,7 @@ export {
   initialsFor,
   isQuestionVisible,
   pruneHiddenAnswers,
+  sharesByDefault,
   toggleMultiAnswer,
   multi,
   single,

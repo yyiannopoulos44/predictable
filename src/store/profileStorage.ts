@@ -38,13 +38,27 @@ export function clearProfile(): void {
 function isProfile(value: unknown): value is UserProfile {
   if (typeof value !== 'object' || value === null) return false
   const v = value as Partial<UserProfile>
-  return (
-    typeof v.identity === 'object' &&
-    v.identity !== null &&
-    typeof v.identity.name === 'string' &&
-    typeof v.identity.email === 'string' &&
-    typeof v.answers === 'object' &&
-    v.answers !== null &&
-    typeof v.createdAt === 'number'
+  if (
+    typeof v.identity !== 'object' ||
+    v.identity === null ||
+    typeof v.identity.name !== 'string' ||
+    typeof v.identity.email !== 'string' ||
+    typeof v.answers !== 'object' ||
+    v.answers === null ||
+    typeof v.createdAt !== 'number'
   )
+    return false
+
+  // Settings arrived later, so a profile without them is still valid; one
+  // with the wrong shape is not, and must not decide who sees what.
+  if (v.settings !== undefined) {
+    if (
+      typeof v.settings !== 'object' ||
+      v.settings === null ||
+      typeof v.settings.shareQuestsByDefault !== 'boolean'
+    )
+      return false
+  }
+
+  return true
 }

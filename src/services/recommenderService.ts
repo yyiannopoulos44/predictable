@@ -311,6 +311,22 @@ export function questForPrediction(
   )
 }
 
+/**
+ * Quests finished on a given day. Resting keeps them out of the suggestions;
+ * it should not make them invisible, or there is nowhere to decide whether to
+ * share one.
+ */
+export function questsDoneOn(
+  state: RecommenderState,
+  date: Date,
+): Quest[] {
+  const key = dayKey(date)
+  return QUESTS.filter((quest) => {
+    const at = state.doneAt[quest.id]
+    return at !== undefined && dayKey(new Date(at)) === key
+  })
+}
+
 /** Exposed for the You screen: which categories the profile leans on now. */
 export function tasteBreakdown(state: RecommenderState) {
   return CATEGORIES.map((category) => ({

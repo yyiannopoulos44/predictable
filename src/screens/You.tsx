@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
+import { ShareToggle } from '../components/ShareToggle'
 import { Meter } from '../components/Meter'
 import {
   CATEGORY_LABELS,
@@ -69,7 +70,8 @@ type Props = {
 }
 
 export function You({ onEditDetails, onEditAnswers }: Props) {
-  const { profile, taste, score, resetProfile } = useAppState()
+  const { profile, taste, score, resetProfile, shareByDefault, setShareByDefault } =
+    useAppState()
   // Wiping the profile cannot be undone, so it takes a second tap.
   const [confirmingReset, setConfirmingReset] = useState(false)
   const me = profileService.summary(profile)
@@ -190,6 +192,24 @@ export function You({ onEditDetails, onEditAnswers }: Props) {
           </div>
         </section>
       )}
+
+      <section>
+        <h2 className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
+          Sharing
+        </h2>
+        <Card className="mt-2">
+          <ShareToggle
+            shared={shareByDefault}
+            onToggle={() => setShareByDefault(!shareByDefault)}
+            label="Share finished quests automatically"
+            hint={
+              shareByDefault
+                ? 'New ones are shared as you finish them. You can still turn any single one off.'
+                : 'Off. Each finished quest stays private until you share it yourself.'
+            }
+          />
+        </Card>
+      </section>
 
       <section className="mt-2">
         {confirmingReset ? (

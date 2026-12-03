@@ -4,6 +4,8 @@ import {
   profileService,
   questForPrediction,
   questRecommender,
+  questsDoneOn,
+  sharesByDefault,
   tasteBreakdown,
   type Answers,
   type CheckIn,
@@ -43,6 +45,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   )
   const [lastReaction, setLastReaction] =
     useState<AppStateValue['lastReaction']>(null)
+  /** Per-quest sharing, for this session only. The default is in the profile. */
+  const [sharedQuests, setSharedQuests] = useState<Record<string, boolean>>({})
+
+  const shareByDefault = sharesByDefault(profile)
 
   /** Read once: the crew is sample data and does not change in a session. */
   const crew = useMemo(() => profileService.crew(), [])
@@ -55,6 +61,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     () => questRecommender.rank(recommender, rankContext),
     [recommender, rankContext],
   )
+  const doneToday = useMemo(
+    () => questsDoneOn(recommender, today),
+    [recommender, today],
+  )
+
   const pairQuest = useMemo(
     () => questRecommender.pairFor(quests, rankContext),
     [quests, rankContext],
@@ -118,6 +129,25 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [checkInComplete, predictions, checkIn, streakBefore],
   )
 
+  const toggleQuestShare = useCallback((questId: string) => {
+    setSharedQuests((prev) => ({ ...prev, [questId]: !prev[questId] }))
+  }, [])
+
+  const setShareByDefault = useCallback(
+    (value: boolean) => {
+      setProfile((prev) => {
+        if (!prev) return prev
+        const next: UserProfile = {
+          ...prev,
+          settings: { ...prev.settings, shareQuestsByDefault: value },
+        }
+        saveProfile(next)
+        return next
+      })
+    },
+    [],
+  )
+
   const reactToQuest = useCallback(
     (questId: string, feedback: QuestFeedback) => {
       setRecommender((prev) => {
@@ -135,6 +165,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         setLastReaction({ questId, title, feedback, from: before, to: after })
         return next
       })
+
+      // Finishing one decides its sharing, once, from the standing choice.
+      if (feedback === 'done') {
+        setSharedQuests((prev) =>
+          questId in prev ? prev : { ...prev, [questId]: shareByDefault },
+        )
+      }
     },
     [],
   )
@@ -159,6 +196,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       quests,
       breakers,
       pairQuest,
+      doneToday,
+      sharedQuests,
+      toggleQuestShare,
+      shareByDefault,
+      setShareByDefault,
       taste,
       questFeedback: recommender.feedback,
       reactToQuest,
@@ -180,6 +222,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       quests,
       breakers,
       pairQuest,
+      doneToday,
+      sharedQuests,
+      toggleQuestShare,
+      shareByDefault,
+      setShareByDefault,
       taste,
       recommender.feedback,
       reactToQuest,

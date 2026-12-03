@@ -247,6 +247,14 @@ export function answerSummary(
   return rows
 }
 
+/**
+ * Whether finished quests are shared without asking. Off for a profile that
+ * predates the setting, because the safe reading of silence is "no".
+ */
+export function sharesByDefault(profile: UserProfile | null): boolean {
+  return profile?.settings?.shareQuestsByDefault ?? false
+}
+
 /** "Maria Papadopoulou" becomes "@mariap". Falls back to the email's name. */
 export function handleFor(identity: Identity): string {
   const source = identity.name.trim() || identity.email.split('@')[0] || 'you'

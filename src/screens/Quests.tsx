@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { QuestCard } from '../components/QuestCard'
+import { ShareToggle } from '../components/ShareToggle'
 import { useAppState } from '../store/useAppState'
 
 /** How many are on screen before the user asks for more. */
@@ -33,8 +34,16 @@ function reactionNote(
 }
 
 export function Quests() {
-  const { quests, pairQuest, questFeedback, reactToQuest, lastReaction } =
-    useAppState()
+  const {
+    quests,
+    pairQuest,
+    questFeedback,
+    reactToQuest,
+    lastReaction,
+    doneToday,
+    sharedQuests,
+    toggleQuestShare,
+  } = useAppState()
   const [showAll, setShowAll] = useState(false)
 
   const moved =
@@ -107,6 +116,42 @@ export function Quests() {
             </li>
           ))}
         </ol>
+      )}
+
+      {doneToday.length > 0 && (
+        <section>
+          <h2 className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
+            Done today
+          </h2>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+            These are resting for a week so tomorrow is not a repeat. Sharing
+            is yours to decide, one at a time.
+          </p>
+          <ul className="mt-2 space-y-2">
+            {doneToday.map((quest) => (
+              <li
+                key={quest.id}
+                className="rounded-2xl border border-border bg-surface p-3.5"
+              >
+                <p className="text-[14px] leading-snug font-semibold">
+                  {quest.title}
+                </p>
+                <div className="mt-2.5 border-t border-border pt-2.5">
+                  <ShareToggle
+                    shared={sharedQuests[quest.id] ?? false}
+                    onToggle={() => toggleQuestShare(quest.id)}
+                    label="Share with crew"
+                    hint={
+                      sharedQuests[quest.id]
+                        ? 'Your crew can see you did this one.'
+                        : 'Nobody sees this unless you turn it on.'
+                    }
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {hidden > 0 && (

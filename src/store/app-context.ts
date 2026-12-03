@@ -7,6 +7,7 @@ import type {
   Identity,
   DayScore,
   Prediction,
+  Quest,
   QuestFeedback,
   RankedQuest,
   UserProfile,
@@ -41,6 +42,14 @@ export type AppStateValue = {
   breakers: Record<string, RankedQuest>
   /** One quest a friend would come along for. Fixed for the day. */
   pairQuest: PairedQuest | null
+  /** Quests finished today — resting from the list, but still on screen. */
+  doneToday: Quest[]
+  /** Which finished quests the user has chosen to show the crew. */
+  sharedQuests: Record<string, boolean>
+  toggleQuestShare: (questId: string) => void
+  /** Whether a finished quest is shared without being asked. */
+  shareByDefault: boolean
+  setShareByDefault: (value: boolean) => void
   /** Category affinity as it stands now, strongest first. */
   taste: { category: Category; value: number }[]
   /** Every reaction so far, so each card can show its own state. */
