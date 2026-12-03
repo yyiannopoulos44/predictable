@@ -74,8 +74,12 @@ export type RankContext = {
   today: Date
   /** Today's predictions, so a quest that breaks one of them rises. */
   predictions: Prediction[]
-  /** The crew, read only for what they got on with. Never for scores. */
-  crew: CrewMember[]
+  /**
+   * The crew, read only for what they got on with. Never for scores. Optional
+   * because the peer line is additive: without it the ranking is the same
+   * list with one fewer thing to say.
+   */
+  crew?: CrewMember[]
 }
 
 /**

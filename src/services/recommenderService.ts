@@ -33,7 +33,10 @@ const PEERS_NEEDED = 2
  * "people with a routine like yours" is a claim, so it is only made about
  * people who actually match.
  */
-function peersLike(state: RecommenderState, crew: CrewMember[]): CrewMember[] {
+function peersLike(
+  state: RecommenderState,
+  crew: CrewMember[] = [],
+): CrewMember[] {
   const mine = new Set(
     tasteBreakdown(state)
       .slice(0, 2)
