@@ -1,6 +1,9 @@
 import type { CrewMember } from './types'
 
-/** The user's small circle. `defiedToday: null` means not checked in yet. */
+/**
+ * The user's small circle. No scores here on purpose: the screen shows what
+ * people chose to share, not how they are doing.
+ */
 export const CREW: CrewMember[] = [
   {
     id: 'marina',
@@ -15,9 +18,8 @@ export const CREW: CrewMember[] = [
     ],
     name: 'Marina',
     initials: 'MA',
-    defiedToday: 3,
-    streak: 9,
-    status: 'Beat all three. Insufferable about it.',
+    status: 'Walks everywhere and will tell you about it.',
+    sharedQuests: ['long-way', 'off-a-stop-early', 'thank-someone'],
   },
   {
     id: 'thanasis',
@@ -34,9 +36,8 @@ export const CREW: CrewMember[] = [
     ],
     name: 'Thanasis',
     initials: 'TH',
-    defiedToday: 1,
-    streak: 4,
     status: 'Took the stairs. Still took the lift down.',
+    sharedQuests: ['stairs-only', 'hardest-first'],
   },
   {
     id: 'nefeli',
@@ -51,9 +52,8 @@ export const CREW: CrewMember[] = [
     ],
     name: 'Nefeli',
     initials: 'NE',
-    defiedToday: 0,
-    streak: 12,
-    status: 'Completely predictable today, and fine with it.',
+    status: 'Phone across the room since October.',
+    sharedQuests: ['charge-it-away', 'no-phone-meal', 'curtains-open'],
   },
   {
     id: 'stavros',
@@ -70,9 +70,8 @@ export const CREW: CrewMember[] = [
     ],
     name: 'Stavros',
     initials: 'ST',
-    defiedToday: null,
-    streak: 2,
-    status: 'Has not checked in.',
+    status: 'Cooks on Sunday for the whole week.',
+    sharedQuests: [],
   },
   {
     id: 'despina',
@@ -87,8 +86,7 @@ export const CREW: CrewMember[] = [
     ],
     name: 'Despina',
     initials: 'DE',
-    defiedToday: 2,
-    streak: 7,
-    status: 'Cooked lunch. Ordered dinner.',
+    status: 'Knows every counter in town.',
+    sharedQuests: ['new-coffee', 'cannot-pronounce'],
   },
 ]

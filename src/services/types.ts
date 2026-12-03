@@ -155,6 +155,11 @@ export interface ProfileService {
   insights(profile: UserProfile | null): Insight[]
   crew(): CrewMember[]
   /**
+   * Each crew member with the quests they chose to show, resolved. Nothing is
+   * ranked and nothing is counted: the screen is about what people shared.
+   */
+  crewShares(): { member: CrewMember; quests: Quest[] }[]
+  /**
    * Mean predictability across the stored history, 0–100, on the same scale
    * as a single day's score so the two can sit side by side.
    */

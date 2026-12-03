@@ -207,11 +207,14 @@ export type CrewMember = {
   id: string
   name: string
   initials: string
-  /** Of today's three. `null` while they have not checked in. */
-  defiedToday: number | null
-  streak: number
-  /** A line of flavour under the name. */
+  /** A line of flavour under the name. Never a score. */
   status: string
+  /**
+   * The quests this person chose to show. A subset of `lovedQuests`: the
+   * recommender knows what they did, the Crew screen only shows what they
+   * decided to share.
+   */
+  sharedQuests: string[]
   /**
    * The parts of the day this person's own routine revolves around. Used to
    * decide whether they count as "someone like you" — the recommender only

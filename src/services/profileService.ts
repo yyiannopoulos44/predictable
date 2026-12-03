@@ -1,4 +1,4 @@
-import { CREW, HISTORY, INSIGHTS, USER } from '../data'
+import { CREW, HISTORY, INSIGHTS, QUESTS, USER } from '../data'
 import { fitsProfile, handleFor, initialsFor } from './profileBuilder'
 import type { ProfileService } from './types'
 
@@ -68,11 +68,16 @@ export const profileService: ProfileService = {
   },
 
   crew() {
-    // Checked in first, then by how much of today they beat.
-    return [...CREW].sort((a, b) => {
-      if (a.defiedToday === null) return 1
-      if (b.defiedToday === null) return -1
-      return b.defiedToday - a.defiedToday || b.streak - a.streak
-    })
+    // Alphabetical, deliberately. Any other order is a league table.
+    return [...CREW].sort((a, b) => a.name.localeCompare(b.name))
+  },
+
+  crewShares() {
+    return this.crew().map((member) => ({
+      member,
+      quests: member.sharedQuests
+        .map((id) => QUESTS.find((q) => q.id === id))
+        .filter((q): q is (typeof QUESTS)[number] => q !== undefined),
+    }))
   },
 }

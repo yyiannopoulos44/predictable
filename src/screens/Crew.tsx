@@ -1,14 +1,12 @@
-import { Card } from '../components/Card'
-import { profileService, type CrewMember } from '../services'
+import { profileService } from '../services'
+import type { Quest } from '../services'
 import { useAppState } from '../store/useAppState'
 
-function Avatar({ initials, dim }: { initials: string; dim?: boolean }) {
+function Avatar({ initials, mine }: { initials: string; mine?: boolean }) {
   return (
     <span
       className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[13px] font-bold ${
-        dim
-          ? 'bg-surface-2 text-muted'
-          : 'bg-accent-soft text-accent-ink'
+        mine ? 'bg-accent text-accent-fg' : 'bg-accent-soft text-accent-ink'
       }`}
       aria-hidden
     >
@@ -17,65 +15,68 @@ function Avatar({ initials, dim }: { initials: string; dim?: boolean }) {
   )
 }
 
+/**
+ * One person and what they chose to show. No score, no position, nothing
+ * counted — a quest only appears here because somebody decided to share it.
+ */
 function Row({
   initials,
   name,
   status,
-  defied,
-  streak,
-  highlight,
+  quests,
+  mine,
 }: {
   initials: string
   name: string
   status: string
-  defied: number | null
-  streak: number
-  highlight?: boolean
+  quests: Quest[]
+  mine?: boolean
 }) {
-  const waiting = defied === null
   return (
     <li
-      className={`flex items-center gap-3 rounded-2xl border p-3 ${
-        highlight
-          ? 'border-accent-ink/30 bg-accent-soft'
-          : 'border-border bg-surface'
+      className={`rounded-2xl border p-3.5 ${
+        mine ? 'border-accent-ink/30 bg-accent-soft' : 'border-border bg-surface'
       }`}
     >
-      <Avatar initials={initials} dim={waiting} />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline gap-2">
-          <span className="text-[15px] font-semibold">{name}</span>
-          <span className="text-[11px] text-muted tabular-nums">
-            {streak} day streak
-          </span>
+      <div className="flex items-center gap-3">
+        <Avatar initials={initials} mine={mine} />
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] font-semibold">{name}</p>
+          <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
+            {status}
+          </p>
         </div>
-        <p className="mt-0.5 truncate text-[12px] text-muted">{status}</p>
       </div>
-      <div className="shrink-0 text-right">
-        {waiting ? (
-          <span className="text-[12px] text-muted">—</span>
-        ) : (
-          <>
-            <span className="text-[15px] font-semibold tabular-nums">
-              {defied}/3
-            </span>
-            <span className="block text-[10px] text-muted">proved wrong</span>
-          </>
-        )}
-      </div>
+
+      {quests.length > 0 ? (
+        <ul className="mt-3 space-y-1.5 border-t border-border pt-3">
+          {quests.map((quest) => (
+            <li
+              key={quest.id}
+              className="flex items-baseline gap-2 text-[13px] leading-snug"
+            >
+              <span className="text-accent-ink" aria-hidden>
+                ·
+              </span>
+              {quest.title}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-3 border-t border-border pt-3 text-[12px] leading-relaxed text-muted">
+          Nothing shared.
+        </p>
+      )}
     </li>
   )
 }
 
 export function Crew() {
-  const { profile, score } = useAppState()
+  const { profile, doneToday, sharedQuests } = useAppState()
   const me = profileService.summary(profile)
-  const crew: CrewMember[] = profileService.crew()
+  const shares = profileService.crewShares()
 
-  const checkedIn = crew.filter((c) => c.defiedToday !== null)
-  const bestToday = checkedIn.length
-    ? Math.max(...checkedIn.map((c) => c.defiedToday ?? 0))
-    : 0
+  const mine = doneToday.filter((quest) => sharedQuests[quest.id])
 
   return (
     <div className="flex min-h-full flex-col gap-4 px-5 pt-5 pb-8">
@@ -84,44 +85,30 @@ export function Crew() {
           Crew
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-muted">
-          Who managed to surprise their model today.
+          What people chose to show. No scores here, and nobody is ranked
+          against anybody.
         </p>
       </header>
 
-      <Card>
-        <div className="flex items-center justify-between text-[13px]">
-          <span className="text-muted">Best today</span>
-          <span className="font-semibold tabular-nums">{bestToday} of 3</span>
-        </div>
-        <div className="mt-2.5 flex items-center justify-between text-[13px]">
-          <span className="text-muted">Checked in</span>
-          <span className="font-semibold tabular-nums">
-            {checkedIn.length} of {crew.length}
-          </span>
-        </div>
-      </Card>
-
       <ul className="space-y-2">
         <Row
-          highlight
+          mine
           initials={me.initials}
           name={me.name}
           status={
-            score
-              ? `${score.verdict} ${score.predictability} predictable today.`
-              : 'You have not checked in yet.'
+            mine.length > 0
+              ? 'Shared by you today.'
+              : 'Nothing shared yet. Finish a quest and decide.'
           }
-          defied={score ? score.defied : null}
-          streak={score ? score.streakAfter : me.streak}
+          quests={mine}
         />
-        {crew.map((member) => (
+        {shares.map(({ member, quests }) => (
           <Row
             key={member.id}
             initials={member.initials}
             name={member.name}
             status={member.status}
-            defied={member.defiedToday}
-            streak={member.streak}
+            quests={quests}
           />
         ))}
       </ul>
