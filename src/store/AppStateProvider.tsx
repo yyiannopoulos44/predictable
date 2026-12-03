@@ -55,6 +55,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     () => questRecommender.rank(recommender, rankContext),
     [recommender, rankContext],
   )
+  const pairQuest = useMemo(
+    () => questRecommender.pairFor(quests, rankContext),
+    [quests, rankContext],
+  )
+
   /** The quest each of today's predictions is best broken with. */
   const breakers = useMemo(() => {
     const map: Record<string, RankedQuest> = {}
@@ -153,6 +158,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       resetCheckIn,
       quests,
       breakers,
+      pairQuest,
       taste,
       questFeedback: recommender.feedback,
       reactToQuest,
@@ -173,6 +179,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       resetCheckIn,
       quests,
       breakers,
+      pairQuest,
       taste,
       recommender.feedback,
       reactToQuest,

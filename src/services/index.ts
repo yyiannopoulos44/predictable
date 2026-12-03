@@ -35,6 +35,7 @@ export type {
 export type {
   DayScore,
   PredictionEngine,
+  PairedQuest,
   ProfileService,
   QuestRecommender,
   RankContext,

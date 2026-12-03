@@ -33,7 +33,8 @@ function reactionNote(
 }
 
 export function Quests() {
-  const { quests, questFeedback, reactToQuest, lastReaction } = useAppState()
+  const { quests, pairQuest, questFeedback, reactToQuest, lastReaction } =
+    useAppState()
   const [showAll, setShowAll] = useState(false)
 
   const moved =
@@ -64,6 +65,24 @@ export function Quests() {
       >
         {moved && reactionNote(moved)}
       </div>
+
+      {pairQuest && (
+        <Card className="border-accent-ink/30 bg-accent-soft">
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-accent-ink uppercase">
+            Do it with {pairQuest.friend.name}
+          </p>
+          <p className="mt-1.5 text-[16px] leading-snug font-semibold">
+            {pairQuest.quest.title}
+          </p>
+          <p className="mt-1 text-[12px] leading-relaxed text-muted">
+            {pairQuest.quest.blurb}
+          </p>
+          <p className="mt-2 text-[12px] leading-relaxed text-muted">
+            {pairQuest.friend.name} has already done this one. Ask, or do not —
+            it stays on your list either way.
+          </p>
+        </Card>
+      )}
 
       {quests.length === 0 ? (
         <Card>

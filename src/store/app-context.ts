@@ -1,6 +1,7 @@
 import { createContext } from 'react'
 import type {
   Answers,
+  PairedQuest,
   Category,
   CheckIn,
   Identity,
@@ -38,6 +39,8 @@ export type AppStateValue = {
   quests: RankedQuest[]
   /** For each of today's predictions, the quest best aimed at breaking it. */
   breakers: Record<string, RankedQuest>
+  /** One quest a friend would come along for. Fixed for the day. */
+  pairQuest: PairedQuest | null
   /** Category affinity as it stands now, strongest first. */
   taste: { category: Category; value: number }[]
   /** Every reaction so far, so each card can show its own state. */
