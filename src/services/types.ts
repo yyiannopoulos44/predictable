@@ -61,6 +61,8 @@ export type RankedQuest = {
    * screens can show the pair without working it out themselves.
    */
   breaksToday?: Prediction
+  /** How many crew with a routine like the user's got on with this. */
+  likedByPeers?: number
 }
 
 /**
@@ -72,6 +74,8 @@ export type RankContext = {
   today: Date
   /** Today's predictions, so a quest that breaks one of them rises. */
   predictions: Prediction[]
+  /** The crew, read only for what they got on with. Never for scores. */
+  crew: CrewMember[]
 }
 
 /**

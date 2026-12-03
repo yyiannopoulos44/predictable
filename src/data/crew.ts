@@ -4,6 +4,15 @@ import type { CrewMember } from './types'
 export const CREW: CrewMember[] = [
   {
     id: 'marina',
+    routine: ['movement', 'social'],
+    lovedQuests: [
+      'long-way',
+      'off-a-stop-early',
+      'one-real-question',
+      'thank-someone',
+      'stairs-only',
+      'leave-the-bus',
+    ],
     name: 'Marina',
     initials: 'MA',
     defiedToday: 3,
@@ -12,6 +21,17 @@ export const CREW: CrewMember[] = [
   },
   {
     id: 'thanasis',
+    routine: ['movement', 'study', 'screen'],
+    lovedQuests: [
+      'stairs-only',
+      'hardest-first',
+      'twenty-five',
+      'finish-something',
+      'off-a-stop-early',
+      'phone-another-room',
+      'grey-screen',
+      'quiet-till-noon',
+    ],
     name: 'Thanasis',
     initials: 'TH',
     defiedToday: 1,
@@ -20,6 +40,15 @@ export const CREW: CrewMember[] = [
   },
   {
     id: 'nefeli',
+    routine: ['sleep', 'screen'],
+    lovedQuests: [
+      'curtains-open',
+      'no-phone-meal',
+      'charge-it-away',
+      'quiet-till-noon',
+      'lights-out',
+      'no-screen-hour',
+    ],
     name: 'Nefeli',
     initials: 'NE',
     defiedToday: 0,
@@ -28,6 +57,17 @@ export const CREW: CrewMember[] = [
   },
   {
     id: 'stavros',
+    routine: ['food', 'study', 'sleep'],
+    lovedQuests: [
+      'cook-it',
+      'cook-twice',
+      'shop-from-a-list',
+      'eat-at-a-table',
+      'one-page',
+      'twenty-five',
+      'curtains-open',
+      'put-the-day-away',
+    ],
     name: 'Stavros',
     initials: 'ST',
     defiedToday: null,
@@ -36,6 +76,15 @@ export const CREW: CrewMember[] = [
   },
   {
     id: 'despina',
+    routine: ['social', 'food'],
+    lovedQuests: [
+      'new-coffee',
+      'cannot-pronounce',
+      'be-the-inviter',
+      'thank-someone',
+      'call-dont-text',
+      'one-real-question',
+    ],
     name: 'Despina',
     initials: 'DE',
     defiedToday: 2,

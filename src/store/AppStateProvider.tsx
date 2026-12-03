@@ -44,9 +44,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [lastReaction, setLastReaction] =
     useState<AppStateValue['lastReaction']>(null)
 
+  /** Read once: the crew is sample data and does not change in a session. */
+  const crew = useMemo(() => profileService.crew(), [])
+
   const rankContext = useMemo(
-    () => ({ today, predictions }),
-    [today, predictions],
+    () => ({ today, predictions, crew }),
+    [today, predictions, crew],
   )
   const quests = useMemo(
     () => questRecommender.rank(recommender, rankContext),

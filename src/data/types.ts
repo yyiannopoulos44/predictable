@@ -201,6 +201,14 @@ export type CrewMember = {
   streak: number
   /** A line of flavour under the name. */
   status: string
+  /**
+   * The parts of the day this person's own routine revolves around. Used to
+   * decide whether they count as "someone like you" — the recommender only
+   * says that when the categories actually overlap.
+   */
+  routine: Category[]
+  /** Quests they got on with. The quiet half of the recommender. */
+  lovedQuests: string[]
 }
 
 /**

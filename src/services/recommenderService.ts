@@ -2,6 +2,7 @@ import {
   CATEGORIES,
   QUESTS,
   type Category,
+  type CrewMember,
   type Prediction,
   type Quest,
   type QuestFeedback,
@@ -23,6 +24,23 @@ const BREAKS_BONUS = 0.2
 
 /** How many of the top places must come from different categories. */
 const DIVERSE_HEAD = 3
+
+/** How many like-minded people it takes before we say so out loud. */
+const PEERS_NEEDED = 2
+
+/**
+ * Crew whose routine overlaps the user's two strongest categories. The phrase
+ * "people with a routine like yours" is a claim, so it is only made about
+ * people who actually match.
+ */
+function peersLike(state: RecommenderState, crew: CrewMember[]): CrewMember[] {
+  const mine = new Set(
+    tasteBreakdown(state)
+      .slice(0, 2)
+      .map((t) => t.category),
+  )
+  return crew.filter((member) => member.routine.some((c) => mine.has(c)))
+}
 
 /** How long a finished quest stays out of the list. */
 const COOLDOWN_DAYS = 7
@@ -123,6 +141,7 @@ function explain(
   state: RecommenderState,
   parts: { appeal: number; category: number; tags: number; comfort: number },
   score: number,
+  likedByPeers: number,
 ): string {
   const reaction = state.feedback[quest.id]
   if (reaction === 'more') return 'You asked for more like this.'
@@ -132,6 +151,11 @@ function explain(
   // suits you would be a lie the user can check against the ranking.
   if (score < LOW_MATCH)
     return 'Furthest from your usual — here if you want a jolt.'
+
+  // The crew's own choices are a real signal, and a stronger one than any of
+  // the weights below, so it gets said first when there is enough of it.
+  if (likedByPeers >= PEERS_NEEDED)
+    return 'People with a routine like yours loved this.'
 
   // Compare what each part actually contributed, not its raw value: comfort
   // is a flat 1 for every easy quest, so unweighted it would always win and
@@ -172,9 +196,14 @@ export const questRecommender: QuestRecommender = {
   },
 
   rank(state, context) {
+    const peers = peersLike(state, context.crew)
+
     const ranked: RankedQuest[] = QUESTS.filter((quest) =>
       isAvailable(quest, state, context),
     ).map((quest) => {
+      const likedByPeers = peers.filter((p) =>
+        p.lovedQuests.includes(quest.id),
+      ).length
       const parts = {
         appeal: quest.baseAppeal,
         category: state.taste[quest.category] ?? 0.5,
@@ -200,8 +229,9 @@ export const questRecommender: QuestRecommender = {
       return {
         quest,
         score,
-        why: explain(quest, state, parts, score),
+        why: explain(quest, state, parts, score, likedByPeers),
         breaksToday: target,
+        likedByPeers,
       }
     })
 
