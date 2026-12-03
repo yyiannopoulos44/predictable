@@ -159,6 +159,31 @@ export function fitsProfile(
 }
 
 /**
+ * Adding or removing one value from a multi-choice answer, honouring the
+ * question's `exclusive` option. Returns a new array; the caller decides what
+ * to do with it.
+ */
+export function toggleMultiAnswer(
+  current: string[],
+  value: string,
+  exclusive?: string,
+): string[] {
+  const isOn = current.includes(value)
+
+  if (exclusive && value === exclusive) {
+    // The exclusive option stands alone, and tapping it again clears it.
+    return isOn ? [] : [exclusive]
+  }
+
+  const next = isOn
+    ? current.filter((v) => v !== value)
+    : [...current, value]
+
+  // Choosing anything real means the user is no longer saying "none".
+  return exclusive ? next.filter((v) => v !== exclusive) : next
+}
+
+/**
  * Whether a question should be on screen at all, given what has been answered
  * so far. Screens ask this rather than working it out themselves.
  */

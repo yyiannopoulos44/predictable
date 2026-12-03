@@ -54,6 +54,7 @@ function QuestionBlock({
         options={question.options ?? []}
         value={value}
         multiple={question.kind === 'multi'}
+        exclusive={question.exclusive}
         onChange={onChange}
       />
     </div>

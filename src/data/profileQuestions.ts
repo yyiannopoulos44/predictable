@@ -119,6 +119,7 @@ export const QUESTION_STEPS: QuestionStep[] = [
         id: 'sport',
         label: 'What do you do for movement?',
         kind: 'multi',
+        exclusive: 'none',
         options: [
           { value: 'gym', label: 'Gym' },
           { value: 'running', label: 'Running' },

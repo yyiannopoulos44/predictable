@@ -138,6 +138,12 @@ export type Question = {
    * someone trains after they said "none of it" is how forms lose people.
    */
   skipWhen?: { id: string; includes: string }
+  /**
+   * On a multi-choice question, the one option that rules the rest out:
+   * picking it clears the others, and picking any other clears it. "None of
+   * it" alongside three sports is a contradiction the form should not allow.
+   */
+  exclusive?: string
   /** Unanswered is fine; the profile still works without it. */
   optional?: boolean
 }

@@ -1,4 +1,4 @@
-import type { QuestionOption } from '../services'
+import { toggleMultiAnswer, type QuestionOption } from '../services'
 
 type Props = {
   options: QuestionOption[]
@@ -7,6 +7,8 @@ type Props = {
   onChange: (value: string | string[]) => void
   multiple?: boolean
   label: string
+  /** On a multi-choice group, the option that rules the others out. */
+  exclusive?: string
 }
 
 /**
@@ -19,6 +21,7 @@ export function ChipGroup({
   onChange,
   multiple = false,
   label,
+  exclusive,
 }: Props) {
   const selected = multiple
     ? Array.isArray(value)
@@ -30,11 +33,7 @@ export function ChipGroup({
 
   const toggle = (next: string) => {
     if (!multiple) return onChange(next)
-    onChange(
-      selected.includes(next)
-        ? selected.filter((v) => v !== next)
-        : [...selected, next],
-    )
+    onChange(toggleMultiAnswer(selected, next, exclusive))
   }
 
   return (

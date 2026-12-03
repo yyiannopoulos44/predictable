@@ -54,6 +54,7 @@ export {
   initialsFor,
   isQuestionVisible,
   pruneHiddenAnswers,
+  toggleMultiAnswer,
   multi,
   single,
 } from './profileBuilder'
