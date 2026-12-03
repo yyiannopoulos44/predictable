@@ -47,10 +47,15 @@ signals the call was built from and what would count as breaking it. The
 day's score is weighted by confidence: breaking a prediction the model was
 90% sure of counts for far more than breaking a coin flip.
 
-**Recommender system.** Side quests are ranked against a taste profile. React
-to one and the list reorders in front of you — the app says where the quest
-moved to and why — and the underlying profile shifts with it, which you can
-watch on the You screen.
+**Recommender system.** Forty-two side quests are ranked against a taste
+profile. React to one and the list reorders in front of you — the app says
+where the quest moved to and why — and the underlying profile shifts with it,
+which you can watch on the You screen. Turning one down removes it; finishing
+one rests it for a week; the top three always span different categories.
+
+**The two are joined.** Every quest names the predictions it breaks, so a
+prediction card suggests one and a quest says which of today's guesses it is
+aimed at.
 
 ## Screens
 

@@ -21,7 +21,13 @@ Both are mocked today, but they live behind the interfaces in
 screen. Two things the UI is built to assume, so any implementation must keep
 them: a prediction always carries a `reason` and weighted `signals`, and the
 recommender is **stateless** — the app holds `RecommenderState` and passes it
-back in, and `applyFeedback` returns a new one rather than mutating it.
+back in, `rank` takes everything else as an explicit `RankContext`, and
+`applyFeedback` returns a new state rather than mutating it. The clock is an
+argument too (`applyFeedback(…, at)`), which is what makes the cooldown
+testable.
+
+The two halves are joined: every quest names the predictions it breaks, and a
+quest aimed at one of today's three ranks higher for it.
 
 How the numbers work:
 
@@ -31,7 +37,12 @@ How the numbers work:
 - **Predictions are seeded by the date**, so a given day always returns the
   same three. A mockup that reshuffles on reload cannot be demonstrated.
 - **Ranking is deterministic**, ties broken by id, so the list never wobbles
-  between renders — only feedback moves it.
+  between renders — only feedback moves it. The first three places are then
+  reshuffled to span categories, so score order holds from index 3 on, not
+  from index 0.
+- **Points are separate from predictability.** Only a break scores, worth the
+  confidence the model had; backing it up pays half as much again.
+  Predictability is about the model being right and proof never touches it.
 
 ## Stack
 
@@ -90,7 +101,7 @@ src/
 - **Sample data stays fresh.** History is stored as `daysAgo` offsets, never as
   dates, so it cannot go stale however long the project sits.
 - **The pool is bigger than a day needs.** 28 prediction seeds for 3 daily
-  slots, so the service has something to choose and tomorrow differs from
+  slots and 42 quests, so the service has something to choose and tomorrow differs from
   today. Each seed carries weighted `signals` that sum to 1 — those are the
   "why" the user gets to read.
 - **Never tell a user something their profile contradicts.** A non-student
@@ -172,6 +183,53 @@ Rules this phase adds:
 - **The profile is untrusted input.** It is read back from `localStorage`,
   which an older build may have written in another shape, so it is validated
   on load rather than cast.
+
+## Phase 3 — five users' feedback
+
+Thirteen changes from a round of user testing. Each landed as its own commit.
+
+- [x] **1. Exclusive "None of it"** — a multi-choice question can name one
+      option that rules out the rest.
+- [x] **2. Spelled-out buttons** — "More like this" / "Fewer like this".
+- [x] **3. Quests linked to predictions** — `breaks` on every quest, "Break
+      it with" on prediction cards, and aim factored into the ranking.
+- [x] **4. Proof at check-in** — photo, note or a witness, optional, worth
+      half as much again in points.
+- [x] **5. The score explained** — "How is this calculated?" on Today and
+      Results, with a worked example; Today says when to check in.
+- [x] **6. Forty-two quests** — seven per category.
+- [x] **7. Variety rules** — "fewer" removes, "done" rests for seven days,
+      the top three span categories, eight shown at a time.
+- [x] **8. Sharing is a decision** — per-quest switch and a standing choice,
+      both off by default.
+- [x] **9. Crew without scores** — only what people shared.
+- [x] **10. The crew's own choices** — "People with a routine like yours
+      loved this", where it is true.
+- [x] **11. One shared quest a day** — "Do it with Marina".
+- [x] **12. Badges for range and nerve** — never for consistency.
+- [x] **13. This week against last** — replacing both streaks on You.
+
+Rules this phase adds:
+
+- **A rejection is an answer, not a nudge.** "Fewer like this" removes a
+  quest from the list; it used to leave it on the page, lower down.
+- **Resting is not invisible.** A finished quest leaves the suggestions but
+  stays on screen under "Done today", because that is where the sharing
+  decision lives. Hiding it made the privacy switch unreachable.
+- **Say it only when it is true.** "People with a routine like yours" is a
+  claim: crew carry a `routine`, and only those overlapping the user's two
+  strongest categories count. The same for "Do it with X" — that friend must
+  actually have done it.
+- **Sample data has to be able to fire.** Two features were written, correct
+  and permanently dead: the peer line (sleep and screen had one crew member
+  each, and it takes two) and "new categories this week" (random history
+  covered all six both weeks). A feature nothing in the data can trigger is
+  indistinguishable from a broken one, so the checks now hold the data's
+  shape, not just the code's.
+- **Nothing counts a streak.** Badges are for range and nerve; You compares
+  this week with last; the streak is gone from Results too.
+- **The user's own numbers get explained.** The app argues that a number
+  without reasoning deserves distrust, so its own score shows its working.
 
 ## Accessibility notes
 
