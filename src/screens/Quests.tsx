@@ -2,8 +2,8 @@ import { QuestCard } from '../components/QuestCard'
 import { useAppState } from '../store/useAppState'
 
 const REACTION_WORD = {
-  more: 'more like it',
-  less: 'fewer like it',
+  more: 'more like this',
+  less: 'fewer like this',
   done: 'done',
   skipped: 'not today',
 } as const

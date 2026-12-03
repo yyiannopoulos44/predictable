@@ -47,12 +47,12 @@ export function QuestCard({ rank, ranked, reaction, onReact }: Props) {
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-2">
+      <div className="mt-3 space-y-2">
         <button
           type="button"
           onClick={() => onReact('done')}
           aria-pressed={done}
-          className={`flex-1 rounded-xl px-3 py-2 text-[13px] font-semibold transition-all active:scale-[0.98] ${
+          className={`w-full rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all active:scale-[0.98] ${
             done
               ? 'bg-win-soft text-win'
               : 'bg-accent text-accent-fg hover:opacity-90'
@@ -60,32 +60,32 @@ export function QuestCard({ rank, ranked, reaction, onReact }: Props) {
         >
           {done ? 'Done today' : 'Did it'}
         </button>
-        <button
-          type="button"
-          onClick={() => onReact('more')}
-          aria-pressed={reaction === 'more'}
-          aria-label="More quests like this"
-          className={`rounded-xl border px-3 py-2 text-[13px] font-semibold transition-all active:scale-[0.98] ${
-            reaction === 'more'
-              ? 'border-accent-ink bg-accent-soft text-accent-ink'
-              : 'border-border bg-surface-2 text-muted hover:text-text'
-          }`}
-        >
-          More
-        </button>
-        <button
-          type="button"
-          onClick={() => onReact('less')}
-          aria-pressed={reaction === 'less'}
-          aria-label="Fewer quests like this"
-          className={`rounded-xl border px-3 py-2 text-[13px] font-semibold transition-all active:scale-[0.98] ${
-            reaction === 'less'
-              ? 'border-lose bg-lose-soft text-lose'
-              : 'border-border bg-surface-2 text-muted hover:text-text'
-          }`}
-        >
-          Less
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => onReact('more')}
+            aria-pressed={reaction === 'more'}
+            className={`rounded-xl border px-2 py-2 text-[12px] font-semibold transition-all active:scale-[0.98] ${
+              reaction === 'more'
+                ? 'border-accent-ink bg-accent-soft text-accent-ink'
+                : 'border-border bg-surface-2 text-muted hover:text-text'
+            }`}
+          >
+            More like this
+          </button>
+          <button
+            type="button"
+            onClick={() => onReact('less')}
+            aria-pressed={reaction === 'less'}
+            className={`rounded-xl border px-2 py-2 text-[12px] font-semibold transition-all active:scale-[0.98] ${
+              reaction === 'less'
+                ? 'border-lose bg-lose-soft text-lose'
+                : 'border-border bg-surface-2 text-muted hover:text-text'
+            }`}
+          >
+            Fewer like this
+          </button>
+        </div>
       </div>
 
       <button
