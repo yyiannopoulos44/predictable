@@ -41,6 +41,13 @@ export function QuestCard({ rank, ranked, reaction, onReact }: Props) {
             <span>{DISRUPTION_LABEL[quest.disruption]}</span>
           </div>
 
+          {ranked.breaksToday && (
+            <p className="mt-2.5 rounded-lg bg-accent-soft px-2.5 py-2 text-[12px] leading-relaxed">
+              <span className="font-semibold">Breaks today&rsquo;s guess: </span>
+              {ranked.breaksToday.statement}
+            </p>
+          )}
+
           <p className="mt-2.5 border-l-2 border-accent pl-2.5 text-[12px] leading-relaxed text-muted">
             {why}
           </p>

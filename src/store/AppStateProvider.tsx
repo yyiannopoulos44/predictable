@@ -2,12 +2,14 @@ import { useCallback, useMemo, useState } from 'react'
 import {
   predictionEngine,
   profileService,
+  questForPrediction,
   questRecommender,
   tasteBreakdown,
   type Answers,
   type CheckIn,
   type Identity,
   type QuestFeedback,
+  type RankedQuest,
   type RecommenderState,
   type UserProfile,
   type Verdict,
@@ -42,7 +44,23 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [lastReaction, setLastReaction] =
     useState<AppStateValue['lastReaction']>(null)
 
-  const quests = useMemo(() => questRecommender.rank(recommender), [recommender])
+  const rankContext = useMemo(
+    () => ({ today, predictions }),
+    [today, predictions],
+  )
+  const quests = useMemo(
+    () => questRecommender.rank(recommender, rankContext),
+    [recommender, rankContext],
+  )
+  /** The quest each of today's predictions is best broken with. */
+  const breakers = useMemo(() => {
+    const map: Record<string, RankedQuest> = {}
+    for (const prediction of predictions) {
+      const best = questForPrediction(quests, prediction.id)
+      if (best) map[prediction.id] = best
+    }
+    return map
+  }, [predictions, quests])
   const taste = useMemo(() => tasteBreakdown(recommender), [recommender])
 
   const saveIdentity = useCallback((identity: Identity) => {
@@ -96,11 +114,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     (questId: string, feedback: QuestFeedback) => {
       setRecommender((prev) => {
         const before = questRecommender
-          .rank(prev)
+          .rank(prev, rankContext)
           .findIndex((r) => r.quest.id === questId)
         const next = questRecommender.applyFeedback(prev, questId, feedback)
         const after = questRecommender
-          .rank(next)
+          .rank(next, rankContext)
           .findIndex((r) => r.quest.id === questId)
         setLastReaction({ questId, feedback, from: before, to: after })
         return next
@@ -127,6 +145,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       score,
       resetCheckIn,
       quests,
+      breakers,
       taste,
       questFeedback: recommender.feedback,
       reactToQuest,
@@ -146,6 +165,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       score,
       resetCheckIn,
       quests,
+      breakers,
       taste,
       recommender.feedback,
       reactToQuest,

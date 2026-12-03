@@ -10,7 +10,8 @@ const dateLabel = (d: Date) =>
   })
 
 export function Today({ onCheckIn }: { onCheckIn: () => void }) {
-  const { today, predictions, checkInComplete, score } = useAppState()
+  const { today, predictions, breakers, checkInComplete, score } =
+    useAppState()
 
   const overall = Math.round(
     predictions.reduce((sum, p) => sum + p.confidence, 0) /
@@ -36,7 +37,10 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
       <ol className="space-y-3">
         {predictions.map((prediction) => (
           <li key={prediction.id}>
-            <PredictionCard prediction={prediction} />
+            <PredictionCard
+              prediction={prediction}
+              breakWith={breakers[prediction.id]}
+            />
           </li>
         ))}
       </ol>

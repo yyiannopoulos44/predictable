@@ -37,13 +37,18 @@ export type {
   PredictionEngine,
   ProfileService,
   QuestRecommender,
+  RankContext,
   RankedQuest,
   RecommenderState,
   ScoredPrediction,
 } from './types'
 
 export { predictionEngine } from './predictionService'
-export { questRecommender, tasteBreakdown } from './recommenderService'
+export {
+  questForPrediction,
+  questRecommender,
+  tasteBreakdown,
+} from './recommenderService'
 export { profileService } from './profileService'
 export {
   answerSummary,

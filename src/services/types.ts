@@ -46,6 +46,8 @@ export type RecommenderState = {
   tagAffinity: Record<string, number>
   /** The last reaction per quest, if any. */
   feedback: Record<string, QuestFeedback>
+  /** When each quest was last marked done, epoch ms. Drives the cooldown. */
+  doneAt: Record<string, number>
 }
 
 export type RankedQuest = {
@@ -54,6 +56,22 @@ export type RankedQuest = {
   score: number
   /** Why it sits where it sits, in words the user can read. */
   why: string
+  /**
+   * The prediction from today this quest would break, if any. Present so the
+   * screens can show the pair without working it out themselves.
+   */
+  breaksToday?: Prediction
+}
+
+/**
+ * Everything `rank` needs beyond the stored state. Passed in explicitly on
+ * every call, so the recommender keeps holding nothing of its own.
+ */
+export type RankContext = {
+  /** The day being ranked for; drives the cooldown on finished quests. */
+  today: Date
+  /** Today's predictions, so a quest that breaks one of them rises. */
+  predictions: Prediction[]
 }
 
 /**
@@ -75,13 +93,20 @@ export interface PredictionEngine {
 export interface QuestRecommender {
   /** The starting profile: the user's own answers, before any feedback. */
   initialState(profile: UserProfile | null): RecommenderState
-  /** Best first. */
-  rank(state: RecommenderState): RankedQuest[]
-  /** Returns a new state; never mutates the one passed in. */
+  /**
+   * Best first, and already filtered: anything the user asked fewer of is
+   * gone, and anything done in the last week is resting.
+   */
+  rank(state: RecommenderState, context: RankContext): RankedQuest[]
+  /**
+   * Returns a new state; never mutates the one passed in. `at` is the clock,
+   * passed in rather than read, so a cooldown can be tested.
+   */
   applyFeedback(
     state: RecommenderState,
     questId: string,
     feedback: QuestFeedback,
+    at?: number,
   ): RecommenderState
 }
 

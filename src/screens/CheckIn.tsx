@@ -9,7 +9,8 @@ type Props = {
 }
 
 export function CheckIn({ onFinish, onCancel }: Props) {
-  const { predictions, checkIn, setVerdict, checkInComplete } = useAppState()
+  const { predictions, breakers, checkIn, setVerdict, checkInComplete } =
+    useAppState()
   const marked = predictions.filter((p) => checkIn[p.id]).length
 
   return (
@@ -35,7 +36,10 @@ export function CheckIn({ onFinish, onCancel }: Props) {
       <ol className="space-y-3">
         {predictions.map((prediction) => (
           <li key={prediction.id}>
-            <PredictionCard prediction={prediction}>
+            <PredictionCard
+              prediction={prediction}
+              breakWith={breakers[prediction.id]}
+            >
               <VerdictToggle
                 label={prediction.statement}
                 value={checkIn[prediction.id]}

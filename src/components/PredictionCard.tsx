@@ -3,10 +3,12 @@ import type { ReactNode } from 'react'
 import { Card } from './Card'
 import { CategoryChip } from './CategoryChip'
 import { Meter } from './Meter'
-import type { Prediction } from '../services'
+import type { Prediction, RankedQuest } from '../services'
 
 type Props = {
   prediction: Prediction
+  /** The quest best aimed at breaking this one, when there is one. */
+  breakWith?: RankedQuest
   /** Rendered under the reason — the check-in controls use this. */
   children?: ReactNode
 }
@@ -15,7 +17,7 @@ type Props = {
  * The heart of the app: a prediction, how sure the model is, and the evidence
  * behind it. The "why" is never hidden from the user, only folded away.
  */
-export function PredictionCard({ prediction, children }: Props) {
+export function PredictionCard({ prediction, breakWith, children }: Props) {
   const [open, setOpen] = useState(false)
   const panelId = useId()
 
@@ -39,6 +41,20 @@ export function PredictionCard({ prediction, children }: Props) {
       <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
         {prediction.reason}
       </p>
+
+      {breakWith && (
+        <div className="mt-3 rounded-xl border border-border bg-surface-2 px-3 py-2.5">
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
+            Break it with
+          </p>
+          <p className="mt-1 text-[14px] leading-snug font-semibold">
+            {breakWith.quest.title}
+          </p>
+          <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
+            {breakWith.quest.blurb}
+          </p>
+        </div>
+      )}
 
       {children}
 

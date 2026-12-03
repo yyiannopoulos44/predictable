@@ -93,6 +93,12 @@ export type Quest = {
   tags: string[]
   /** Appeal before anything personal is known, 0–1. */
   baseAppeal: number
+  /**
+   * Prediction ids this quest helps break. The link is explicit rather than
+   * inferred from the category, so it can be checked: every id must name a
+   * real seed, and every seed must have something that breaks it.
+   */
+  breaks: string[]
 }
 
 /** How the user has reacted to a quest. Drives the reordering. */

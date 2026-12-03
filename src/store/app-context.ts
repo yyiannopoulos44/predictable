@@ -36,6 +36,8 @@ export type AppStateValue = {
   resetCheckIn: () => void
 
   quests: RankedQuest[]
+  /** For each of today's predictions, the quest best aimed at breaking it. */
+  breakers: Record<string, RankedQuest>
   /** Category affinity as it stands now, strongest first. */
   taste: { category: Category; value: number }[]
   /** Every reaction so far, so each card can show its own state. */

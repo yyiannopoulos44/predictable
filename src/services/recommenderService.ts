@@ -1,6 +1,7 @@
 import {
   CATEGORIES,
   QUESTS,
+  type Prediction,
   type Quest,
   type QuestFeedback,
 } from '../data'
@@ -10,6 +11,9 @@ import type { QuestRecommender, RankedQuest, RecommenderState } from './types'
 
 /** Below this the ranking is not really recommending the quest at all. */
 const LOW_MATCH = 0.42
+
+/** What a quest that breaks one of today's predictions is worth, at most. */
+const BREAKS_BONUS = 0.2
 
 /** What each half of the score is worth. They sum to 1. */
 const WEIGHTS = {
@@ -33,6 +37,19 @@ const LEARNING: Record<QuestFeedback, { category: number; tag: number }> = {
   less: { category: -0.15, tag: -0.12 },
   done: { category: 0.06, tag: 0.05 },
   skipped: { category: -0.04, tag: -0.03 },
+}
+
+/**
+ * The prediction from today this quest is best aimed at: the one it breaks
+ * that the model is surest about, since that is the one worth most to break.
+ */
+function bestTarget(
+  quest: Quest,
+  predictions: Prediction[],
+): Prediction | undefined {
+  return predictions
+    .filter((p) => quest.breaks.includes(p.id))
+    .sort((a, b) => b.confidence - a.confidence)[0]
 }
 
 const meanTagAffinity = (quest: Quest, affinity: Record<string, number>) =>
@@ -97,10 +114,11 @@ export const questRecommender: QuestRecommender = {
       taste: deriveTaste(profile),
       tagAffinity: deriveTagAffinity(profile),
       feedback: {},
+      doneAt: {},
     }
   },
 
-  rank(state) {
+  rank(state, context) {
     const ranked: RankedQuest[] = QUESTS.map((quest) => {
       const parts = {
         appeal: quest.baseAppeal,
@@ -114,10 +132,22 @@ export const questRecommender: QuestRecommender = {
         WEIGHTS.tags * parts.tags +
         WEIGHTS.comfort * parts.comfort
 
-      const reaction = state.feedback[quest.id]
-      const score = clamp(base + (reaction ? FEEDBACK_SHIFT[reaction] : 0))
+      // A quest aimed at one of today's three is worth more than one aimed at
+      // nothing in particular, and the surer the guess the more it is worth.
+      const target = bestTarget(quest, context.predictions)
+      const aimed = target ? BREAKS_BONUS * (target.confidence / 100) : 0
 
-      return { quest, score, why: explain(quest, state, parts, score) }
+      const reaction = state.feedback[quest.id]
+      const score = clamp(
+        base + aimed + (reaction ? FEEDBACK_SHIFT[reaction] : 0),
+      )
+
+      return {
+        quest,
+        score,
+        why: explain(quest, state, parts, score),
+        breaksToday: target,
+      }
     })
 
     // Ties broken by id so the order never wobbles between renders.
@@ -126,7 +156,7 @@ export const questRecommender: QuestRecommender = {
     )
   },
 
-  applyFeedback(state, questId, feedback) {
+  applyFeedback(state, questId, feedback, at = Date.now()) {
     const quest = QUESTS.find((q) => q.id === questId)
     if (!quest) return state
 
@@ -139,12 +169,31 @@ export const questRecommender: QuestRecommender = {
       tagAffinity[tag] = clamp((tagAffinity[tag] ?? 0.5) + move.tag)
     }
 
+    const doneAt =
+      feedback === 'done'
+        ? { ...state.doneAt, [questId]: at }
+        : state.doneAt
+
     return {
       taste,
       tagAffinity,
       feedback: { ...state.feedback, [questId]: feedback },
+      doneAt,
     }
   },
+}
+
+/**
+ * The best quest on offer for breaking one particular prediction, so a
+ * prediction card can suggest one without searching the list itself.
+ */
+export function questForPrediction(
+  ranked: RankedQuest[],
+  predictionId: string,
+): RankedQuest | null {
+  return (
+    ranked.find((r) => r.quest.breaks.includes(predictionId)) ?? null
+  )
 }
 
 /** Exposed for the You screen: which categories the profile leans on now. */

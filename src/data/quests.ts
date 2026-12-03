@@ -14,6 +14,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['outdoors', 'solo', 'easy'],
     baseAppeal: 0.62,
+    breaks: ['same-route', 'walk-longer'],
   },
   {
     id: 'phone-in-bag',
@@ -24,6 +25,7 @@ export const QUESTS: Quest[] = [
     disruption: 3,
     tags: ['discipline', 'solo', 'hard'],
     baseAppeal: 0.48,
+    breaks: ['phone-first', 'morning-scroll'],
   },
   {
     id: 'sit-with-stranger',
@@ -34,6 +36,7 @@ export const QUESTS: Quest[] = [
     disruption: 3,
     tags: ['people', 'brave', 'hard'],
     baseAppeal: 0.41,
+    breaks: ['alone-by-choice', 'read-group-chat'],
   },
   {
     id: 'cook-it',
@@ -44,6 +47,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['home', 'solo', 'medium'],
     baseAppeal: 0.55,
+    breaks: ['order-in', 'late-lunch'],
   },
   {
     id: 'one-page',
@@ -54,6 +58,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['focus', 'solo', 'easy'],
     baseAppeal: 0.67,
+    breaks: ['notes-not-assignment', 'plan-tomorrow'],
   },
   {
     id: 'stairs-only',
@@ -64,6 +69,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['discipline', 'solo', 'easy'],
     baseAppeal: 0.71,
+    breaks: ['lift-not-stairs', 'desk-bound'],
   },
   {
     id: 'lights-out',
@@ -74,6 +80,7 @@ export const QUESTS: Quest[] = [
     disruption: 3,
     tags: ['discipline', 'home', 'hard'],
     baseAppeal: 0.44,
+    breaks: ['late-bed', 'phone-last'],
   },
   {
     id: 'say-no',
@@ -84,6 +91,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['people', 'brave', 'medium'],
     baseAppeal: 0.52,
+    breaks: ['yes-to-plans'],
   },
   {
     id: 'new-coffee',
@@ -94,6 +102,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['outdoors', 'easy', 'treat'],
     baseAppeal: 0.74,
+    breaks: ['coffee-first'],
   },
   {
     id: 'no-headphones',
@@ -104,6 +113,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['outdoors', 'solo', 'medium'],
     baseAppeal: 0.58,
+    breaks: ['transit-scroll', 'morning-scroll'],
   },
   {
     id: 'reply-fast',
@@ -114,6 +124,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['people', 'easy'],
     baseAppeal: 0.63,
+    breaks: ['read-group-chat', 'reply-later'],
   },
   {
     id: 'desk-block',
@@ -124,6 +135,7 @@ export const QUESTS: Quest[] = [
     disruption: 3,
     tags: ['home', 'focus', 'hard'],
     baseAppeal: 0.39,
+    breaks: ['library-not-home', 'study-at-home'],
   },
   /* ------------------------------------------------------- movement ----- */
   {
@@ -135,6 +147,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['outdoors', 'solo', 'easy'],
     baseAppeal: 0.69,
+    breaks: ['same-route', 'lift-not-stairs'],
   },
   {
     id: 'ten-on-the-floor',
@@ -145,6 +158,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['home', 'solo', 'easy'],
     baseAppeal: 0.61,
+    breaks: ['no-sport-day', 'desk-bound', 'skip-gym'],
   },
   {
     id: 'out-before-the-day',
@@ -155,6 +169,7 @@ export const QUESTS: Quest[] = [
     disruption: 3,
     tags: ['outdoors', 'discipline', 'hard'],
     baseAppeal: 0.38,
+    breaks: ['snooze', 'weekend-lie-in', 'skip-gym'],
   },
   {
     id: 'leave-the-bus',
@@ -165,6 +180,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['outdoors', 'solo', 'medium'],
     baseAppeal: 0.54,
+    breaks: ['same-route', 'transit-scroll'],
   },
   {
     id: 'carry-it-home',
@@ -175,6 +191,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['outdoors', 'discipline', 'medium'],
     baseAppeal: 0.47,
+    breaks: ['order-in', 'home-all-day'],
   },
 
   /* --------------------------------------------------------- screen ----- */
@@ -187,6 +204,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['discipline', 'home', 'easy'],
     baseAppeal: 0.66,
+    breaks: ['phone-last', 'snack-standing'],
   },
   {
     id: 'grey-screen',
@@ -197,6 +215,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['discipline', 'solo', 'medium'],
     baseAppeal: 0.52,
+    breaks: ['morning-scroll', 'phone-first', 'work-clock'],
   },
   {
     id: 'quiet-till-noon',
@@ -207,6 +226,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['discipline', 'solo', 'medium'],
     baseAppeal: 0.57,
+    breaks: ['morning-scroll', 'phone-first', 'work-clock'],
   },
   {
     id: 'delete-the-worst',
@@ -217,6 +237,7 @@ export const QUESTS: Quest[] = [
     disruption: 3,
     tags: ['discipline', 'brave', 'hard'],
     baseAppeal: 0.36,
+    breaks: ['morning-scroll', 'phone-last'],
   },
   {
     id: 'dark-evening',
@@ -227,6 +248,7 @@ export const QUESTS: Quest[] = [
     disruption: 3,
     tags: ['home', 'discipline', 'hard'],
     baseAppeal: 0.34,
+    breaks: ['phone-last', 'late-bed'],
   },
 
   /* --------------------------------------------------------- social ----- */
@@ -239,6 +261,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['people', 'easy'],
     baseAppeal: 0.64,
+    breaks: ['reply-later'],
   },
   {
     id: 'call-dont-text',
@@ -249,6 +272,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['people', 'brave', 'medium'],
     baseAppeal: 0.49,
+    breaks: ['read-group-chat', 'reply-later'],
   },
   {
     id: 'be-the-inviter',
@@ -259,6 +283,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['people', 'brave', 'medium'],
     baseAppeal: 0.51,
+    breaks: ['alone-by-choice'],
   },
   {
     id: 'one-real-question',
@@ -269,6 +294,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['people', 'brave', 'medium'],
     baseAppeal: 0.55,
+    breaks: ['alone-by-choice', 'read-group-chat'],
   },
 
   /* ----------------------------------------------------------- food ----- */
@@ -281,6 +307,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['home', 'easy'],
     baseAppeal: 0.6,
+    breaks: ['snack-standing'],
   },
   {
     id: 'shop-from-a-list',
@@ -291,6 +318,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['home', 'discipline', 'easy'],
     baseAppeal: 0.58,
+    breaks: ['order-in'],
   },
   {
     id: 'cook-twice',
@@ -301,6 +329,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['home', 'medium'],
     baseAppeal: 0.53,
+    breaks: ['order-in', 'late-lunch'],
   },
   {
     id: 'cannot-pronounce',
@@ -311,6 +340,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['treat', 'brave', 'medium'],
     baseAppeal: 0.67,
+    breaks: ['coffee-first', 'order-in'],
   },
   {
     id: 'no-coffee-morning',
@@ -321,6 +351,7 @@ export const QUESTS: Quest[] = [
     disruption: 3,
     tags: ['discipline', 'solo', 'hard'],
     baseAppeal: 0.31,
+    breaks: ['coffee-first'],
   },
 
   /* ---------------------------------------------------------- study ----- */
@@ -333,6 +364,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['focus', 'solo', 'easy'],
     baseAppeal: 0.7,
+    breaks: ['notes-not-assignment', 'plan-tomorrow'],
   },
   {
     id: 'finish-something',
@@ -343,6 +375,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['focus', 'easy'],
     baseAppeal: 0.65,
+    breaks: ['notes-not-assignment', 'plan-tomorrow'],
   },
   {
     id: 'phone-another-room',
@@ -353,6 +386,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['focus', 'discipline', 'medium'],
     baseAppeal: 0.5,
+    breaks: ['notes-not-assignment', 'morning-scroll'],
   },
   {
     id: 'explain-it',
@@ -363,6 +397,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['people', 'focus', 'medium'],
     baseAppeal: 0.46,
+    breaks: ['notes-not-assignment', 'library-not-home'],
   },
   {
     id: 'hardest-first',
@@ -373,6 +408,7 @@ export const QUESTS: Quest[] = [
     disruption: 3,
     tags: ['focus', 'discipline', 'hard'],
     baseAppeal: 0.33,
+    breaks: ['notes-not-assignment', 'plan-tomorrow'],
   },
 
   /* ---------------------------------------------------------- sleep ----- */
@@ -385,6 +421,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['home', 'easy'],
     baseAppeal: 0.62,
+    breaks: ['snooze', 'weekend-lie-in'],
   },
   {
     id: 'short-nap',
@@ -395,6 +432,7 @@ export const QUESTS: Quest[] = [
     disruption: 1,
     tags: ['home', 'solo', 'easy'],
     baseAppeal: 0.56,
+    breaks: ['early-fade'],
   },
   {
     id: 'charge-it-away',
@@ -405,6 +443,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['home', 'discipline', 'medium'],
     baseAppeal: 0.54,
+    breaks: ['phone-first', 'phone-last'],
   },
   {
     id: 'put-the-day-away',
@@ -415,6 +454,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['home', 'solo', 'medium'],
     baseAppeal: 0.48,
+    breaks: ['late-bed', 'phone-last'],
   },
   {
     id: 'same-time-up',
@@ -425,6 +465,7 @@ export const QUESTS: Quest[] = [
     disruption: 2,
     tags: ['discipline', 'solo', 'medium'],
     baseAppeal: 0.43,
+    breaks: ['snooze', 'weekend-lie-in'],
   },
   {
     id: 'no-screen-hour',
@@ -435,5 +476,6 @@ export const QUESTS: Quest[] = [
     disruption: 3,
     tags: ['discipline', 'home', 'hard'],
     baseAppeal: 0.35,
+    breaks: ['phone-last', 'late-bed'],
   },
 ]
