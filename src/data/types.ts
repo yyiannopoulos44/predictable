@@ -80,6 +80,25 @@ export type Verdict = 'hit' | 'defied'
 
 export type CheckIn = Record<string, Verdict>
 
+/** How a broken prediction can be backed up. All optional. */
+export type ProofKind = 'photo' | 'note' | 'friend'
+
+export type Proof = {
+  kind: ProofKind
+  /** A line the user wrote, for a note. */
+  note?: string
+  /** Which crew member vouched, for a confirmation. */
+  friendId?: string
+  /**
+   * The chosen file's name, for a photo. The image itself is never stored:
+   * it would not survive a reload and has no business in local storage.
+   */
+  photoName?: string
+}
+
+/** Proof per prediction id. Absent means none was offered. */
+export type ProofLog = Record<string, Proof>
+
 /** A side quest the recommender can surface. */
 export type Quest = {
   id: string

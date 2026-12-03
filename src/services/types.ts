@@ -1,6 +1,8 @@
 import type {
   CheckIn,
   CrewMember,
+  Proof,
+  ProofLog,
   DayRecord,
   Insight,
   Prediction,
@@ -17,6 +19,10 @@ export type ScoredPrediction = {
   verdict: Verdict
   /** How surprising the outcome was, 0–100. Defying a 94% is a 94. */
   surprise: number
+  /** What the user offered to back it up, if anything. */
+  proof?: Proof
+  /** Points earned. Only a broken prediction scores, and proof pays more. */
+  points: number
 }
 
 /** The verdict on a finished day. */
@@ -35,6 +41,10 @@ export type DayScore = {
   blurb: string
   lines: ScoredPrediction[]
   streakAfter: number
+  /** Points for the day: the sum of the lines. */
+  points: number
+  /** What the day would have scored with nothing backed up. */
+  pointsWithoutProof: number
 }
 
 /**
@@ -99,8 +109,13 @@ export interface PredictionEngine {
    * profile. A null profile falls back to the whole pool.
    */
   predictionsFor(date: Date, profile: UserProfile | null): Prediction[]
-  /** Judge a finished check-in. */
-  score(predictions: Prediction[], checkIn: CheckIn, streakBefore: number): DayScore
+  /** Judge a finished check-in. Proof is optional and only ever adds. */
+  score(
+    predictions: Prediction[],
+    checkIn: CheckIn,
+    streakBefore: number,
+    proof?: ProofLog,
+  ): DayScore
 }
 
 /** Same contract for the recommender half of the assignment. */

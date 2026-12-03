@@ -1,5 +1,6 @@
 import { Button } from '../components/Button'
 import { PredictionCard } from '../components/PredictionCard'
+import { ProofPicker } from '../components/ProofPicker'
 import { VerdictToggle } from '../components/VerdictToggle'
 import { useAppState } from '../store/useAppState'
 
@@ -9,7 +10,7 @@ type Props = {
 }
 
 export function CheckIn({ onFinish, onCancel }: Props) {
-  const { predictions, breakers, checkIn, setVerdict, checkInComplete } =
+  const { predictions, breakers, checkIn, setVerdict, checkInComplete, proof, setProof } =
     useAppState()
   const marked = predictions.filter((p) => checkIn[p.id]).length
 
@@ -45,6 +46,15 @@ export function CheckIn({ onFinish, onCancel }: Props) {
                 value={checkIn[prediction.id]}
                 onChange={(verdict) => setVerdict(prediction.id, verdict)}
               />
+              {/* Only a break is worth backing up, so the picker appears
+                  once there is a break to back. */}
+              {checkIn[prediction.id] === 'defied' && (
+                <ProofPicker
+                  label={`Proof for: ${prediction.statement}`}
+                  proof={proof[prediction.id]}
+                  onChange={(next) => setProof(prediction.id, next)}
+                />
+              )}
             </PredictionCard>
           </li>
         ))}

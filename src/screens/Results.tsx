@@ -4,6 +4,21 @@ import { ScoreRing } from '../components/ScoreRing'
 import { profileService, type ScoredPrediction } from '../services'
 import { useAppState } from '../store/useAppState'
 
+/** What the user put behind a break, in a line. */
+function proofLabel(proof: NonNullable<ScoredPrediction['proof']>): string {
+  if (proof.kind === 'photo') return `Backed up with a photo · half again`
+  if (proof.kind === 'note')
+    return proof.note
+      ? `“${proof.note}” · half again`
+      : 'Backed up with a note · half again'
+  const friend = profileService
+    .crew()
+    .find((m) => m.id === proof.friendId)
+  return friend
+    ? `${friend.name} saw it · half again`
+    : 'A friend saw it · half again'
+}
+
 function Line({ line }: { line: ScoredPrediction }) {
   const defied = line.verdict === 'defied'
   return (
@@ -24,15 +39,20 @@ function Line({ line }: { line: ScoredPrediction }) {
           {defied ? 'Proved wrong' : 'It called it'} · it was{' '}
           {line.prediction.confidence}% sure
         </p>
+        {defied && line.proof && (
+          <p className="mt-1 text-[11px] leading-relaxed text-win">
+            {proofLabel(line.proof)}
+          </p>
+        )}
       </div>
       <span
         className={`shrink-0 text-right text-[12px] font-semibold tabular-nums ${
           defied ? 'text-win' : 'text-muted'
         }`}
       >
-        {defied ? `+${line.surprise}` : `${line.surprise}`}
+        {defied ? `+${line.points}` : '0'}
         <span className="block text-[10px] font-normal text-muted">
-          surprise
+          {defied && line.proof ? 'backed up' : 'points'}
         </span>
       </span>
     </li>
@@ -80,10 +100,8 @@ export function Results({ onDone }: { onDone: () => void }) {
           <span className="font-semibold tabular-nums">{average}</span>
         </div>
         <div className="mt-2.5 flex items-center justify-between text-[13px]">
-          <span className="text-muted">Streak</span>
-          <span className="font-semibold tabular-nums">
-            {score.streakAfter} days
-          </span>
+          <span className="text-muted">Points today</span>
+          <span className="font-semibold tabular-nums">{score.points}</span>
         </div>
         <p className="mt-3 border-t border-border pt-3 text-[12px] leading-relaxed text-muted">
           {diff === 0
@@ -104,9 +122,16 @@ export function Results({ onDone }: { onDone: () => void }) {
           ))}
         </ul>
         <p className="mt-2 text-[12px] leading-relaxed text-muted">
-          Surprise is how much an outcome went against the model. Breaking
-          something it was 90% sure of is worth far more than breaking a coin
-          flip.
+          Only breaks score, and the surer the model was, the more a break is
+          worth: beating a 90% pays 90, beating a 55% pays 55. Backing one up
+          pays half as much again.
+          {score.points > score.pointsWithoutProof && (
+            <>
+              {' '}
+              Yours came to {score.points} instead of{' '}
+              {score.pointsWithoutProof}.
+            </>
+          )}
         </p>
       </section>
 

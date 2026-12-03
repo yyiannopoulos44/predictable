@@ -7,6 +7,8 @@ import type {
   Identity,
   DayScore,
   Prediction,
+  Proof,
+  ProofLog,
   Quest,
   QuestFeedback,
   RankedQuest,
@@ -32,6 +34,9 @@ export type AppStateValue = {
   setVerdict: (predictionId: string, verdict: Verdict) => void
   /** True once every prediction has a verdict. */
   checkInComplete: boolean
+  /** Optional backing for a broken prediction, by prediction id. */
+  proof: ProofLog
+  setProof: (predictionId: string, proof: Proof | null) => void
   /** The verdict on the day, available once the check-in is complete. */
   score: DayScore | null
   /** Clears the check-in so the flow can be run again. */

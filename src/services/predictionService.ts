@@ -3,6 +3,7 @@ import {
   type CheckIn,
   type Prediction,
   type PredictionSeed,
+  type ProofLog,
   type Signal,
   type UserProfile,
 } from '../data'
@@ -11,6 +12,12 @@ import { dayKey, makeRandom, shuffle } from './random'
 import type { PredictionEngine, ScoredPrediction } from './types'
 
 const PER_DAY = 3
+
+/**
+ * What backing a break up is worth: half as much again. Enough to be worth
+ * the trouble, not so much that an unproven break stops counting.
+ */
+const PROOF_MULTIPLIER = 1.5
 
 /**
  * Habits the user said they want to break. The model reads that as "you do
@@ -128,18 +135,23 @@ export const predictionEngine: PredictionEngine = {
     )
   },
 
-  score(predictions, checkIn: CheckIn, streakBefore) {
+  score(predictions, checkIn: CheckIn, streakBefore, proof: ProofLog = {}) {
     const lines: ScoredPrediction[] = predictions.map((prediction) => {
       const verdict = checkIn[prediction.id] ?? 'hit'
-      return {
-        prediction,
-        verdict,
-        // Defying something the model was sure about is the bigger upset.
-        surprise:
-          verdict === 'defied'
-            ? prediction.confidence
-            : 100 - prediction.confidence,
-      }
+      // Defying something the model was sure about is the bigger upset.
+      const surprise =
+        verdict === 'defied'
+          ? prediction.confidence
+          : 100 - prediction.confidence
+
+      const backed = proof[prediction.id]
+      // Only a broken prediction scores: the game is about breaking them.
+      const points =
+        verdict === 'defied'
+          ? Math.round(surprise * (backed ? PROOF_MULTIPLIER : 1))
+          : 0
+
+      return { prediction, verdict, surprise, proof: backed, points }
     })
 
     const defied = lines.filter((l) => l.verdict === 'defied').length
@@ -166,6 +178,11 @@ export const predictionEngine: PredictionEngine = {
       blurb: band.blurb,
       lines,
       streakAfter: streakBefore + 1,
+      points: lines.reduce((sum, l) => sum + l.points, 0),
+      pointsWithoutProof: lines.reduce(
+        (sum, l) => sum + (l.verdict === 'defied' ? l.surprise : 0),
+        0,
+      ),
     }
   },
 }

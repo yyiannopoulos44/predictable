@@ -10,6 +10,8 @@ import {
   type Answers,
   type CheckIn,
   type Identity,
+  type Proof,
+  type ProofLog,
   type QuestFeedback,
   type RankedQuest,
   type RecommenderState,
@@ -40,6 +42,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   )
 
   const [checkIn, setCheckIn] = useState<CheckIn>({})
+  const [proof, setProofLog] = useState<ProofLog>({})
   const [recommender, setRecommender] = useState<RecommenderState>(() =>
     questRecommender.initialState(profile),
   )
@@ -116,7 +119,23 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setCheckIn((prev) => ({ ...prev, [predictionId]: verdict }))
   }, [])
 
-  const resetCheckIn = useCallback(() => setCheckIn({}), [])
+  const setProof = useCallback(
+    (predictionId: string, next: Proof | null) => {
+      setProofLog((prev) => {
+        if (next === null) {
+          const { [predictionId]: _dropped, ...rest } = prev
+          return rest
+        }
+        return { ...prev, [predictionId]: next }
+      })
+    },
+    [],
+  )
+
+  const resetCheckIn = useCallback(() => {
+    setCheckIn({})
+    setProofLog({})
+  }, [])
 
   const checkInComplete =
     predictions.length > 0 && predictions.every((p) => checkIn[p.id])
@@ -124,9 +143,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const score = useMemo(
     () =>
       checkInComplete
-        ? predictionEngine.score(predictions, checkIn, streakBefore)
+        ? predictionEngine.score(predictions, checkIn, streakBefore, proof)
         : null,
-    [checkInComplete, predictions, checkIn, streakBefore],
+    [checkInComplete, predictions, checkIn, streakBefore, proof],
   )
 
   const toggleQuestShare = useCallback((questId: string) => {
@@ -191,6 +210,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       checkIn,
       setVerdict,
       checkInComplete,
+      proof,
+      setProof,
       score,
       resetCheckIn,
       quests,
@@ -217,6 +238,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       checkIn,
       setVerdict,
       checkInComplete,
+      proof,
+      setProof,
       score,
       resetCheckIn,
       quests,
