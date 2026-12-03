@@ -76,6 +76,7 @@ export function You({ onEditDetails, onEditAnswers }: Props) {
   const [confirmingReset, setConfirmingReset] = useState(false)
   const me = profileService.summary(profile)
   const insights = profileService.insights(profile)
+  const achievements = profileService.achievements(score)
   const answers = answerSummary(profile)
 
   return (
@@ -107,6 +108,47 @@ export function You({ onEditDetails, onEditAnswers }: Props) {
       </div>
 
       <HistoryChart />
+
+      <section>
+        <h2 className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
+          Badges
+        </h2>
+        <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+          For range and for nerve. None of them are for turning up every day.
+        </p>
+        <ul className="mt-2 space-y-2">
+          {achievements.map(({ achievement, earned, progress }) => (
+            <li
+              key={achievement.id}
+              className={`rounded-2xl border p-3.5 ${
+                earned
+                  ? 'border-win/40 bg-win-soft'
+                  : 'border-border bg-surface'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <h3
+                  className={`text-[14px] leading-snug font-semibold ${
+                    earned ? 'text-win' : ''
+                  }`}
+                >
+                  {achievement.title}
+                </h3>
+                <span
+                  className={`shrink-0 text-[11px] font-semibold ${
+                    earned ? 'text-win' : 'text-muted'
+                  }`}
+                >
+                  {earned ? 'Earned' : progress ? `${progress.have}/${progress.need}` : 'Not yet'}
+                </span>
+              </div>
+              <p className="mt-1 text-[12px] leading-relaxed text-muted">
+                {achievement.detail}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section>
         <h2 className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">

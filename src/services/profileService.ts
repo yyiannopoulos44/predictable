@@ -1,6 +1,15 @@
-import { CREW, HISTORY, INSIGHTS, QUESTS, USER } from '../data'
+import {
+  ACHIEVEMENTS,
+  CATEGORIES,
+  CREW,
+  HISTORY,
+  INSIGHTS,
+  QUESTS,
+  USER,
+} from '../data'
+import type { Category } from '../data'
 import { fitsProfile, handleFor, initialsFor } from './profileBuilder'
-import type { ProfileService } from './types'
+import type { DayScore, ProfileService, ScoredAchievement } from './types'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -14,6 +23,20 @@ function predictabilityOf(d: { total: number; defied: number; avgConfidence: num
       d.defied * (100 - d.avgConfidence)) /
       Math.max(1, d.total),
   )
+}
+
+/**
+ * How many distinct categories were guessed about over the last `days`, plus
+ * today's if it has been scored. Variety is measured over what the model
+ * actually asked about, not over what exists.
+ */
+function categoriesWithin(days: number, today: DayScore | null): Set<Category> {
+  const seen = new Set<Category>()
+  for (const day of HISTORY) {
+    if (day.daysAgo <= days) for (const c of day.categories) seen.add(c)
+  }
+  for (const line of today?.lines ?? []) seen.add(line.prediction.category)
+  return seen
 }
 
 /** "Yesterday", "Mon", … — short enough for a row label. */
@@ -70,6 +93,46 @@ export const profileService: ProfileService = {
   crew() {
     // Alphabetical, deliberately. Any other order is a league table.
     return [...CREW].sort((a, b) => a.name.localeCompare(b.name))
+  },
+
+  achievements(today) {
+    const brokeToday = today?.lines.filter((l) => l.verdict === 'defied') ?? []
+    const week = categoriesWithin(7, today)
+    const fortnight = categoriesWithin(14, today)
+
+    // History keeps only the day's mean confidence, so a confident day with a
+    // break is the closest it can get to "broke a confident prediction".
+    const confidentBreakInHistory = (threshold: number) =>
+      HISTORY.some((d) => d.defied > 0 && d.avgConfidence >= threshold)
+
+    const earned: Record<string, boolean> = {
+      'first-break':
+        brokeToday.some((l) => l.prediction.confidence >= 80) ||
+        confidentBreakInHistory(80),
+      ninety:
+        brokeToday.some((l) => l.prediction.confidence >= 90) ||
+        confidentBreakInHistory(90),
+      'clean-sweep':
+        (today !== null && today.defied === today.total && today.total > 0) ||
+        HISTORY.some((d) => d.defied === d.total && d.total > 0),
+      'five-categories': week.size >= 5,
+      'six-categories': fortnight.size >= CATEGORIES.length,
+      'backed-it': brokeToday.some((l) => l.proof !== undefined),
+    }
+
+    const progress: Record<string, { have: number; need: number }> = {
+      'five-categories': { have: week.size, need: 5 },
+      'six-categories': { have: fortnight.size, need: CATEGORIES.length },
+    }
+
+    const scored: ScoredAchievement[] = ACHIEVEMENTS.map((achievement) => ({
+      achievement,
+      earned: earned[achievement.id] ?? false,
+      progress: progress[achievement.id],
+    }))
+
+    // Earned first, so the screen opens on what has been done.
+    return scored.sort((a, b) => Number(b.earned) - Number(a.earned))
   },
 
   crewShares() {

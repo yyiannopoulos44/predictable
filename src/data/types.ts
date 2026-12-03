@@ -254,6 +254,19 @@ export type DayRecord = {
   total: number
   /** The model's mean confidence that day, 0–100. */
   avgConfidence: number
+  /** Which parts of the day it guessed about. Drives the variety measures. */
+  categories: Category[]
+}
+
+/**
+ * Something worth doing, as opposed to something worth repeating. Whether one
+ * is earned is worked out in the services, never stored here.
+ */
+export type Achievement = {
+  id: string
+  title: string
+  /** What it takes, in the user's words. */
+  detail: string
 }
 
 /** A pattern the model believes it has found. Shown on the You screen. */

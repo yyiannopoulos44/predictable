@@ -1,4 +1,5 @@
 import type {
+  Achievement,
   CheckIn,
   CrewMember,
   Proof,
@@ -73,6 +74,14 @@ export type RankedQuest = {
   breaksToday?: Prediction
   /** How many crew with a routine like the user's got on with this. */
   likedByPeers?: number
+}
+
+/** An achievement with whether it has been earned, and what is missing. */
+export type ScoredAchievement = {
+  achievement: Achievement
+  earned: boolean
+  /** Where the user is, when the badge counts towards something. */
+  progress?: { have: number; need: number }
 }
 
 /** One quest a crew member would come along for. At most one a day. */
@@ -174,6 +183,11 @@ export interface ProfileService {
    * ranked and nothing is counted: the screen is about what people shared.
    */
   crewShares(): { member: CrewMember; quests: Quest[] }[]
+  /**
+   * Which badges are earned, given the stored history and today's score.
+   * Today counts: a break earns its badge before the day is filed away.
+   */
+  achievements(today: DayScore | null): ScoredAchievement[]
   /**
    * Mean predictability across the stored history, 0–100, on the same scale
    * as a single day's score so the two can sit side by side.

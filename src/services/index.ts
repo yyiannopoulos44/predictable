@@ -12,6 +12,7 @@ export {
   SAMPLE_DATA_NOTICE,
 } from '../data'
 export type {
+  Achievement,
   Answers,
   Category,
   CheckIn,
@@ -45,6 +46,7 @@ export type {
   RankContext,
   RankedQuest,
   RecommenderState,
+  ScoredAchievement,
   ScoredPrediction,
 } from './types'
 
