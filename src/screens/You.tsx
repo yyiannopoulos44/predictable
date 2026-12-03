@@ -77,6 +77,7 @@ export function You({ onEditDetails, onEditAnswers }: Props) {
   const me = profileService.summary(profile)
   const insights = profileService.insights(profile)
   const achievements = profileService.achievements(score)
+  const week = profileService.weeklyComparison()
   const answers = answerSummary(profile)
 
   return (
@@ -95,12 +96,40 @@ export function You({ onEditDetails, onEditAnswers }: Props) {
         </div>
       </header>
 
-      <div className="grid grid-cols-3 gap-2">
+      <Card>
+        <h2 className="text-[13px] font-semibold">This week against last</h2>
+        <div className="mt-3 flex items-end gap-6">
+          <div>
+            <div className="text-[26px] leading-none font-semibold tabular-nums">
+              {week.thisWeek}%
+            </div>
+            <div className="mt-1 text-[11px] text-muted">this week</div>
+          </div>
+          <div>
+            <div className="text-[20px] leading-none font-semibold text-muted tabular-nums">
+              {week.lastWeek}%
+            </div>
+            <div className="mt-1 text-[11px] text-muted">last week</div>
+          </div>
+        </div>
+        <p className="mt-3 border-t border-border pt-3 text-[12px] leading-relaxed text-muted">
+          {week.change === 0
+            ? 'Exactly as predictable as the week before.'
+            : week.change < 0
+              ? `${Math.abs(week.change)} points less predictable than the week before.`
+              : `${week.change} points more predictable than the week before.`}
+        </p>
+      </Card>
+
+      <div className="grid grid-cols-2 gap-2">
         <Stat
-          label="Day streak"
-          value={`${score ? score.streakAfter : me.streak}`}
+          label={
+            week.newCategories.length === 1
+              ? 'New part of your day this week'
+              : 'New parts of your day this week'
+          }
+          value={`${week.newCategories.length}`}
         />
-        <Stat label="Best streak" value={`${me.bestStreak}`} />
         <Stat
           label="Proved wrong, all time"
           value={`${Math.round(me.defyRate * 100)}%`}

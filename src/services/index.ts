@@ -48,6 +48,7 @@ export type {
   RecommenderState,
   ScoredAchievement,
   ScoredPrediction,
+  WeeklyComparison,
 } from './types'
 
 export { predictionEngine } from './predictionService'

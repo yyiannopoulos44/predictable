@@ -9,7 +9,12 @@ import {
 } from '../data'
 import type { Category } from '../data'
 import { fitsProfile, handleFor, initialsFor } from './profileBuilder'
-import type { DayScore, ProfileService, ScoredAchievement } from './types'
+import type {
+  DayScore,
+  ProfileService,
+  ScoredAchievement,
+  WeeklyComparison,
+} from './types'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -93,6 +98,32 @@ export const profileService: ProfileService = {
   crew() {
     // Alphabetical, deliberately. Any other order is a league table.
     return [...CREW].sort((a, b) => a.name.localeCompare(b.name))
+  },
+
+  weeklyComparison(): WeeklyComparison {
+    const inWindow = (from: number, to: number) =>
+      HISTORY.filter((d) => d.daysAgo >= from && d.daysAgo <= to)
+
+    const mean = (days: typeof HISTORY) =>
+      days.length === 0
+        ? 0
+        : Math.round(
+            days.reduce((sum, d) => sum + predictabilityOf(d), 0) / days.length,
+          )
+
+    const recent = inWindow(1, 7)
+    const previous = inWindow(8, 14)
+    const thisWeek = mean(recent)
+    const lastWeek = mean(previous)
+
+    const before = new Set<Category>(previous.flatMap((d) => d.categories))
+    const newCategories = [
+      ...new Set(
+        recent.flatMap((d) => d.categories).filter((c) => !before.has(c)),
+      ),
+    ]
+
+    return { thisWeek, lastWeek, change: thisWeek - lastWeek, newCategories }
   },
 
   achievements(today) {

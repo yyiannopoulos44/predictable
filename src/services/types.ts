@@ -1,5 +1,6 @@
 import type {
   Achievement,
+  Category,
   CheckIn,
   CrewMember,
   Proof,
@@ -74,6 +75,18 @@ export type RankedQuest = {
   breaksToday?: Prediction
   /** How many crew with a routine like the user's got on with this. */
   likedByPeers?: number
+}
+
+/** This week against last, which is the comparison that means something. */
+export type WeeklyComparison = {
+  /** Mean predictability over the last seven days, 0–100. */
+  thisWeek: number
+  /** The seven before that. */
+  lastWeek: number
+  /** Positive means more predictable than last week. */
+  change: number
+  /** Categories guessed about this week that last week did not touch. */
+  newCategories: Category[]
 }
 
 /** An achievement with whether it has been earned, and what is missing. */
@@ -188,6 +201,11 @@ export interface ProfileService {
    * Today counts: a break earns its badge before the day is filed away.
    */
   achievements(today: DayScore | null): ScoredAchievement[]
+  /**
+   * This week against last week. Replaces the streak: whether the user turned
+   * up is not the interesting question — whether they changed is.
+   */
+  weeklyComparison(): WeeklyComparison
   /**
    * Mean predictability across the stored history, 0–100, on the same scale
    * as a single day's score so the two can sit side by side.
