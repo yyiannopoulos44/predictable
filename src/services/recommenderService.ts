@@ -1,19 +1,74 @@
 import {
   CATEGORIES,
   QUESTS,
+  type Category,
   type Prediction,
   type Quest,
   type QuestFeedback,
 } from '../data'
 import { deriveTagAffinity, deriveTaste } from './profileBuilder'
 import { clamp } from './random'
-import type { QuestRecommender, RankedQuest, RecommenderState } from './types'
+import type {
+  QuestRecommender,
+  RankContext,
+  RankedQuest,
+  RecommenderState,
+} from './types'
 
 /** Below this the ranking is not really recommending the quest at all. */
 const LOW_MATCH = 0.42
 
 /** What a quest that breaks one of today's predictions is worth, at most. */
 const BREAKS_BONUS = 0.2
+
+/** How many of the top places must come from different categories. */
+const DIVERSE_HEAD = 3
+
+/** How long a finished quest stays out of the list. */
+const COOLDOWN_DAYS = 7
+const COOLDOWN_MS = COOLDOWN_DAYS * 24 * 60 * 60 * 1000
+
+/**
+ * Whether a quest belongs in the list at all. Two of the three variety rules
+ * live here, because a quest the user has turned down should not be ranked
+ * low — it should be gone.
+ */
+function isAvailable(
+  quest: Quest,
+  state: RecommenderState,
+  context: RankContext,
+): boolean {
+  // "Fewer like this" is an answer, not a nudge down the page.
+  if (state.feedback[quest.id] === 'less') return false
+
+  // A finished quest rests, so tomorrow is not a repeat of today.
+  const finished = state.doneAt[quest.id]
+  if (finished !== undefined && finished + COOLDOWN_MS > context.today.getTime())
+    return false
+
+  return true
+}
+
+/**
+ * Forces the first few places to span categories. Three sleep quests at the
+ * top is a correct ranking and a useless screen.
+ */
+function diversifyHead(ranked: RankedQuest[]): RankedQuest[] {
+  const head: RankedQuest[] = []
+  const used = new Set<Category>()
+  const rest = [...ranked]
+
+  while (head.length < DIVERSE_HEAD && rest.length > 0) {
+    let index = rest.findIndex((r) => !used.has(r.quest.category))
+    // Fewer categories left than places: fall back to plain score order.
+    if (index === -1) index = 0
+    const [picked] = rest.splice(index, 1)
+    head.push(picked)
+    used.add(picked.quest.category)
+  }
+
+  return [...head, ...rest]
+}
 
 /** What each half of the score is worth. They sum to 1. */
 const WEIGHTS = {
@@ -70,9 +125,7 @@ function explain(
   score: number,
 ): string {
   const reaction = state.feedback[quest.id]
-  if (reaction === 'done') return 'You already did this one today.'
   if (reaction === 'more') return 'You asked for more like this.'
-  if (reaction === 'less') return 'You asked for fewer like this.'
   if (reaction === 'skipped') return 'You skipped this, so it dropped back.'
 
   // Down here nothing in the profile is actually arguing for it; saying it
@@ -119,7 +172,9 @@ export const questRecommender: QuestRecommender = {
   },
 
   rank(state, context) {
-    const ranked: RankedQuest[] = QUESTS.map((quest) => {
+    const ranked: RankedQuest[] = QUESTS.filter((quest) =>
+      isAvailable(quest, state, context),
+    ).map((quest) => {
       const parts = {
         appeal: quest.baseAppeal,
         category: state.taste[quest.category] ?? 0.5,
@@ -151,9 +206,10 @@ export const questRecommender: QuestRecommender = {
     })
 
     // Ties broken by id so the order never wobbles between renders.
-    return ranked.sort(
+    ranked.sort(
       (a, b) => b.score - a.score || a.quest.id.localeCompare(b.quest.id),
     )
+    return diversifyHead(ranked)
   },
 
   applyFeedback(state, questId, feedback, at = Date.now()) {

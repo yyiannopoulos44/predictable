@@ -113,14 +113,18 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const reactToQuest = useCallback(
     (questId: string, feedback: QuestFeedback) => {
       setRecommender((prev) => {
-        const before = questRecommender
-          .rank(prev, rankContext)
-          .findIndex((r) => r.quest.id === questId)
+        const ranked = questRecommender.rank(prev, rankContext)
+        const before = ranked.findIndex((r) => r.quest.id === questId)
+        // Read the title while it is still on screen: a reaction can take the
+        // quest out of the list, and then there is nothing left to look up.
+        const title = ranked[before]?.quest.title ?? ''
+
         const next = questRecommender.applyFeedback(prev, questId, feedback)
         const after = questRecommender
           .rank(next, rankContext)
           .findIndex((r) => r.quest.id === questId)
-        setLastReaction({ questId, feedback, from: before, to: after })
+
+        setLastReaction({ questId, title, feedback, from: before, to: after })
         return next
       })
     },

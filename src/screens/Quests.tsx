@@ -1,5 +1,11 @@
+import { useState } from 'react'
+import { Button } from '../components/Button'
+import { Card } from '../components/Card'
 import { QuestCard } from '../components/QuestCard'
 import { useAppState } from '../store/useAppState'
+
+/** How many are on screen before the user asks for more. */
+const VISIBLE = 8
 
 const REACTION_WORD = {
   more: 'more like this',
@@ -8,14 +14,32 @@ const REACTION_WORD = {
   skipped: 'not today',
 } as const
 
+/** What the last reaction did, in one sentence the user can check. */
+function reactionNote(
+  reaction: NonNullable<ReturnType<typeof useAppState>['lastReaction']>,
+) {
+  const name = `“${reaction.title}”`
+  const said = REACTION_WORD[reaction.feedback]
+
+  // A reaction can take a quest out of the list entirely, and then there is
+  // no new position to report — saying "#-1" would be nonsense.
+  if (reaction.to === -1) {
+    return reaction.feedback === 'done'
+      ? `${name} — done. It is resting for a week so tomorrow is not a repeat.`
+      : `${name} — you said ${said}, so it is off the list.`
+  }
+
+  return `${name} — you said ${said}, so it moved from #${reaction.from + 1} to #${reaction.to + 1}. The rest shifted with it.`
+}
+
 export function Quests() {
   const { quests, questFeedback, reactToQuest, lastReaction } = useAppState()
+  const [showAll, setShowAll] = useState(false)
 
   const moved =
     lastReaction && lastReaction.from !== lastReaction.to ? lastReaction : null
-  const movedTitle = moved
-    ? quests.find((q) => q.quest.id === moved.questId)?.quest.title
-    : null
+  const shown = showAll ? quests : quests.slice(0, VISIBLE)
+  const hidden = quests.length - shown.length
 
   return (
     <div className="flex min-h-full flex-col gap-4 px-5 pt-5 pb-8">
@@ -38,30 +62,44 @@ export function Quests() {
             : 'sr-only'
         }
       >
-        {moved && movedTitle && (
-          <>
-            <span className="font-semibold">“{movedTitle}”</span> — you said{' '}
-            {REACTION_WORD[moved.feedback]}, so it moved from{' '}
-            <span className="font-semibold tabular-nums">#{moved.from + 1}</span>{' '}
-            to{' '}
-            <span className="font-semibold tabular-nums">#{moved.to + 1}</span>.
-            The rest shifted with it.
-          </>
-        )}
+        {moved && reactionNote(moved)}
       </div>
 
-      <ol className="space-y-3">
-        {quests.map((ranked, index) => (
-          <li key={ranked.quest.id}>
-            <QuestCard
-              rank={index + 1}
-              ranked={ranked}
-              reaction={questFeedback[ranked.quest.id]}
-              onReact={(feedback) => reactToQuest(ranked.quest.id, feedback)}
-            />
-          </li>
-        ))}
-      </ol>
+      {quests.length === 0 ? (
+        <Card>
+          <p className="text-[14px] leading-relaxed font-semibold">
+            Nothing left to suggest.
+          </p>
+          <p className="mt-1 text-[12px] leading-relaxed text-muted">
+            You have turned down or finished everything on offer. The finished
+            ones come back after a week.
+          </p>
+        </Card>
+      ) : (
+        <ol className="space-y-3">
+          {shown.map((ranked, index) => (
+            <li key={ranked.quest.id}>
+              <QuestCard
+                rank={index + 1}
+                ranked={ranked}
+                reaction={questFeedback[ranked.quest.id]}
+                onReact={(feedback) => reactToQuest(ranked.quest.id, feedback)}
+              />
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {hidden > 0 && (
+        <Button variant="secondary" onClick={() => setShowAll(true)}>
+          Show {hidden} more
+        </Button>
+      )}
+      {showAll && quests.length > VISIBLE && (
+        <Button variant="ghost" onClick={() => setShowAll(false)}>
+          Show fewer
+        </Button>
+      )}
     </div>
   )
 }

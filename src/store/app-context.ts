@@ -46,8 +46,11 @@ export type AppStateValue = {
   /** Set when the last reaction moved a quest, for the "it moved" note. */
   lastReaction: {
     questId: string
+    /** Carried along, because a removed quest is no longer in the list. */
+    title: string
     feedback: QuestFeedback
     from: number
+    /** -1 when the reaction took it out of the list altogether. */
     to: number
   } | null
 }
