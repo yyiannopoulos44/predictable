@@ -16,6 +16,7 @@ import {
   dayStamp,
   reportCard as buildReportCard,
   weekCard as buildWeekCard,
+  streakFrom,
   verdictFor,
   type ColdStart,
   type Identity,
@@ -56,12 +57,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const predictions = useMemo(
     () => predictionEngine.predictionsFor(today, profile),
     [today, profile],
-  )
-
-  /** The streak the user walks in with, before today counts. */
-  const streakBefore = useMemo(
-    () => profileService.summary(profile).streak,
-    [profile],
   )
 
   const [checkIn, setCheckIn] = useState<CheckIn>({})
@@ -258,9 +253,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const score = useMemo(
     () =>
       checkInComplete
-        ? predictionEngine.score(predictions, checkIn, streakBefore, proof)
+        ? predictionEngine.score(predictions, checkIn, proof)
         : null,
-    [checkInComplete, predictions, checkIn, streakBefore, proof],
+    [checkInComplete, predictions, checkIn, proof],
   )
 
   /**
@@ -329,6 +324,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
    * come from one place and cannot drift apart.
    */
   const weekCard = useMemo(() => buildWeekCard(filed, today), [filed, today])
+
+  /**
+   * Days in a row. Read from the filed days rather than counted up as they
+   * arrive: a stored counter and the days behind it would eventually
+   * disagree, and the days are the truth.
+   */
+  const streak = useMemo(() => streakFrom(filed, today), [filed, today])
 
   const toggleQuestShare = useCallback(
     (questId: string) => {
@@ -443,6 +445,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       reportCard,
       weekCard,
       reportDays: filed.length,
+      streak,
       quests,
       breakers,
       pairQuest,
@@ -483,6 +486,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       submitReport,
       reportCard,
       weekCard,
+      streak,
       filed,
       quests,
       breakers,

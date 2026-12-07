@@ -73,7 +73,7 @@ for (const d of HISTORY) {
   const checkIn: CheckIn = Object.fromEntries(
     ps.map((p, i) => [p.id, i < d.defied ? 'defied' : 'hit']),
   )
-  const live = predictionEngine.score(ps, checkIn, 0)!
+  const live = predictionEngine.score(ps, checkIn)!
   assert(
     `day ${d.daysAgo}: the stored day rescores to what a live day would`,
     live.predictability === predictabilityOf(d),

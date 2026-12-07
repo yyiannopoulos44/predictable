@@ -82,6 +82,8 @@ export {
   tasteBreakdown,
 } from './recommenderService'
 export { profileService } from './profileService'
+export { accountedFor, streakFrom } from './streak'
+export type { Streak } from './streak'
 export {
   answerSummary,
   deriveTagAffinity,

@@ -180,7 +180,7 @@ export const predictionEngine: PredictionEngine = {
     )
   },
 
-  score(predictions, checkIn: CheckIn, streakBefore, proof: ProofLog = {}) {
+  score(predictions, checkIn: CheckIn, proof: ProofLog = {}) {
     const lines: ScoredPrediction[] = predictions.map((prediction) => {
       const verdict = checkIn[prediction.id] ?? 'hit'
       // Defying something the model was sure about is the bigger upset.
@@ -222,7 +222,6 @@ export const predictionEngine: PredictionEngine = {
       verdict: band.verdict,
       blurb: band.blurb,
       lines,
-      streakAfter: streakBefore + 1,
       points: lines.reduce((sum, l) => sum + l.points, 0),
       pointsWithoutProof: lines.reduce(
         (sum, l) => sum + (l.verdict === 'defied' ? l.surprise : 0),

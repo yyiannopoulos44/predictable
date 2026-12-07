@@ -357,9 +357,6 @@ export type User = {
   name: string
   handle: string
   joinedDaysAgo: number
-  /** Consecutive days checked in. */
-  streak: number
-  bestStreak: number
   /** Share of all predictions defied so far, 0–1. */
   defyRate: number
   taste: TasteProfile

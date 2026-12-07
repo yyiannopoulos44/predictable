@@ -53,15 +53,14 @@ function labelFor(date: Date, daysAgo: number): string {
 
 export const profileService: ProfileService = {
   summary(profile) {
-    const { streak, bestStreak, defyRate, joinedDaysAgo } = USER
-    // The streak history stays sample data; only who you are is yours.
+    const { defyRate, joinedDaysAgo } = USER
+    // Who you are is yours; the rest of this is sample data. The streak is
+    // not here at all: it is derived from the filed days, in `streak.ts`.
     const identity = profile?.identity
     return {
       name: identity?.name || USER.name,
       handle: identity ? handleFor(identity) : USER.handle,
       initials: identity ? initialsFor(identity) : USER.name.slice(0, 2).toUpperCase(),
-      streak,
-      bestStreak,
       defyRate,
       daysTracked: profile
         ? Math.max(1, Math.round((Date.now() - profile.createdAt) / 86_400_000))

@@ -90,6 +90,7 @@ export function You({
     shareByDefault,
     setShareByDefault,
     reportDays,
+    streak,
   } = useAppState()
   // Wiping the profile cannot be undone, so it takes a second tap.
   const [confirmingReset, setConfirmingReset] = useState(false)
@@ -114,6 +115,32 @@ export function You({
           </p>
         </div>
       </header>
+
+      <Card>
+        <h2 className="text-[13px] font-semibold">Days in a row</h2>
+        <div className="mt-3 flex items-end gap-6">
+          <div>
+            <div className="text-[26px] leading-none font-semibold tabular-nums">
+              {streak.days}
+            </div>
+            <div className="mt-1 text-[11px] text-muted">in a row</div>
+          </div>
+          <div>
+            <div className="text-[20px] leading-none font-semibold text-muted tabular-nums">
+              {streak.best}
+            </div>
+            <div className="mt-1 text-[11px] text-muted">your best</div>
+          </div>
+        </div>
+        <p className="mt-3 border-t border-border pt-3 text-[12px] leading-relaxed text-muted">
+          {/* An unfinished day has not been missed, and saying it has would
+              push the user to check in before the day is over — which is
+              exactly the kind of number this app is suspicious of. */}
+          {streak.today
+            ? 'Today is in. It counts the days you filed, and the sample fortnight before them.'
+            : 'Today is not in yet; you have until midnight. It counts the days you filed, and the sample fortnight before them.'}
+        </p>
+      </Card>
 
       <Card>
         <h2 className="text-[13px] font-semibold">This week against last</h2>

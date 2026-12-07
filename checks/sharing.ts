@@ -56,7 +56,7 @@ const quests = questRecommender.rank(state, { today, predictions, crew: [], prof
 const checkIn: CheckIn = Object.fromEntries(
   predictions.map((p, i) => [p.id, i === 0 ? 'defied' : 'hit']),
 )
-const score = predictionEngine.score(predictions, checkIn, 0)!
+const score = predictionEngine.score(predictions, checkIn)!
 
 const shown = quests[0].quest
 const kept = quests[1].quest

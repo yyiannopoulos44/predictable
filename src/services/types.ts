@@ -42,7 +42,6 @@ export type DayScore = {
   /** One supporting sentence. */
   blurb: string
   lines: ScoredPrediction[]
-  streakAfter: number
   /** Points for the day: the sum of the lines. */
   points: number
   /** What the day would have scored with nothing backed up. */
@@ -143,12 +142,7 @@ export interface PredictionEngine {
    */
   predictionsFor(date: Date, profile: UserProfile | null): Prediction[]
   /** Judge a finished check-in. Proof is optional and only ever adds. */
-  score(
-    predictions: Prediction[],
-    checkIn: CheckIn,
-    streakBefore: number,
-    proof?: ProofLog,
-  ): DayScore
+  score(predictions: Prediction[], checkIn: CheckIn, proof?: ProofLog): DayScore
 }
 
 /** Same contract for the recommender half of the assignment. */
@@ -190,13 +184,11 @@ export interface QuestRecommender {
 
 /** Read-only views the Crew and You screens need. */
 export interface ProfileService {
-  /** Identity comes from the live profile; the streak history is sample data. */
+  /** Identity comes from the live profile; the rest is sample data. */
   summary(profile: UserProfile | null): {
     name: string
     handle: string
     initials: string
-    streak: number
-    bestStreak: number
     defyRate: number
     daysTracked: number
   }
@@ -223,8 +215,8 @@ export interface ProfileService {
    */
   achievements(today: DayScore | null): ScoredAchievement[]
   /**
-   * This week against last week. Replaces the streak: whether the user turned
-   * up is not the interesting question — whether they changed is.
+   * This week against last week. The streak says whether the user turned
+   * up; this says whether they changed, which is the more interesting half.
    */
   weeklyComparison(): WeeklyComparison
   /**

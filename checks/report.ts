@@ -33,7 +33,7 @@ const secret = 'I was at Yiorgos house until 2am, do not tell anyone'
 const proof: ProofLog = {
   [predictions[0].id]: { kind: 'note', note: secret } as Proof,
 }
-const score = predictionEngine.score(predictions, checkIn, 4, proof)!
+const score = predictionEngine.score(predictions, checkIn, proof)!
 
 const doneQuest = quests[0].quest
 const anotherQuest = quests[1].quest
@@ -94,7 +94,7 @@ else fail('what was shared is not in the report')
 const withQ = PREDICTION_SEEDS.find((seed) => seed.followUp)!
 const forced = [{ ...withQ, confidence: withQ.baseConfidence }] as Prediction[]
 const forcedCheckIn: CheckIn = { [withQ.id]: withQ.followUp!.when }
-const forcedScore = predictionEngine.score(forced, forcedCheckIn, 0, {})!
+const forcedScore = predictionEngine.score(forced, forcedCheckIn)!
 const chosen = withQ.followUp!.options[1]
 const forcedReport = collectReport({
   today, score: forcedScore, predictions: forced, proof: {},
@@ -163,7 +163,7 @@ for (let mask = 0; mask < 8; mask += 1) {
       combos += 1
       const ci: CheckIn = {}
       predictions.forEach((p, i) => { ci[p.id] = (mask >> i) & 1 ? 'defied' : 'hit' })
-      const sc = predictionEngine.score(predictions, ci, 0, {})!
+      const sc = predictionEngine.score(predictions, ci)!
       const r = collectReport({
         today, score: sc, predictions, proof: {}, followUps: {}, quests,
         doneToday: done, questFeedback: Object.fromEntries(done.map((q) => [q.id, 'done' as const])),

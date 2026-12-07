@@ -8,8 +8,6 @@ export const USER: User = {
   name: 'Nikos',
   handle: '@nikosp',
   joinedDaysAgo: 34,
-  streak: 6,
-  bestStreak: 11,
   defyRate: 0.38,
   taste: {
     sleep: 0.35,

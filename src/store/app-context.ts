@@ -18,6 +18,7 @@ import type {
   QuestProofLog,
   RankedQuest,
   SelfGuess,
+  Streak,
   UserProfile,
   Verdict,
 } from '../services'
@@ -73,6 +74,11 @@ export type AppStateValue = {
   weekCard: ReportCard | null
   /** How many days have been filed in total. Never the contents. */
   reportDays: number
+  /**
+   * Days in a row. Derived from the filed days on every read, so it cannot
+   * drift away from them.
+   */
+  streak: Streak
 
   quests: RankedQuest[]
   /** For each of today's predictions, the quest best aimed at breaking it. */

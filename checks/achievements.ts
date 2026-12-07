@@ -25,7 +25,7 @@ const scoreOf = (
   proof: ProofLog = {},
 ) => {
   const ps = at(confidences)
-  return predictionEngine.score(ps, verdicts(ps, which), 0, proof)!
+  return predictionEngine.score(ps, verdicts(ps, which), proof)!
 }
 const earned = (id: string, today: ReturnType<typeof scoreOf> | null) =>
   profileService.achievements(today).find((s) => s.achievement.id === id)?.earned

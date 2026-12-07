@@ -28,14 +28,14 @@ const verdicts = (ps: Prediction[], which: ('hit' | 'defied')[]): CheckIn =>
 console.log('\n1. only a break scores, and it scores what the model was sure of')
 
 const ps = at([90, 60, 30])
-const none = predictionEngine.score(ps, verdicts(ps, ['hit', 'hit', 'hit']), 0)!
+const none = predictionEngine.score(ps, verdicts(ps, ['hit', 'hit', 'hit']))!
 assert('a day the model called perfectly scores nothing', none.points === 0, `${none.points}`)
 assert('and every line is worth nothing', none.lines.every((l) => l.points === 0))
 
-const one = predictionEngine.score(ps, verdicts(ps, ['defied', 'hit', 'hit']), 0)!
+const one = predictionEngine.score(ps, verdicts(ps, ['defied', 'hit', 'hit']))!
 assert('breaking a 90% is worth 90', one.points === 90, `${one.points}`)
 
-const all = predictionEngine.score(ps, verdicts(ps, ['defied', 'defied', 'defied']), 0)!
+const all = predictionEngine.score(ps, verdicts(ps, ['defied', 'defied', 'defied']))!
 assert('breaking all three pays each one', all.points === 90 + 60 + 30, `${all.points}`)
 assert(
   'a surer prediction is worth more than a coin toss',
@@ -46,7 +46,7 @@ assert(
 console.log('\n2. proof is worth half as much again, and only on a break')
 
 const backed: ProofLog = { p0: { kind: 'photo' }, p1: { kind: 'note', note: 'kept here' } }
-const withProof = predictionEngine.score(ps, verdicts(ps, ['defied', 'hit', 'hit']), 0, backed)!
+const withProof = predictionEngine.score(ps, verdicts(ps, ['defied', 'hit', 'hit']), backed)!
 assert(
   'a backed-up break pays the multiplier',
   withProof.points === Math.round(90 * PROOF_MULTIPLIER),
@@ -60,7 +60,7 @@ assert(
 assert('the line says it was backed up', withProof.lines[0].proof !== undefined)
 assert('and an unbacked line does not', withProof.lines[2].proof === undefined)
 
-const bothBacked = predictionEngine.score(ps, verdicts(ps, ['defied', 'defied', 'hit']), 0, backed)!
+const bothBacked = predictionEngine.score(ps, verdicts(ps, ['defied', 'defied', 'hit']), backed)!
 assert(
   'two backed breaks each pay the multiplier',
   bothBacked.points === Math.round(90 * PROOF_MULTIPLIER) + Math.round(60 * PROOF_MULTIPLIER),
@@ -92,8 +92,8 @@ for (const which of [
   ['defied', 'defied', 'hit'],
   ['defied', 'defied', 'defied'],
 ] as ('hit' | 'defied')[][]) {
-  const bare = predictionEngine.score(ps, verdicts(ps, which), 0)!
-  const shown = predictionEngine.score(ps, verdicts(ps, which), 0, backed)!
+  const bare = predictionEngine.score(ps, verdicts(ps, which))!
+  const shown = predictionEngine.score(ps, verdicts(ps, which), backed)!
   assert(
     `${which.join('/')}: predictability is the same with and without proof`,
     bare.predictability === shown.predictability,
@@ -113,8 +113,8 @@ console.log('\n5. the weighting is the point: a break on a 94 beats one on a 55'
 
 const sure = at([94, 94, 94])
 const coin = at([55, 55, 55])
-const sureBroken = predictionEngine.score(sure, verdicts(sure, ['defied', 'hit', 'hit']), 0)!
-const coinBroken = predictionEngine.score(coin, verdicts(coin, ['defied', 'hit', 'hit']), 0)!
+const sureBroken = predictionEngine.score(sure, verdicts(sure, ['defied', 'hit', 'hit']))!
+const coinBroken = predictionEngine.score(coin, verdicts(coin, ['defied', 'hit', 'hit']))!
 assert(
   'breaking a sure thing pays more',
   sureBroken.points > coinBroken.points,
@@ -122,6 +122,6 @@ assert(
 )
 assert(
   'and a day of met certainties reads as more predictable',
-  predictionEngine.score(sure, verdicts(sure, ['hit', 'hit', 'hit']), 0)!.predictability >
-    predictionEngine.score(coin, verdicts(coin, ['hit', 'hit', 'hit']), 0)!.predictability,
+  predictionEngine.score(sure, verdicts(sure, ['hit', 'hit', 'hit']))!.predictability >
+    predictionEngine.score(coin, verdicts(coin, ['hit', 'hit', 'hit']))!.predictability,
 )
