@@ -83,6 +83,8 @@ export {
 } from './recommenderService'
 export { profileService } from './profileService'
 export { accountedFor, streakFrom } from './streak'
+export { weekStart, wildCardFor } from './wildCard'
+export type { WildCard } from './wildCard'
 export type { Streak } from './streak'
 export {
   answerSummary,

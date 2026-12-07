@@ -1,6 +1,7 @@
 import { Button } from '../components/Button'
 import { Explainer } from '../components/Explainer'
 import { PredictionCard } from '../components/PredictionCard'
+import { WildCardPanel } from '../components/WildCardPanel'
 import { useAppState } from '../store/useAppState'
 import type { SelfGuess } from '../services'
 
@@ -12,7 +13,7 @@ const dateLabel = (d: Date) =>
   })
 
 export function Today({ onCheckIn }: { onCheckIn: () => void }) {
-  const { today, predictions, breakers, checkInComplete, score, profile } =
+  const { today, predictions, breakers, checkInComplete, score, profile, wildCard } =
     useAppState()
 
   const overall = Math.round(
@@ -65,6 +66,8 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
           </li>
         ))}
       </ol>
+
+      {wildCard && <WildCardPanel card={wildCard} />}
 
       <div className="mt-auto space-y-2 pt-2">
         {checkInComplete && score ? (

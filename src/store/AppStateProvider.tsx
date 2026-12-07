@@ -17,6 +17,7 @@ import {
   reportCard as buildReportCard,
   weekCard as buildWeekCard,
   streakFrom,
+  wildCardFor,
   verdictFor,
   type ColdStart,
   type Identity,
@@ -332,6 +333,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
    */
   const streak = useMemo(() => streakFrom(filed, today), [filed, today])
 
+  /** One challenge a week, on a day the user does not choose. */
+  const wildCard = useMemo(() => wildCardFor(today, profile), [today, profile])
+
   const toggleQuestShare = useCallback(
     (questId: string) => {
       setSharedQuests((prev) => {
@@ -446,6 +450,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       weekCard,
       reportDays: filed.length,
       streak,
+      wildCard,
       quests,
       breakers,
       pairQuest,
@@ -487,6 +492,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       reportCard,
       weekCard,
       streak,
+      wildCard,
       filed,
       quests,
       breakers,

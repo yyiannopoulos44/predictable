@@ -19,6 +19,7 @@ import type {
   RankedQuest,
   SelfGuess,
   Streak,
+  WildCard,
   UserProfile,
   Verdict,
 } from '../services'
@@ -79,6 +80,11 @@ export type AppStateValue = {
    * drift away from them.
    */
   streak: Streak
+  /**
+   * This week's challenge, or null when the profile rules out everything
+   * hard enough to be worth one.
+   */
+  wildCard: WildCard | null
 
   quests: RankedQuest[]
   /** For each of today's predictions, the quest best aimed at breaking it. */
