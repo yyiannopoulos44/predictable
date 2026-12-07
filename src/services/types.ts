@@ -167,6 +167,16 @@ export interface QuestRecommender {
    */
   pairFor(ranked: RankedQuest[], context: RankContext): PairedQuest | null
   /**
+   * Raises a set of quest tags directly, for an answer that is about the day
+   * rather than about any one quest — what got in the way of the gym, say.
+   * Returns a new state, like everything else here.
+   */
+  liftTags(
+    state: RecommenderState,
+    tags: string[],
+    by?: number,
+  ): RecommenderState
+  /**
    * Returns a new state; never mutates the one passed in. `at` is the clock,
    * passed in rather than read, so a cooldown can be tested.
    */

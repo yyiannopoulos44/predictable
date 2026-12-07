@@ -9,6 +9,7 @@ import {
   tasteBreakdown,
   type Answers,
   type CheckIn,
+  type FollowUpLog,
   type ColdStart,
   type Identity,
   type Proof,
@@ -44,6 +45,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   )
 
   const [checkIn, setCheckIn] = useState<CheckIn>({})
+
+  /**
+   * Answers to the questions held back for the evening. Today's only: they
+   * are about this day, not about the person, so they are never written to
+   * the profile.
+   */
+  const [followUps, setFollowUps] = useState<FollowUpLog>({})
   const [proof, setProofLog] = useState<ProofLog>({})
   const [recommender, setRecommender] = useState<RecommenderState>(() =>
     questRecommender.initialState(profile),
@@ -134,12 +142,50 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     clearProfile()
     setProfile(null)
     setCheckIn({})
+    setFollowUps({})
     setRecommender(questRecommender.initialState(null))
     setLastReaction(null)
   }, [])
 
+  const setFollowUp = useCallback(
+    (predictionId: string, value: string) => {
+      const option = predictions
+        .find((p) => p.id === predictionId)
+        ?.followUp?.options.find((o) => o.value === value)
+      setFollowUps((prev) => ({ ...prev, [predictionId]: value }))
+      if (option)
+        setRecommender((prev: RecommenderState) =>
+          questRecommender.liftTags(prev, option.lifts),
+        )
+    },
+    [predictions],
+  )
+
+  /** Every nudge the answers earned, in the order they were given. */
+  const questNudges = useMemo(
+    () =>
+      Object.entries(followUps)
+        .map(
+          ([id, value]) =>
+            predictions
+              .find((p) => p.id === id)
+              ?.followUp?.options.find((o) => o.value === value)?.nudge,
+        )
+        .filter((n): n is string => Boolean(n)),
+    [followUps, predictions],
+  )
+
   const setVerdict = useCallback((predictionId: string, verdict: Verdict) => {
     setCheckIn((prev) => ({ ...prev, [predictionId]: verdict }))
+    // Changing your mind about what happened takes the follow-up with it:
+    // the question is no longer being asked, so its line has no business
+    // staying on the Quests screen. The lift it already made stands — the
+    // user did say it, and taking it back silently would be worse.
+    setFollowUps((prev) => {
+      if (!(predictionId in prev)) return prev
+      const { [predictionId]: _dropped, ...rest } = prev
+      return rest
+    })
   }, [])
 
   const setProof = useCallback(
@@ -157,6 +203,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const resetCheckIn = useCallback(() => {
     setCheckIn({})
+    setFollowUps({})
     setProofLog({})
   }, [])
 
@@ -235,6 +282,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       checkIn,
       setVerdict,
       checkInComplete,
+      followUps,
+      setFollowUp,
+      questNudges,
       proof,
       setProof,
       score,
@@ -265,6 +315,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       checkIn,
       setVerdict,
       checkInComplete,
+      followUps,
+      setFollowUp,
+      questNudges,
       proof,
       setProof,
       score,

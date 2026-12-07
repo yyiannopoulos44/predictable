@@ -64,14 +64,6 @@ export const QUESTION_STEPS: QuestionStep[] = [
         optional: true,
       },
       {
-        id: 'studyPlace',
-        label: 'Where?',
-        kind: 'text',
-        placeholder: 'Your university or school',
-        dependsOn: { id: 'studies', equals: 'yes' },
-        optional: true,
-      },
-      {
         id: 'studySpot',
         label: 'Where does the work actually happen?',
         kind: 'single',
@@ -104,7 +96,7 @@ export const QUESTION_STEPS: QuestionStep[] = [
         id: 'workShift',
         label: 'When are the shifts?',
         kind: 'single',
-        dependsOn: { id: 'works', equals: 'part' },
+        dependsOn: { id: 'works', equals: ['part', 'full'] },
         optional: true,
         options: [
           { value: 'day', label: 'Daytime' },

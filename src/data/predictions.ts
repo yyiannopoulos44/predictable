@@ -125,6 +125,30 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'read-group-chat',
+    followUp: {
+      when: 'hit',
+      question: 'What stopped you answering?',
+      options: [
+        {
+          value: 'nothing',
+          label: 'Nothing to say',
+          lifts: ['people', 'brave'],
+          nudge: 'You said you had nothing to say, so here is something to open with.',
+        },
+        {
+          value: 'busy',
+          label: 'Caught up in something',
+          lifts: ['easy', 'focus'],
+          nudge: 'You were caught up, so these take a minute at most.',
+        },
+        {
+          value: 'drained',
+          label: 'Did not want to be drawn in',
+          lifts: ['solo', 'home'],
+          nudge: 'You wanted to be left alone, so these are the ones you do by yourself.',
+        },
+      ],
+    },
     requires: { social: ['lots', 'some'] },
     category: 'social',
     statement: 'You will leave the group chat on read for over an hour.',
@@ -147,6 +171,30 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'skip-gym',
+    followUp: {
+      when: 'hit',
+      question: 'What got in the way?',
+      options: [
+        {
+          value: 'time',
+          label: 'No time',
+          lifts: ['easy', 'solo'],
+          nudge: 'You said there was no time, so the short ones are first.',
+        },
+        {
+          value: 'tired',
+          label: 'Too tired',
+          lifts: ['easy', 'home'],
+          nudge: 'You said you were too tired, so nothing here asks much.',
+        },
+        {
+          value: 'alone',
+          label: 'Nobody to go with',
+          lifts: ['people', 'brave'],
+          nudge: 'You said there was nobody to go with, so the ones you do with someone are first.',
+        },
+      ],
+    },
     requires: { sport: ['gym', 'running', 'team', 'swimming', 'dance', 'cycling'] },
     category: 'movement',
     statement: 'You will skip the gym and move it to tomorrow.',
@@ -169,6 +217,30 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'late-lunch',
+    followUp: {
+      when: 'hit',
+      question: 'What pushed it back?',
+      options: [
+        {
+          value: 'booked',
+          label: 'The day was full',
+          lifts: ['easy', 'focus'],
+          nudge: 'The day was full, so these fit in the gaps rather than needing one.',
+        },
+        {
+          value: 'forgot',
+          label: 'Forgot until I was starving',
+          lifts: ['discipline', 'home'],
+          nudge: 'You forgot until you were starving, so these put something in place first.',
+        },
+        {
+          value: 'company',
+          label: 'Waiting on someone',
+          lifts: ['people', 'treat'],
+          nudge: 'You were waiting on someone, so these are the ones to do together.',
+        },
+      ],
+    },
     category: 'food',
     statement: 'Lunch will happen after 14:00.',
     baseConfidence: 74,
@@ -299,6 +371,30 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'order-in',
+    followUp: {
+      when: 'hit',
+      question: 'What happened to cooking?',
+      options: [
+        {
+          value: 'empty',
+          label: 'Nothing in the house',
+          lifts: ['home', 'discipline'],
+          nudge: 'Nothing in the house, so the food ones start with the shopping.',
+        },
+        {
+          value: 'late',
+          label: 'Too late by then',
+          lifts: ['easy', 'home'],
+          nudge: 'It got late, so these are the ones you can still do at 22:00.',
+        },
+        {
+          value: 'cannot',
+          label: 'Could not face it',
+          lifts: ['people', 'easy'],
+          nudge: 'You could not face it alone, so these have somebody else in them.',
+        },
+      ],
+    },
     requires: { coffee: ['none', 'one', 'several'] },
     category: 'food',
     statement: 'You will order food instead of cooking.',
@@ -516,6 +612,30 @@ export const PREDICTION_SEEDS: PredictionSeed[] = [
   },
   {
     id: 'alone-by-choice',
+    followUp: {
+      when: 'hit',
+      question: 'Was that the plan?',
+      options: [
+        {
+          value: 'wanted',
+          label: 'I wanted the evening',
+          lifts: ['solo', 'home'],
+          nudge: 'You wanted the evening to yourself, so these are yours alone.',
+        },
+        {
+          value: 'nobody',
+          label: 'Nobody was free',
+          lifts: ['people', 'brave'],
+          nudge: 'Nobody was free, so these are the ones to ask somebody to.',
+        },
+        {
+          value: 'easier',
+          label: 'It was easier to say no',
+          lifts: ['brave', 'discipline'],
+          nudge: 'Saying no was the easy part, so these ask a little more of you.',
+        },
+      ],
+    },
     category: 'social',
     requires: { social: ['little'] },
     statement: 'You will turn down the one thing you are invited to.',

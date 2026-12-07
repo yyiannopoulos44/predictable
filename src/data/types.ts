@@ -52,6 +52,31 @@ export type SeedRequirement = Record<string, string[]>
  * A candidate prediction. The pool holds more than a day needs; the prediction
  * service picks three and fixes the confidence for that date.
  */
+/**
+ * One option in a follow-up, and what it does. A question asked at check-in
+ * has to pay for itself the same way a sign-up question does: `lifts` names
+ * the quest tags it raises, and `nudge` is the one line the Quests screen
+ * uses to say out loud that it did.
+ */
+export type FollowUpOption = {
+  value: string
+  label: string
+  lifts: string[]
+  nudge: string
+}
+
+/**
+ * A question held back for the evening. Some things are only worth asking
+ * once the day has happened: nobody knows at sign-up why they will skip the
+ * gym on Thursday, and asking then is a form question they resent.
+ */
+export type FollowUp = {
+  /** Asked only after this verdict. */
+  when: Verdict
+  question: string
+  options: FollowUpOption[]
+}
+
 export type PredictionSeed = {
   id: string
   category: Category
@@ -73,6 +98,8 @@ export type PredictionSeed = {
    * the pool. Preferred while it is still fresh.
    */
   personal?: boolean
+  /** Asked at check-in, once the day can answer it. */
+  followUp?: FollowUp
 }
 
 /** A prediction as issued for a given day. */
@@ -84,6 +111,9 @@ export type Prediction = Omit<PredictionSeed, 'baseConfidence' | 'weekdays'> & {
 export type Verdict = 'hit' | 'defied'
 
 export type CheckIn = Record<string, Verdict>
+
+/** The follow-up answers for today, by prediction id. */
+export type FollowUpLog = Record<string, string>
 
 /** How a broken prediction can be backed up. All optional. */
 export type ProofKind = 'photo' | 'note' | 'friend'
@@ -133,6 +163,13 @@ export type Quest = {
    * break. Kept apart from `tags`, which carry weight: these only exclude.
    */
   avoid?: string[]
+  /**
+   * The mirror of `requires`: any of these answers and the quest is out.
+   * `requires` cannot do this job, because an answer the user never gave
+   * fails it — which would hide the quest from everybody who skipped the
+   * question rather than from the few the answer rules out.
+   */
+  avoidWhen?: SeedRequirement
 }
 
 /** How the user has reacted to a quest. Drives the reordering. */
@@ -172,7 +209,7 @@ export type Question = {
   options?: QuestionOption[]
   placeholder?: string
   /** Asked only when another answer matches — "what are you studying?". */
-  dependsOn?: { id: string; equals: string }
+  dependsOn?: { id: string; equals: string | string[] }
   /**
    * Dropped when a multi-choice answer contains this value — asking how often
    * someone trains after they said "none of it" is how forms lose people.

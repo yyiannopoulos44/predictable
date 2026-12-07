@@ -48,6 +48,7 @@ export function Quests() {
     doneToday,
     sharedQuests,
     toggleQuestShare,
+    questNudges,
   } = useAppState()
   const [showAll, setShowAll] = useState(false)
 
@@ -79,6 +80,23 @@ export function Quests() {
       >
         {moved && reactionNote(moved)}
       </div>
+
+      {/* What the evening's questions did to this list. The order moved for
+          a reason the user gave, so the reason is on the page. */}
+      {questNudges.length > 0 && (
+        <section className="rounded-xl border border-border bg-surface px-3.5 py-2.5">
+          <h2 className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
+            From your check-in
+          </h2>
+          <ul className="mt-1.5 space-y-1">
+            {questNudges.map((nudge) => (
+              <li key={nudge} className="text-[12px] leading-relaxed">
+                {nudge}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {pairQuest && (
         <Card className="border-accent-ink/30 bg-accent-soft">

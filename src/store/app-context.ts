@@ -7,6 +7,7 @@ import type {
   CheckIn,
   Identity,
   DayScore,
+  FollowUpLog,
   Prediction,
   Proof,
   ProofLog,
@@ -40,6 +41,14 @@ export type AppStateValue = {
   setVerdict: (predictionId: string, verdict: Verdict) => void
   /** True once every prediction has a verdict. */
   checkInComplete: boolean
+  /** What the user said at check-in to a prediction's follow-up question. */
+  followUps: FollowUpLog
+  setFollowUp: (predictionId: string, value: string) => void
+  /**
+   * The lines the follow-up answers earned, for the Quests screen to say out
+   * loud that the order moved. Empty until something has been answered.
+   */
+  questNudges: string[]
   /** Optional backing for a broken prediction, by prediction id. */
   proof: ProofLog
   setProof: (predictionId: string, proof: Proof | null) => void

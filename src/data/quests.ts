@@ -165,6 +165,7 @@ export const QUESTS: Quest[] = [
   },
   {
     id: 'out-before-the-day',
+    avoidWhen: { workShift: ['mixed'] },
     requires: { freeWhen: ['mornings', 'varies'] },
     avoid: ['early'],
     title: 'Out before the day starts',
@@ -246,6 +247,7 @@ export const QUESTS: Quest[] = [
   },
   {
     id: 'dark-evening',
+    avoidWhen: { workShift: ['evening', 'mixed'] },
     requires: { freeWhen: ['evenings', 'varies'] },
     title: 'An evening with nothing on',
     blurb: 'No screen after dinner. Not in the background either.',
@@ -513,6 +515,7 @@ export const QUESTS: Quest[] = [
   },
   {
     id: 'eat-together',
+    avoidWhen: { workShift: ['evening'] },
     title: 'Eat with whoever is home',
     blurb: 'Same table, same time, no screens propped up.',
     category: 'food',
@@ -546,5 +549,17 @@ export const QUESTS: Quest[] = [
     baseAppeal: 0.72,
     breaks: ['same-route', 'no-sport-day', 'home-all-day'],
     requires: { hasPet: ['yes'] },
+  },
+  {
+    id: 'off-syllabus',
+    title: 'Read something nobody set you',
+    blurb: 'Twenty minutes of {studyField} that is not on the reading list.',
+    category: 'study',
+    effort: 20,
+    disruption: 1,
+    tags: ['focus', 'solo', 'easy'],
+    baseAppeal: 0.61,
+    breaks: ['notes-not-assignment', 'plan-tomorrow', 'study-at-home'],
+    requires: { studies: ['yes'] },
   },
 ]

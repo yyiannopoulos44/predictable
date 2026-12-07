@@ -7,6 +7,7 @@ import {
   type Quest,
   type QuestFeedback,
   type ColdStart,
+  type SeedRequirement,
   type UserProfile,
 } from '../data'
 import {
@@ -118,8 +119,27 @@ export function isPossibleFor(
   profile: UserProfile | null | undefined,
 ): boolean {
   if (!fitsProfile(quest.requires, profile ?? null)) return false
+  if (matchesAny(quest.avoidWhen, profile)) return false
   const never = neverList(profile)
   return !quest.avoid?.some((tag) => never.includes(tag))
+}
+
+/**
+ * True when the profile answers any of these questions with one of the listed
+ * values. Used for ruling out, so a missing answer is a pass: somebody who
+ * skipped the shifts question is not working evenings as far as we know.
+ */
+function matchesAny(
+  requirement: SeedRequirement | undefined,
+  profile: UserProfile | null | undefined,
+): boolean {
+  if (!requirement || !profile) return false
+  for (const [questionId, listed] of Object.entries(requirement)) {
+    const answer = profile.answers[questionId]
+    const values = Array.isArray(answer) ? answer : answer ? [answer] : []
+    if (values.some((v) => listed.includes(v))) return true
+  }
+  return false
 }
 
 /** A copy of a quest with the user's own words filled into its text. */
@@ -203,6 +223,13 @@ const FEEDBACK_SHIFT: Record<QuestFeedback, number> = {
   skipped: -0.14,
   liked: 0, // The lift comes from the return bonus, on its day only.
 }
+
+/**
+ * How far an answer at check-in moves a tag. Bigger than a reaction to one
+ * quest: the user has just told us something about the whole evening, not
+ * about a single suggestion.
+ */
+const FOLLOW_UP_LIFT = 0.18
 
 /** How a reaction moves the underlying profile. */
 const LEARNING: Record<QuestFeedback, { category: number; tag: number }> = {
@@ -415,6 +442,15 @@ export const questRecommender: QuestRecommender = {
     // tomorrow — the same rule the predictions follow.
     const rand = makeRandom(`pair-${dayKey(context.today)}`)
     return candidates[Math.floor(rand() * candidates.length)]
+  },
+
+  liftTags(state, tags, by = FOLLOW_UP_LIFT) {
+    if (tags.length === 0) return state
+    const tagAffinity = { ...state.tagAffinity }
+    for (const tag of tags) {
+      tagAffinity[tag] = clamp((tagAffinity[tag] ?? 0.5) + by)
+    }
+    return { ...state, tagAffinity }
   },
 
   applyFeedback(state, questId, feedback, at = Date.now()) {

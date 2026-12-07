@@ -191,7 +191,10 @@ export function isQuestionVisible(
 ): boolean {
   if (question.dependsOn) {
     const parent = answers[question.dependsOn.id]
-    if (parent !== question.dependsOn.equals) return false
+    const accepted = Array.isArray(question.dependsOn.equals)
+      ? question.dependsOn.equals
+      : [question.dependsOn.equals]
+    if (typeof parent !== 'string' || !accepted.includes(parent)) return false
   }
   if (question.skipWhen) {
     const parent = answers[question.skipWhen.id]
