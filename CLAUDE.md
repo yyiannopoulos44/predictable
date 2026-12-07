@@ -53,6 +53,7 @@ Google Fonts for headings; the system sans for everything else. No router — sc
 ## Layout
 
 ```
+checks/            the check suite: `npm run check`
 src/
   App.tsx          screen state, the stand-in router
   navigation.ts    ScreenId / TabId, the bottom-bar tabs
@@ -423,6 +424,62 @@ one `ReportCard` type and both renderers draw either.
   because "how was my week" is not a question you should have to check in to
   ask.
 
+## The checks
+
+`npm run check` bundles `checks/run.ts` with esbuild and runs it on node. No
+test framework: each file states properties about the services out loud and
+the harness counts them, so the output reads as an argument rather than as a
+list of green ticks. Twenty-one checks, a little over two thousand properties.
+
+```
+achievements  badges are for range and nerve, never for turning up
+coldstart     the swipe deck: one per category, a taste sample not a rejection
+coverage      every profile on every weekday still gets three predictions
+crew          the invented people, and the claims the screen makes for them
+exclusive     "None of it" rules out the rest
+filters       requires / avoid / avoidWhen, and what each one is for
+followup      the evening's questions, and what they lift
+learned       learnedFrom: the cap, the decay, silence as a signal
+liked         a like hides the quest and brings it back unpredictably
+links         every id that points at something points at something real
+pair          "Do it with Marina", and only when Marina did it
+peers         the peer line is said only where two of them did it
+proof         points, the multiplier, and proof never touching predictability
+quests        the pool itself: tags, gates, templates, categories
+reading       the model's three claims, each one correctable
+report        the day collected, and what it deliberately drops
+sharing       off by default, and no photo in the filed report
+variety       the head spans categories, the tail is score order
+week          the weekly card's arithmetic
+weekly        this week against last, on a day's scale
+yesterday     the first questions coming straight back as predictions
+```
+
+Rules the suite is built on:
+
+- **A check states a property, not a procedure.** `assert(label, condition,
+  detail)` — the label reads as a sentence about the app, and a failure prints
+  the detail that made it false. Nobody reads a stack trace to learn what the
+  app was supposed to do.
+- **The data is checked, not only the code.** Half of these hold the shape of
+  the sample data, because a feature nothing in the data can trigger is
+  indistinguishable from a broken one. That is why `peers` asserts that two
+  crew members loved the same quest and `weekly` asserts that last week
+  missed a category.
+- **A failing check is a question, not a verdict.** Three of the first
+  failures were the checks asserting the wrong property: the ranking is
+  deliberately not score-sorted at the head, and `likedByPeers` is a count
+  that is usually zero rather than a claim. Read the service before changing
+  it.
+- **The suite is type-checked with the app.** `tsconfig.checks.json` is a
+  third project in the build, so `npm run build` compiles `checks/` too.
+  Adding it found four fixtures setting `identity.fullName`, which is not a
+  field, and two gender values that do not exist — checks nobody type-checks
+  are checks that quietly stop testing what they name.
+- **It lives in the repo.** The first version of this suite was written in a
+  scratch directory and lost to a system cleanup mid-session. Whoever marks
+  the assignment can run it with one command.
+
 ## Accessibility notes
 
 - The focus ring is the app's own gold, set with longhands. The browser's
@@ -439,6 +496,7 @@ one `ReportCard` type and both renderers draw either.
 ```bash
 npm install
 npm run dev              # http://localhost:5173
+npm run check            # the check suite: 21 checks over the services
 npm run build            # tsc -b && vite build  -> dist/
 npm run build:standalone # one self-contained HTML -> Predictable.html
 ```
