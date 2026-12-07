@@ -121,6 +121,9 @@ export type AppStateValue = {
   unproveQuest: (questId: string) => void
   /** Whether a finished quest is shared without being asked. */
   shareByDefault: boolean
+  /** Whether the crew see the user's days in a row. Off until turned on. */
+  shareStreak: boolean
+  setShareStreak: (value: boolean) => void
   setShareByDefault: (value: boolean) => void
   /** Category affinity as it stands now, strongest first. */
   taste: { category: Category; value: number }[]

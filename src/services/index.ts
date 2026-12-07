@@ -104,6 +104,7 @@ export {
   isQuestionVisible,
   pruneHiddenAnswers,
   sharesByDefault,
+  sharesStreak,
   toggleMultiAnswer,
   multi,
   single,

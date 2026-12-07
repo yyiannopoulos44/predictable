@@ -7,6 +7,7 @@ import {
   questRecommender,
   questsDoneOn,
   sharesByDefault,
+  sharesStreak,
   tasteBreakdown,
   type Answers,
   type CheckIn,
@@ -107,6 +108,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [questProof, setQuestProof] = useState<QuestProofLog>({})
 
   const shareByDefault = sharesByDefault(profile)
+  const shareStreak = sharesStreak(profile)
 
   /** Read once: the crew is sample data and does not change in a session. */
   const crew = useMemo(() => profileService.crew(), [])
@@ -462,6 +464,22 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [],
   )
 
+  /** Whether the crew see the user's own days in a row. */
+  const setShareStreak = useCallback((value: boolean) => {
+    setProfile((prev) => {
+      if (!prev) return prev
+      const next: UserProfile = {
+        ...prev,
+        settings: {
+          shareQuestsByDefault: prev.settings?.shareQuestsByDefault ?? false,
+          shareStreak: value,
+        },
+      }
+      saveProfile(next)
+      return next
+    })
+  }, [])
+
   const reactToQuest = useCallback(
     (questId: string, feedback: QuestFeedback) => {
       setRecommender((prev) => {
@@ -533,6 +551,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       unproveQuest,
       shareByDefault,
       setShareByDefault,
+      shareStreak,
+      setShareStreak,
       taste,
       questFeedback: recommender.feedback,
       reactToQuest,
@@ -583,6 +603,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       unproveQuest,
       shareByDefault,
       setShareByDefault,
+      shareStreak,
+      setShareStreak,
       taste,
       recommender.feedback,
       reactToQuest,

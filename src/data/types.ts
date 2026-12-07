@@ -277,6 +277,11 @@ export type ProfileSettings = {
    * Off unless the user turns it on: sharing is a decision, not a default.
    */
   shareQuestsByDefault: boolean
+  /**
+   * Whether the crew see the user's own days in a row. Off unless turned
+   * on, for the same reason a quest is: sharing is a decision.
+   */
+  shareStreak?: boolean
 }
 
 /**
@@ -400,6 +405,14 @@ export type CrewMember = {
   routine: Category[]
   /** Quests they got on with. The quiet half of the recommender. */
   lovedQuests: string[]
+  /**
+   * Their own days in a row. Zero means they had one and lost it, which is
+   * a thing the crew screen is allowed to show: it is not a score, and
+   * nothing is ever ordered by it.
+   */
+  streak: number
+  /** Whether they chose to show that number. Theirs to decide, like a quest. */
+  sharesStreak: boolean
 }
 
 /**

@@ -256,6 +256,11 @@ export function sharesByDefault(profile: UserProfile | null): boolean {
   return profile?.settings?.shareQuestsByDefault ?? false
 }
 
+/** Whether the crew see the user's days in a row. Off until turned on. */
+export function sharesStreak(profile: UserProfile | null): boolean {
+  return profile?.settings?.shareStreak ?? false
+}
+
 /** "Maria Papadopoulou" becomes "@mariap". Falls back to the email's name. */
 export function handleFor(identity: Identity): string {
   const source = identity.name.trim() || identity.email.split('@')[0] || 'you'

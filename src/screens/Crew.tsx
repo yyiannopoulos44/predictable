@@ -1,5 +1,6 @@
 import { CategoryChip } from '../components/CategoryChip'
 import { SampleShot } from '../components/SampleShot'
+import { StreakBadge } from '../components/StreakBadge'
 import { profileService } from '../services'
 import type { Quest, QuestProof } from '../services'
 import { useAppState } from '../store/useAppState'
@@ -28,9 +29,17 @@ type Post = {
   name: string
   quest: Quest
   mine: boolean
+  /** Their days in a row, when they chose to show the number. */
+  streak?: number
   /** Only the user has a real one. The crew's picture is drawn. */
   photo?: QuestProof
 }
+
+/** What the badge says out loud. Nobody has to guess at somebody else's number. */
+const streakLabel = (name: string, days: number) =>
+  days === 0
+    ? `${name} has no run going.`
+    : `${name}: ${days} ${days === 1 ? 'day' : 'days'} in a row.`
 
 function PostCard({ post }: { post: Post }) {
   const when = post.photo
@@ -49,7 +58,14 @@ function PostCard({ post }: { post: Post }) {
       <div className="flex items-center gap-3 p-3.5">
         <Avatar initials={post.initials} mine={post.mine} />
         <div className="min-w-0 flex-1">
-          <p className="text-[14px] leading-snug font-semibold">{post.name}</p>
+          <div className="flex items-center gap-1.5">
+            <p className="truncate text-[14px] leading-snug font-semibold">
+              {post.name}
+            </p>
+            {post.streak !== undefined && (
+              <StreakBadge days={post.streak} label={streakLabel(post.name, post.streak)} />
+            )}
+          </div>
           <p className="mt-0.5 text-[11px] text-muted">{when}</p>
         </div>
         <CategoryChip category={post.quest.category} />
@@ -75,7 +91,8 @@ function PostCard({ post }: { post: Post }) {
 }
 
 export function Crew() {
-  const { profile, doneToday, sharedQuests, questProof } = useAppState()
+  const { profile, doneToday, sharedQuests, questProof, streak, shareStreak } =
+    useAppState()
   const me = profileService.summary(profile)
   const shares = profileService.crewShares()
 
@@ -89,6 +106,9 @@ export function Crew() {
       name: me.name,
       quest,
       mine: true,
+      // The user's own number is on the same footing as everybody else's:
+      // it shows because they turned it on, not because it is theirs.
+      ...(shareStreak ? { streak: streak.days } : {}),
       photo: questProof[quest.id],
     }))
 
@@ -99,6 +119,7 @@ export function Crew() {
       name: member.name,
       quest,
       mine: false,
+      ...(member.sharesStreak ? { streak: member.streak } : {}),
     })),
   )
 
@@ -145,9 +166,17 @@ export function Crew() {
               >
                 <Avatar initials={member.initials} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[14px] leading-snug font-semibold">
-                    {member.name}
-                  </p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate text-[14px] leading-snug font-semibold">
+                      {member.name}
+                    </p>
+                    {member.sharesStreak && (
+                      <StreakBadge
+                        days={member.streak}
+                        label={streakLabel(member.name, member.streak)}
+                      />
+                    )}
+                  </div>
                   <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
                     {member.status}
                   </p>

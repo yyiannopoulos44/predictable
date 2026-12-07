@@ -20,6 +20,8 @@ export const CREW: CrewMember[] = [
     initials: 'MA',
     status: 'Walks everywhere and will tell you about it.',
     sharedQuests: ['long-way', 'off-a-stop-early', 'thank-someone'],
+    streak: 12,
+    sharesStreak: true,
   },
   {
     id: 'thanasis',
@@ -38,6 +40,8 @@ export const CREW: CrewMember[] = [
     initials: 'TH',
     status: 'Took the stairs. Still took the lift down.',
     sharedQuests: ['stairs-only', 'hardest-first'],
+    streak: 0,
+    sharesStreak: true,
   },
   {
     id: 'nefeli',
@@ -54,6 +58,8 @@ export const CREW: CrewMember[] = [
     initials: 'NE',
     status: 'Phone across the room since October.',
     sharedQuests: ['charge-it-away', 'no-phone-meal', 'curtains-open'],
+    streak: 31,
+    sharesStreak: false,
   },
   {
     id: 'stavros',
@@ -72,6 +78,8 @@ export const CREW: CrewMember[] = [
     initials: 'ST',
     status: 'Cooks on Sunday for the whole week.',
     sharedQuests: [],
+    streak: 4,
+    sharesStreak: true,
   },
   {
     id: 'despina',
@@ -88,5 +96,7 @@ export const CREW: CrewMember[] = [
     initials: 'DE',
     status: 'Knows every counter in town.',
     sharedQuests: ['new-coffee', 'cannot-pronounce'],
+    streak: 7,
+    sharesStreak: false,
   },
 ]

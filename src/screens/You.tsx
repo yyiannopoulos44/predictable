@@ -94,6 +94,8 @@ export function You({
     reportDays,
     streak,
     wildCardTokens,
+    shareStreak,
+    setShareStreak,
   } = useAppState()
   // Wiping the profile cannot be undone, so it takes a second tap.
   const [confirmingReset, setConfirmingReset] = useState(false)
@@ -387,6 +389,18 @@ export function You({
                 : 'Off. Each finished quest stays private until you share it yourself.'
             }
           />
+          <div className="mt-3 border-t border-border pt-3">
+            <ShareToggle
+              shared={shareStreak}
+              onToggle={() => setShareStreak(!shareStreak)}
+              label="Show your days in a row"
+              hint={
+                shareStreak
+                  ? 'Your crew see the number beside your name, the way you see theirs. A broken run shows too — that is the honest half of it.'
+                  : 'Off. Your crew see what you post, and not how long you have kept it up.'
+              }
+            />
+          </div>
         </Card>
       </section>
 
