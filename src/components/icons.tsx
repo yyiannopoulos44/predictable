@@ -118,3 +118,31 @@ export function CameraIcon({ className = base }: IconProps) {
     </svg>
   )
 }
+
+/**
+ * A target with an arrow in it: days in a row. Deliberately not the Today
+ * bullseye — that one is a nav tab, and two things that mean different
+ * things should not draw the same.
+ */
+export function StreakIcon({ className = base }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <circle cx="11" cy="13" r="7.5" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="11" cy="13" r="3.4" stroke="currentColor" strokeWidth="1.6" />
+      {/* The shaft runs to the centre, so the arrow has landed. */}
+      <path
+        d="M21 3 11.6 12.4"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M17.3 3.4 21 3l-.4 3.7"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}

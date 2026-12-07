@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { ShareToggle } from '../components/ShareToggle'
+import { StreakBadge } from '../components/StreakBadge'
 import { Meter } from '../components/Meter'
 import {
   CATEGORY_LABELS,
@@ -105,54 +106,53 @@ export function You({
   // it has to say so once there is one. Otherwise today is in the number
   // and nothing on screen accounts for it.
   const daysBought = wildCardTokens.filter((t) => t.spentOn !== undefined).length
+  const [showStreak, setShowStreak] = useState(false)
+  // One sentence, used three ways: the badge's label, its hover, and what
+  // tapping it opens. They cannot drift apart if there is only one of them.
+  const streakLine =
+    streak.days === 0
+      ? 'No run yet. File tonight and it starts.'
+      : `${streak.days} ${streak.days === 1 ? 'day' : 'days'} in a row. ${
+          streak.today ? 'Today is in.' : 'Today is not in yet; you have until midnight.'
+        } It counts the days you filed${
+          daysBought > 0
+            ? ` and the ${daysBought === 1 ? 'day' : `${daysBought} days`} a wild card bought`
+            : ''
+        }, never the sample fortnight below.`
 
   return (
     <div className="flex min-h-full flex-col gap-4 px-5 pt-5 pb-8">
-      <header className="flex items-center gap-3">
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-[15px] font-bold text-accent-ink">
-          {me.initials}
-        </span>
-        <div>
-          <h1 className="font-display text-[23px] leading-tight font-semibold">
-            {me.name}
-          </h1>
-          <p className="text-[13px] text-muted">
-            {me.handle} · {me.daysTracked} days tracked
-          </p>
+      <header>
+        <div className="flex items-center gap-3">
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-[15px] font-bold text-accent-ink">
+            {me.initials}
+          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h1 className="font-display truncate text-[23px] leading-tight font-semibold">
+                {me.name}
+              </h1>
+              <StreakBadge
+                days={streak.days}
+                label={streakLine}
+                open={showStreak}
+                onClick={() => setShowStreak((open) => !open)}
+              />
+            </div>
+            <p className="text-[13px] text-muted">
+              {me.handle} · {me.daysTracked} days tracked
+            </p>
+          </div>
         </div>
-      </header>
 
-      <Card>
-        <h2 className="text-[13px] font-semibold">Days in a row</h2>
-        <div className="mt-3 flex items-end gap-6">
-          <div>
-            <div className="text-[26px] leading-none font-semibold tabular-nums">
-              {streak.days}
-            </div>
-            <div className="mt-1 text-[11px] text-muted">in a row</div>
-          </div>
-          <div>
-            <div className="text-[20px] leading-none font-semibold text-muted tabular-nums">
-              {streak.best}
-            </div>
-            <div className="mt-1 text-[11px] text-muted">your best</div>
-          </div>
-        </div>
-        <p className="mt-3 border-t border-border pt-3 text-[12px] leading-relaxed text-muted">
-          {/* An unfinished day has not been missed, and saying it has would
-              push the user to check in before the day is over — which is
-              exactly the kind of number this app is suspicious of. */}
-          {streak.days === 0
-            ? 'Nothing yet. File tonight and it starts.'
-            : streak.today
-              ? 'Today is in. '
-              : 'Today is not in yet; you have until midnight. '}
-          {streak.days > 0 &&
-            (daysBought > 0
-              ? `It counts the days you filed and the ${daysBought === 1 ? 'day' : `${daysBought} days`} a wild card bought. The sample fortnight below is not yours, so it is not in here.`
-              : 'It counts the days you filed. The sample fortnight below is not yours, so it is not in here.')}
-        </p>
-      </Card>
+        {/* The number is small enough to be taken on trust, which is the one
+            thing this app asks nobody to do. Tapping it says what it counts. */}
+        {showStreak && (
+          <p className="mt-2.5 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">
+            {streakLine} Best so far: {streak.best}.
+          </p>
+        )}
+      </header>
 
       {wildCardTokens.length > 0 && (
         <Card>
