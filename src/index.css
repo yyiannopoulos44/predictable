@@ -3,42 +3,88 @@
 /* Class-based dark mode: the <html> element carries `.dark`. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * The two palettes, each written once. Both themes map one of them onto the
+ * app and the other onto the wild card, which is why the card is always the
+ * theme the user is not looking at: "the other one" is literally what the
+ * CSS says, rather than a third copy of the colours that could drift.
+ */
 :root {
-  --p-bg: #f9f1e4;
-  --p-surface: #fffbf2;
-  --p-surface-2: #f1e5d2;
-  --p-border: #e5d7bf;
-  --p-text: #2b2016;
-  --p-muted: #695739;
-  --p-accent: #ce8f44;
-  --p-accent-ink: #7d5115;
-  --p-accent-soft: #f7e8ce;
-  --p-accent-fg: #2b2016;
+  --cream-bg: #f9f1e4;
+  --cream-surface: #fffbf2;
+  --cream-surface-2: #f1e5d2;
+  --cream-border: #e5d7bf;
+  --cream-text: #2b2016;
+  --cream-muted: #695739;
+  --cream-accent: #ce8f44;
+  --cream-accent-ink: #7d5115;
+  --cream-accent-soft: #f7e8ce;
+  --cream-accent-fg: #2b2016;
+
+  --ink-bg: #17110a;
+  --ink-surface: #211810;
+  --ink-surface-2: #2b2015;
+  --ink-border: #3d2e1f;
+  --ink-text: #f5ead8;
+  --ink-muted: #ab9679;
+  --ink-accent: #e0ac66;
+  --ink-accent-ink: #e0ac66;
+  --ink-accent-soft: #312315;
+  --ink-accent-fg: #1b1308;
+}
+
+:root {
+  --p-bg: var(--cream-bg);
+  --p-surface: var(--cream-surface);
+  --p-surface-2: var(--cream-surface-2);
+  --p-border: var(--cream-border);
+  --p-text: var(--cream-text);
+  --p-muted: var(--cream-muted);
+  --p-accent: var(--cream-accent);
+  --p-accent-ink: var(--cream-accent-ink);
+  --p-accent-soft: var(--cream-accent-soft);
+  --p-accent-fg: var(--cream-accent-fg);
   --p-win: #4f6b3e;
   --p-win-soft: #e9eedd;
   --p-lose: #af5228;
   --p-lose-soft: #f9e6d9;
   /* Light theme darkens toward the centre, with the deep brown. */
   --p-bg-centre: rgb(43 32 22 / 0.13);
+
+  /* On cream paper the wild card is the dark one. */
+  --p-wild-bg: var(--ink-surface);
+  --p-wild-border: var(--ink-border);
+  --p-wild-text: var(--ink-text);
+  --p-wild-muted: var(--ink-muted);
+  --p-wild-accent: var(--ink-accent);
+  --p-wild-fg: var(--ink-accent-fg);
 }
 
 .dark {
-  --p-bg: #17110a;
-  --p-surface: #211810;
-  --p-surface-2: #2b2015;
-  --p-border: #3d2e1f;
-  --p-text: #f5ead8;
-  --p-muted: #ab9679;
-  --p-accent: #e0ac66;
-  --p-accent-ink: #e0ac66;
-  --p-accent-soft: #312315;
-  --p-accent-fg: #1b1308;
+  --p-bg: var(--ink-bg);
+  --p-surface: var(--ink-surface);
+  --p-surface-2: var(--ink-surface-2);
+  --p-border: var(--ink-border);
+  --p-text: var(--ink-text);
+  --p-muted: var(--ink-muted);
+  --p-accent: var(--ink-accent);
+  --p-accent-ink: var(--ink-accent-ink);
+  --p-accent-soft: var(--ink-accent-soft);
+  --p-accent-fg: var(--ink-accent-fg);
   --p-win: #a8c488;
   --p-win-soft: #1e2415;
   --p-lose: #e8a376;
   --p-lose-soft: #2e1d12;
   /* Dark theme lifts toward the centre, with the button gold. */
   --p-bg-centre: rgb(224 172 102 / 0.13);
+
+  /* And in the dark it is the bright one. */
+  --p-wild-bg: var(--cream-surface);
+  --p-wild-border: var(--cream-border);
+  --p-wild-text: var(--cream-text);
+  --p-wild-muted: var(--cream-muted);
+  --p-wild-accent: var(--cream-accent-ink);
+  --p-wild-fg: var(--cream-accent-fg);
 }
 
 /* `inline` keeps the var reference in the utility, so colors flip with .dark */
@@ -57,6 +103,13 @@
   --color-win-soft: var(--p-win-soft);
   --color-lose: var(--p-lose);
   --color-lose-soft: var(--p-lose-soft);
+  /* The wild card's own set: whichever theme the app is not wearing. */
+  --color-wild-bg: var(--p-wild-bg);
+  --color-wild-border: var(--p-wild-border);
+  --color-wild-text: var(--p-wild-text);
+  --color-wild-muted: var(--p-wild-muted);
+  --color-wild-accent: var(--p-wild-accent);
+  --color-wild-fg: var(--p-wild-fg);
 
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     sans-serif;

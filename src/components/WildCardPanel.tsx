@@ -1,4 +1,3 @@
-import { Card } from './Card'
 import { ProofButton } from './ProofButton'
 import { longDay } from '../services'
 import type { QuestProof, WildCard, WildCardToken } from '../services'
@@ -25,12 +24,15 @@ export function WildCardPanel({ card, proof, earned, onTake }: Props) {
   const live = card.state === 'live'
 
   return (
-    <Card className="border-accent-ink/30 bg-accent-soft">
+    // Against the theme on purpose. Everything else on this screen is a
+    // guess the user can take or leave; this is the one thing the app asks
+    // for, once a week, and it should not look like the rest of the page.
+    <section className="rounded-2xl border border-wild-border bg-wild-bg p-4 text-wild-text">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[11px] font-semibold tracking-[0.08em] text-accent-ink uppercase">
+        <p className="text-[11px] font-semibold tracking-[0.08em] text-wild-accent uppercase">
           Wild card
         </p>
-        <p className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
+        <p className="text-[11px] font-semibold tracking-[0.08em] text-wild-muted uppercase">
           {earned ? 'Won' : live ? 'Today' : card.weekday}
         </p>
       </div>
@@ -41,7 +43,7 @@ export function WildCardPanel({ card, proof, earned, onTake }: Props) {
             <p className="text-[16px] leading-snug font-semibold">
               {card.quest.title}
             </p>
-            <p className="mt-1 text-[12px] leading-relaxed text-muted">
+            <p className="mt-1 text-[12px] leading-relaxed text-wild-muted">
               {card.quest.blurb}
             </p>
           </div>
@@ -50,6 +52,7 @@ export function WildCardPanel({ card, proof, earned, onTake }: Props) {
               proof={proof}
               title={card.quest.title}
               onPick={onTake}
+              tone="wild"
             />
           )}
         </div>
@@ -58,21 +61,21 @@ export function WildCardPanel({ card, proof, earned, onTake }: Props) {
           <p className="mt-1.5 text-[16px] leading-snug font-semibold">
             Something harder than usual, on {card.weekday}.
           </p>
-          <p className="mt-1 text-[12px] leading-relaxed text-muted">
+          <p className="mt-1 text-[12px] leading-relaxed text-wild-muted">
             You will not know what until it arrives. That is the point of it.
           </p>
         </>
       )}
 
-      <p className="mt-2 border-t border-accent-ink/20 pt-2 text-[12px] leading-relaxed text-muted">
+      <p className="mt-2 border-t border-wild-border pt-2 text-[12px] leading-relaxed text-wild-muted">
         {earned?.spentOn ? (
           <>
-            <span className="font-semibold text-win">Done.</span> The day off
+            <span className="font-semibold text-wild-accent">Done.</span> The day off
             it bought was {longDay(earned.spentOn)}.
           </>
         ) : earned ? (
           <>
-            <span className="font-semibold text-win">Done.</span> A day off is
+            <span className="font-semibold text-wild-accent">Done.</span> A day off is
             yours now — spend it on the Quests screen, any day you like.
           </>
         ) : card.first ? (
@@ -83,6 +86,6 @@ export function WildCardPanel({ card, proof, earned, onTake }: Props) {
           'Finish it and you earn a day off: a day with no quests, and your run holds anyway.'
         )}
       </p>
-    </Card>
+    </section>
   )
 }

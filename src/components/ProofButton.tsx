@@ -7,6 +7,11 @@ type Props = {
   /** The quest's title, so the control says what it is for. */
   title: string
   onPick: (file: File) => void
+  /**
+   * Which palette to wear. The wild card runs against the app's theme, and
+   * a button in the app's colours would sit on it like a patch.
+   */
+  tone?: 'app' | 'wild'
 }
 
 /**
@@ -17,8 +22,12 @@ type Props = {
  * Nothing is verified. It is a mockup, and a photo of a staircase is a photo
  * of a staircase; what it changes is that there is something to show.
  */
-export function ProofButton({ proof, title, onPick }: Props) {
+export function ProofButton({ proof, title, onPick, tone = 'app' }: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
+  const resting =
+    tone === 'wild'
+      ? 'border-wild-muted/40 bg-wild-bg text-wild-muted hover:text-wild-text'
+      : 'border-border bg-surface-2 text-muted hover:text-text'
 
   return (
     <>
@@ -33,7 +42,7 @@ export function ProofButton({ proof, title, onPick }: Props) {
         className={
           proof
             ? 'shrink-0 rounded-xl border border-win/50 p-0.5 transition-all active:scale-[0.97]'
-            : 'flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2.5 py-1.5 text-[11px] font-semibold text-muted transition-all active:scale-[0.97] hover:text-text'
+            : `flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold transition-all active:scale-[0.97] ${resting}`
         }
       >
         {proof ? (
