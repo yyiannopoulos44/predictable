@@ -49,9 +49,51 @@ function peersLike(
   return crew.filter((member) => member.routine.some((c) => mine.has(c)))
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000
+
 /** How long a finished quest stays out of the list. */
 const COOLDOWN_DAYS = 7
-const COOLDOWN_MS = COOLDOWN_DAYS * 24 * 60 * 60 * 1000
+const COOLDOWN_MS = COOLDOWN_DAYS * DAY_MS
+
+/**
+ * How long a liked quest stays away before it comes back. Three at the
+ * earliest, because "tomorrow" is the thing this replaces — a reminder you
+ * can predict is just a to-do list. Ten at the latest, past which it has been
+ * forgotten.
+ */
+const LIKED_MIN_DAYS = 3
+const LIKED_MAX_DAYS = 10
+
+/** What a returning like is worth, so it lands near the top on its day. */
+const LIKED_RETURN_BONUS = 0.3
+
+const startOfDay = (date: Date) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+
+/**
+ * The day a liked quest comes back, seeded from the quest and the day it was
+ * liked: fixed once chosen, and different per quest, so two likes on the same
+ * day do not return together.
+ */
+export function likedReturnDay(questId: string, likedAt: number): number {
+  const liked = new Date(likedAt)
+  const rand = makeRandom(`liked-${questId}-${dayKey(liked)}`)
+  const span = LIKED_MAX_DAYS - LIKED_MIN_DAYS + 1
+  const gap = LIKED_MIN_DAYS + Math.floor(rand() * span)
+  return startOfDay(liked) + gap * DAY_MS
+}
+
+/** True once a liked quest's day has come and it has not been acted on. */
+function isReturningLike(
+  quest: Quest,
+  state: RecommenderState,
+  context: RankContext,
+): boolean {
+  if (state.feedback[quest.id] !== 'liked') return false
+  const likedAt = state.likedAt[quest.id]
+  if (likedAt === undefined) return false
+  return startOfDay(context.today) >= likedReturnDay(quest.id, likedAt)
+}
 
 /**
  * Whether a quest belongs in the list at all. Two of the three variety rules
@@ -70,6 +112,16 @@ function isAvailable(
   const finished = state.doneAt[quest.id]
   if (finished !== undefined && finished + COOLDOWN_MS > context.today.getTime())
     return false
+
+  // A liked quest is away until its day comes round.
+  if (state.feedback[quest.id] === 'liked') {
+    const likedAt = state.likedAt[quest.id]
+    if (
+      likedAt !== undefined &&
+      startOfDay(context.today) < likedReturnDay(quest.id, likedAt)
+    )
+      return false
+  }
 
   return true
 }
@@ -109,6 +161,7 @@ const FEEDBACK_SHIFT: Record<QuestFeedback, number> = {
   less: -0.4,
   done: -0.6, // Already done today; make room for something else.
   skipped: -0.14,
+  liked: 0, // The lift comes from the return bonus, on its day only.
 }
 
 /** How a reaction moves the underlying profile. */
@@ -117,6 +170,9 @@ const LEARNING: Record<QuestFeedback, { category: number; tag: number }> = {
   less: { category: -0.15, tag: -0.12 },
   done: { category: 0.06, tag: 0.05 },
   skipped: { category: -0.04, tag: -0.03 },
+  // Liking one quest says "I want this", not "I want more like this", so it
+  // moves the profile less than the button that says the latter.
+  liked: { category: 0.05, tag: 0.04 },
 }
 
 /**
@@ -199,6 +255,7 @@ export const questRecommender: QuestRecommender = {
       tagAffinity: deriveTagAffinity(profile),
       feedback: {},
       doneAt: {},
+      likedAt: {},
     }
   },
 
@@ -228,15 +285,24 @@ export const questRecommender: QuestRecommender = {
       const target = bestTarget(quest, context.predictions)
       const aimed = target ? BREAKS_BONUS * (target.confidence / 100) : 0
 
+      // A like that has come round lands near the top on its day, and keeps
+      // that place until the user does something about it.
+      const returning = isReturningLike(quest, state, context)
+
       const reaction = state.feedback[quest.id]
       const score = clamp(
-        base + aimed + (reaction ? FEEDBACK_SHIFT[reaction] : 0),
+        base +
+          aimed +
+          (returning ? LIKED_RETURN_BONUS : 0) +
+          (reaction ? FEEDBACK_SHIFT[reaction] : 0),
       )
 
       return {
         quest,
         score,
-        why: explain(quest, state, parts, score, likedByPeers),
+        why: returning
+          ? 'You liked this a few days ago. Here it is again.'
+          : explain(quest, state, parts, score, likedByPeers),
         breaksToday: target,
         likedByPeers,
       }
@@ -289,11 +355,17 @@ export const questRecommender: QuestRecommender = {
         ? { ...state.doneAt, [questId]: at }
         : state.doneAt
 
+    const likedAt =
+      feedback === 'liked'
+        ? { ...state.likedAt, [questId]: at }
+        : state.likedAt
+
     return {
       taste,
       tagAffinity,
       feedback: { ...state.feedback, [questId]: feedback },
       doneAt,
+      likedAt,
     }
   },
 }

@@ -53,6 +53,7 @@ export type {
 
 export { predictionEngine } from './predictionService'
 export {
+  likedReturnDay,
   questForPrediction,
   questRecommender,
   questsDoneOn,

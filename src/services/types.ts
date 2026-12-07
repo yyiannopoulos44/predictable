@@ -60,6 +60,11 @@ export type RecommenderState = {
   feedback: Record<string, QuestFeedback>
   /** When each quest was last marked done, epoch ms. Drives the cooldown. */
   doneAt: Record<string, number>
+  /**
+   * When each quest was liked, epoch ms. The quest then disappears and comes
+   * back on a day worked out from this — never tomorrow.
+   */
+  likedAt: Record<string, number>
 }
 
 export type RankedQuest = {

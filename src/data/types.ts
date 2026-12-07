@@ -121,7 +121,7 @@ export type Quest = {
 }
 
 /** How the user has reacted to a quest. Drives the reordering. */
-export type QuestFeedback = 'more' | 'less' | 'done' | 'skipped'
+export type QuestFeedback = 'more' | 'less' | 'done' | 'skipped' | 'liked'
 
 /** Affinity per category, 0–1. */
 export type TasteProfile = Record<Category, number>

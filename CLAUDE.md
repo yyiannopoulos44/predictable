@@ -208,11 +208,19 @@ Thirteen changes from a round of user testing. Each landed as its own commit.
 - [x] **11. One shared quest a day** — "Do it with Marina".
 - [x] **12. Badges for range and nerve** — never for consistency.
 - [x] **13. This week against last** — replacing both streaks on You.
+- [x] **14. Save it for another day** — a like that hides the quest and
+      brings it back on a day the user cannot predict, in place of the
+      "remind me tomorrow" the testers asked for.
 
 Rules this phase adds:
 
 - **A rejection is an answer, not a nudge.** "Fewer like this" removes a
   quest from the list; it used to leave it on the page, lower down.
+- **A like comes back when it is not expected.** Liking a quest hides it and
+  fixes a return day three to ten days out, seeded from the quest and the day
+  it was liked. Never tomorrow: a reminder the user can predict is a to-do
+  list, which is what this replaces. Two likes on one day get different days,
+  so they do not return as a batch.
 - **Resting is not invisible.** A finished quest leaves the suggestions but
   stays on screen under "Done today", because that is where the sharing
   decision lives. Hiding it made the privacy switch unreachable.

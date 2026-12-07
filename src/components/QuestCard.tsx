@@ -95,13 +95,38 @@ export function QuestCard({ rank, ranked, reaction, onReact }: Props) {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() => onReact('skipped')}
-        className="mt-2 w-full text-right text-[12px] font-medium text-muted"
-      >
-        {reaction === 'skipped' ? 'Skipped' : 'Not today'}
-      </button>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        {/* A heart for the gesture, words for what it actually does. */}
+        <button
+          type="button"
+          aria-pressed={reaction === 'liked'}
+          onClick={() => onReact('liked')}
+          className={`flex items-center gap-1.5 text-[12px] font-medium ${
+            reaction === 'liked' ? 'text-accent-ink' : 'text-muted'
+          }`}
+        >
+          <span className="h-3.5 w-3.5" aria-hidden>
+            <svg viewBox="0 0 24 24" className="h-full w-full">
+              <path
+                d="M12 20.5 4.3 13a4.6 4.6 0 0 1 6.5-6.5l1.2 1.2 1.2-1.2A4.6 4.6 0 1 1 19.7 13Z"
+                fill={reaction === 'liked' ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+          Save it for another day
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onReact('skipped')}
+          className="text-[12px] font-medium text-muted"
+        >
+          {reaction === 'skipped' ? 'Skipped' : 'Not today'}
+        </button>
+      </div>
     </Card>
   )
 }

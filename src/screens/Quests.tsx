@@ -13,6 +13,7 @@ const REACTION_WORD = {
   less: 'fewer like this',
   done: 'done',
   skipped: 'not today',
+  liked: 'save it',
 } as const
 
 /** What the last reaction did, in one sentence the user can check. */
@@ -25,9 +26,13 @@ function reactionNote(
   // A reaction can take a quest out of the list entirely, and then there is
   // no new position to report — saying "#-1" would be nonsense.
   if (reaction.to === -1) {
-    return reaction.feedback === 'done'
-      ? `${name} — done. It is resting for a week so tomorrow is not a repeat.`
-      : `${name} — you said ${said}, so it is off the list.`
+    if (reaction.feedback === 'done')
+      return `${name} — done. It is resting for a week so tomorrow is not a repeat.`
+    // Hiding something the user just said they wanted needs explaining, or it
+    // reads as the app having thrown it away.
+    if (reaction.feedback === 'liked')
+      return `${name} — saved. It comes back on a day you are not expecting, somewhere in the next week or so.`
+    return `${name} — you said ${said}, so it is off the list.`
   }
 
   return `${name} — you said ${said}, so it moved from #${reaction.from + 1} to #${reaction.to + 1}. The rest shifted with it.`
