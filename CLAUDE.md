@@ -237,7 +237,9 @@ Rules this phase adds:
   indistinguishable from a broken one, so the checks now hold the data's
   shape, not just the code's.
 - **Nothing counts a streak.** Badges are for range and nerve; You compares
-  this week with last; the streak is gone from Results too.
+  this week with last; the streak is gone from Results too. *Reversed in
+  phase 8: the streak came back because the wild card needed something to
+  protect. The half about badges still holds — there is no badge for it.*
 - **The user's own numbers get explained.** The app argues that a number
   without reasoning deserves distrust, so its own score shows its working.
 
@@ -424,12 +426,78 @@ one `ReportCard` type and both renderers draw either.
   because "how was my week" is not a question you should have to check in to
   ask.
 
+## Phase 8 — wild cards, and a streak worth protecting
+
+A challenge once a week that buys a day off. It needed something to buy the
+day off *from*, and this app had spent three phases refusing to count one.
+
+**The streak came back by the user's decision**, and the phase 3 rule is
+reversed rather than quietly dropped. What it counts is filing the day — the
+one act the app records. Not doing a quest, which is a suggestion and never
+an obligation, and not breaking a prediction, which would reward being
+interesting rather than turning up. There is still no badge for it.
+
+- **Nothing is stored.** `streakFrom` derives it from the filed reports and
+  the spent wild cards on every read, so no counter can drift away from the
+  days behind it, and no rule change needs a migration.
+- **An unfinished day has not been missed.** With today unfiled the run is
+  measured from yesterday and is still alive. A streak that broke at
+  breakfast would push the user to file early, which is the kind of number
+  this app exists to be suspicious of.
+- **It counts this user and nobody else.** The first version folded the
+  sample fortnight in, and because that history is stored as offsets from
+  today, yesterday was always covered: the streak read 14 whatever day you
+  asked it, in 2026 or in 2030, and could never break. A number that cannot
+  fall is not a streak, and a day off protecting it protects nothing. A
+  check now holds it at zero for three dates years apart.
+
+The card itself:
+
+- **One a week, on a day the user does not pick.** The weekday is seeded
+  from the week, the same rule the predictions follow, so it is the same
+  card all week and a different one next week. Over a year the seed uses all
+  seven weekdays and all eleven hard quests.
+- **Hard, but never impossible.** It draws from `disruption: 3`, the hardest
+  tier in the pool, and still passes the profile gates. "Medium to hard" and
+  "impossible for you" are different things.
+- **Hidden until its day.** Before it lands the card is a date and nothing
+  else. Knowing what is coming would let somebody arrange the week around
+  it, and a challenge you prepared for is a plan.
+- **The first one lands on the day you joined.** Otherwise a new install is
+  met with "come back on Thursday" — a poor first minute, and an invisible
+  feature to anybody marking this.
+- **A photo finishes it.** The same rule quests follow, and it matters more
+  here: this is the only thing in the app that can be spent, so it is the
+  one place where taking somebody's word for it would cost something.
+
+And the day off:
+
+- **A day off is a day without quests, and that means everywhere.** The
+  ranked list is empty, which takes the pair card and the "break it with"
+  suggestions with it, and leaves a report with no offered quests for
+  `learnedFrom` to read as disinterest. The quests already finished earlier
+  that day keep their rows, because the sharing switch lives there.
+- **The ledger is the one store that is read back.** `predictable.wildcards`
+  holds what was earned and what was spent, because a reward the user cannot
+  see is one they have to take on trust. The photo is not in it: like every
+  proof here it is an object URL that dies with the page, and the token is
+  the durable half.
+- **One a week in, one day out.** The store refuses a second token for a
+  week and spends the oldest unspent one, so the challenge cannot be farmed
+  and a day off keeps costing a week.
+- **Spending cannot be undone, so it takes a second tap**, like deleting the
+  profile.
+- **The number has to account for itself.** The streak counts a day off as
+  turned up for, so the line on You names it as soon as there is one.
+  Otherwise today sits in the total with nothing on screen explaining why.
+
 ## The checks
 
 `npm run check` bundles `checks/run.ts` with esbuild and runs it on node. No
 test framework: each file states properties about the services out loud and
 the harness counts them, so the output reads as an argument rather than as a
-list of green ticks. Twenty-one checks, a little over two thousand properties.
+list of green ticks. Twenty-three checks, a little over four thousand
+properties.
 
 ```
 achievements  badges are for range and nerve, never for turning up
@@ -449,8 +517,10 @@ quests        the pool itself: tags, gates, templates, categories
 reading       the model's three claims, each one correctable
 report        the day collected, and what it deliberately drops
 sharing       off by default, and no photo in the filed report
+streak        what counts as turning up, and that the number can fall
 variety       the head spans categories, the tail is score order
 week          the weekly card's arithmetic
+wildcard      one a week, hard but possible, spent once
 weekly        this week against last, on a day's scale
 yesterday     the first questions coming straight back as predictions
 ```
@@ -465,7 +535,9 @@ Rules the suite is built on:
   the sample data, because a feature nothing in the data can trigger is
   indistinguishable from a broken one. That is why `peers` asserts that two
   crew members loved the same quest and `weekly` asserts that last week
-  missed a category.
+  missed a category. It is also how the unbreakable streak was caught: the
+  code was right about every day it was given, and the days it was given
+  made the answer meaningless.
 - **A failing check is a question, not a verdict.** Three of the first
   failures were the checks asserting the wrong property: the ranking is
   deliberately not score-sorted at the head, and `likedByPeers` is a count
@@ -496,7 +568,7 @@ Rules the suite is built on:
 ```bash
 npm install
 npm run dev              # http://localhost:5173
-npm run check            # the check suite: 21 checks over the services
+npm run check            # the check suite: 23 checks over the services
 npm run build            # tsc -b && vite build  -> dist/
 npm run build:standalone # one self-contained HTML -> Predictable.html
 ```

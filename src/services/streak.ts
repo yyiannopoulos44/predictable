@@ -1,4 +1,3 @@
-import { HISTORY } from '../data'
 import type { DailyReport } from '../data'
 import { dayStamp } from './reportService'
 
@@ -17,6 +16,12 @@ import { dayStamp } from './reportService'
  * spent wild cards every time it is read, so there is no counter that can
  * drift away from the days behind it, and no migration when the rules
  * change.
+ *
+ * It counts nothing but what this user did. The sample fortnight is stored
+ * as offsets from today so it cannot go stale, which means yesterday is
+ * always covered by it: fold that in and the streak is 14 whatever day you
+ * ask, and can never break. A number that cannot fall is not a streak, and a
+ * day off that protects it is protecting nothing.
  */
 export type Streak = {
   /** Consecutive days accounted for, counting back from the last one. */
@@ -41,19 +46,12 @@ const dayAfter = (stamp: string) => {
   return dayStamp(new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1))
 }
 
-/**
- * Every day the app can account for: the days this browser filed, and the
- * sample fortnight that stands in for the time before the user arrived. The
- * sample days are labelled as sample everywhere they are shown, including in
- * the history list right under the streak.
- */
+/** Every day the user turned up for: filed, or bought with a wild card. */
 export function accountedFor(
   reports: DailyReport[],
   offDays: string[],
-  now: Date,
 ): Set<string> {
   const days = new Set<string>()
-  for (const record of HISTORY) days.add(dayStamp(stepBack(now, record.daysAgo)))
   for (const report of reports) days.add(report.day)
   // A day bought with a wild card counts as turned up for. That is the
   // whole reward: the user already paid for it with the challenge.
@@ -66,7 +64,7 @@ export function streakFrom(
   offDays: string[] = [],
   now: Date = new Date(),
 ): Streak {
-  const days = accountedFor(reports, offDays, now)
+  const days = accountedFor(reports, offDays)
   const today = days.has(dayStamp(now))
 
   // A day that is not over yet has not been missed. With today unfiled the

@@ -142,12 +142,15 @@ export function You({
           {/* An unfinished day has not been missed, and saying it has would
               push the user to check in before the day is over — which is
               exactly the kind of number this app is suspicious of. */}
-          {streak.today
-            ? 'Today is in. '
-            : 'Today is not in yet; you have until midnight. '}
-          {daysBought > 0
-            ? `It counts the days you filed, the ${daysBought === 1 ? 'day' : `${daysBought} days`} a wild card bought, and the sample fortnight before them.`
-            : 'It counts the days you filed, and the sample fortnight before them.'}
+          {streak.days === 0
+            ? 'Nothing yet. File tonight and it starts.'
+            : streak.today
+              ? 'Today is in. '
+              : 'Today is not in yet; you have until midnight. '}
+          {streak.days > 0 &&
+            (daysBought > 0
+              ? `It counts the days you filed and the ${daysBought === 1 ? 'day' : `${daysBought} days`} a wild card bought. The sample fortnight below is not yours, so it is not in here.`
+              : 'It counts the days you filed. The sample fortnight below is not yours, so it is not in here.')}
         </p>
       </Card>
 
