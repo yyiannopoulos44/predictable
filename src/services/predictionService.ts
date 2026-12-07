@@ -7,11 +7,24 @@ import {
   type Signal,
   type UserProfile,
 } from '../data'
+import { personalSeedsFor } from './personalPredictions'
 import { fitsProfile, multi } from './profileBuilder'
 import { dayKey, makeRandom, shuffle } from './random'
 import type { PredictionEngine, ScoredPrediction } from './types'
 
 const PER_DAY = 3
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+const startOfDay = (date: Date) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+
+/**
+ * How long what the user told us about yesterday goes first. Long enough to
+ * carry the first evenings, short enough that a week-old lunch stops being
+ * presented as news.
+ */
+const PERSONAL_FRESH_DAYS = 3
 
 /**
  * What backing a break up is worth: half as much again. Enough to be worth
@@ -127,7 +140,28 @@ export const predictionEngine: PredictionEngine = {
     const universal = PREDICTION_SEEDS.filter(
       (s) => onDay(s) && !s.requires && !eligible.includes(s),
     )
-    const pool = [...shuffle(eligible, rand), ...shuffle(universal, rand)]
+
+    // What the user told us about yesterday beats anything the pool can say,
+    // but only while it is still about yesterday.
+    const personal = personalSeedsFor(profile)
+    // Counted in calendar days, not elapsed milliseconds. The day being shown
+    // is fixed when the app loads, which is before the profile is created, so
+    // subtracting the two timestamps makes the first day come out negative.
+    const daysIn = profile
+      ? Math.round((startOfDay(date) - startOfDay(new Date(profile.createdAt))) / DAY_MS)
+      : Infinity
+    const fresh = daysIn >= 0 && daysIn < PERSONAL_FRESH_DAYS
+
+    const pool = fresh
+      ? [
+          ...shuffle(personal, rand),
+          ...shuffle(eligible, rand),
+          ...shuffle(universal, rand),
+        ]
+      : [
+          ...shuffle([...eligible, ...personal], rand),
+          ...shuffle(universal, rand),
+        ]
 
     const targeted = targetedCategories(profile)
     return pickDiverse(pool, PER_DAY).map((s) =>

@@ -1,4 +1,5 @@
 import type { QuestionStep } from './types'
+import { YESTERDAY_STEP } from './yesterdayQuestions'
 
 /**
  * The lifestyle questions, as data rather than markup, so the screen renders
@@ -9,6 +10,9 @@ import type { QuestionStep } from './types'
  * question whose answer nothing reads is a form the user fills in for nothing.
  */
 export const QUESTION_STEPS: QuestionStep[] = [
+  // Yesterday comes first: it is the only step whose answers can be handed
+  // back the same evening as a prediction with a time and a name in it.
+  YESTERDAY_STEP,
   {
     id: 'rhythm',
     title: 'How your day runs',

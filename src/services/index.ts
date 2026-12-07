@@ -52,6 +52,7 @@ export type {
 } from './types'
 
 export { predictionEngine } from './predictionService'
+export { personalSeedsFor } from './personalPredictions'
 export {
   likedReturnDay,
   questForPrediction,

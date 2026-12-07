@@ -68,6 +68,11 @@ export type PredictionSeed = {
   weekdays: number[]
   /** Who it applies to. Absent means everyone. */
   requires?: SeedRequirement
+  /**
+   * Built from what this user said about yesterday, rather than drawn from
+   * the pool. Preferred while it is still fresh.
+   */
+  personal?: boolean
 }
 
 /** A prediction as issued for a given day. */
