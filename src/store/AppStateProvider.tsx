@@ -15,6 +15,8 @@ import {
   collectReport,
   dayStamp,
   reportCard as buildReportCard,
+  weekCard as buildWeekCard,
+  verdictFor,
   type ColdStart,
   type Identity,
   type Proof,
@@ -301,13 +303,19 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     profile,
   ])
 
-  /** The part of a filed report the user is allowed to hold up. */
+  /**
+   * The part of a filed report the user is allowed to hold up. Built from
+   * the report alone rather than from today's score: the check-in does not
+   * survive a reload, and a day that is filed should not lose its card
+   * because the user came back to the app later. The verdict comes from the
+   * same function the score uses, so the two cannot disagree.
+   */
   const reportCard = useMemo(
     () =>
-      todaysReport && score
-        ? buildReportCard(todaysReport, score.verdict)
+      todaysReport
+        ? buildReportCard(todaysReport, verdictFor(todaysReport.predictability))
         : null,
-    [todaysReport, score],
+    [todaysReport],
   )
 
   /**
@@ -315,6 +323,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
    * cannot be put in front of the crew, and the rule lives here rather than
    * only in the screen that happens to draw the switch.
    */
+  /**
+   * The same seven days the recommender learns from, as one postable card.
+   * Built here rather than on the screen so the day's card and the week's
+   * come from one place and cannot drift apart.
+   */
+  const weekCard = useMemo(() => buildWeekCard(filed, today), [filed, today])
+
   const toggleQuestShare = useCallback(
     (questId: string) => {
       setSharedQuests((prev) => {
@@ -426,6 +441,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       reportState,
       submitReport,
       reportCard,
+      weekCard,
       reportDays: filed.length,
       quests,
       breakers,
@@ -466,6 +482,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       reportState,
       submitReport,
       reportCard,
+      weekCard,
       filed,
       quests,
       breakers,

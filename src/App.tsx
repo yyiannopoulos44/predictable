@@ -53,6 +53,11 @@ export default function App() {
    * is You — otherwise editing an answer would dump the user somewhere else.
    */
   const [returnTo, setReturnTo] = useState<TabId>('today')
+  /**
+   * Which card the report screen opens on. Filing a day lands on that day;
+   * You asks for the week, which is reachable without filing today.
+   */
+  const [reportView, setReportView] = useState<'day' | 'week'>('day')
 
   // Deleting the profile has to take the user back to the start. Without
   // this they stay on You, looking at the sample person the services fall
@@ -139,11 +144,14 @@ export default function App() {
         return (
           <Results
             onDone={() => goToTab('today')}
-            onFiled={() => setScreen('report')}
+            onFiled={() => {
+              setReportView('day')
+              setScreen('report')
+            }}
           />
         )
       case 'report':
-        return <Report onDone={() => goToTab('today')} />
+        return <Report onDone={() => goToTab('today')} start={reportView} />
       case 'quests':
         return <Quests />
       case 'crew':
@@ -155,6 +163,10 @@ export default function App() {
             onEditAnswers={() => editFrom('you', 'lifestyle')}
             onSwipeAgain={() => editFrom('you', 'coldstart')}
             onReview={() => editFrom('you', 'reading')}
+            onWeek={() => {
+              setReportView('week')
+              setScreen('report')
+            }}
           />
         )
     }

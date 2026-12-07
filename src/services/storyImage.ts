@@ -1,4 +1,4 @@
-import { STORY, longDay } from './story'
+import { STORY } from './story'
 import type { ReportCard } from './reportService'
 
 /** A story is 1080 by 1920 everywhere that takes one. */
@@ -54,22 +54,23 @@ export async function storyImage(
   const notice = 'SAMPLE DATA'
   ctx.fillText(notice, W - PAD - ctx.measureText(notice).width, 140)
 
+  // A week carries seven bars the day does not, so its top half is drawn
+  // smaller. Everything below is laid out from measurements rather than
+  // from these numbers, so the two cards cannot drift into each other.
+  const hasBars = card.bars !== undefined && card.bars.length > 0
+
   let y = 330
   ctx.font = sans(28, 600)
   ctx.fillStyle = STORY.muted
-  ctx.fillText(
-    `${name.toUpperCase()} · ${longDay(card.day).toUpperCase()}`,
-    PAD,
-    y,
-  )
+  ctx.fillText(`${name.toUpperCase()} · ${card.when.toUpperCase()}`, PAD, y)
 
-  y += 230
-  ctx.font = display(260)
+  y += hasBars ? 180 : 230
+  ctx.font = display(hasBars ? 200 : 260)
   ctx.fillStyle = STORY.text
   const big = `${card.predictability}`
   ctx.fillText(big, PAD, y)
   const bigWidth = ctx.measureText(big).width
-  ctx.font = display(80)
+  ctx.font = display(hasBars ? 64 : 80)
   ctx.fillStyle = STORY.muted
   ctx.fillText('/100', PAD + bigWidth + 16, y)
 
@@ -83,11 +84,43 @@ export async function storyImage(
   ctx.fillStyle = STORY.muted
   y = wrap(ctx, card.line, PAD, y, W - PAD * 2, 52)
 
+  /* ----------------------------------------------------- the week, as bars */
+  if (card.bars && card.bars.length > 0) {
+    y += 70
+    const GAP = 18
+    const barW = (W - PAD * 2 - GAP * (card.bars.length - 1)) / card.bars.length
+    const tall = 150
+    const base = y + tall
+
+    card.bars.forEach((bar, i) => {
+      const x = PAD + i * (barW + GAP)
+      // A day nobody filed is a sliver, never a bar of height zero: an empty
+      // day and a wild one must not come out looking like the same day.
+      const height = bar.filed ? Math.max(14, (bar.value / 100) * tall) : 8
+      roundRect(ctx, x, base - height, barW, height, Math.min(10, height / 2))
+      ctx.fillStyle = bar.filed ? STORY.accent : STORY.border
+      ctx.fill()
+
+      ctx.font = sans(24, 600)
+      ctx.fillStyle = bar.filed ? STORY.muted : STORY.border
+      const label = bar.label.toUpperCase()
+      ctx.fillText(
+        label,
+        x + barW / 2 - ctx.measureText(label).width / 2,
+        base + 44,
+      )
+    })
+
+    y = base + 44
+  }
+
   /* ------------------------------------------------------- the four tiles */
   y += 92
   const tileW = (W - PAD * 2 - 28) / 2
-  const tileH = 182
-  card.highlights.slice(0, 4).forEach((h, i) => {
+  const tileH = hasBars ? 150 : 182
+  const tiles = card.highlights.slice(0, 4)
+  const tilesBottom = y + Math.ceil(tiles.length / 2) * (tileH + 28) - 28
+  tiles.forEach((h, i) => {
     const x = PAD + (i % 2) * (tileW + 28)
     const top = y + Math.floor(i / 2) * (tileH + 28)
     roundRect(ctx, x, top, tileW, tileH, 32)
@@ -99,10 +132,10 @@ export async function storyImage(
 
     ctx.font = sans(26, 600)
     ctx.fillStyle = STORY.muted
-    ctx.fillText(h.label.toUpperCase(), x + 34, top + 66)
-    ctx.font = display(62)
+    ctx.fillText(h.label.toUpperCase(), x + 34, top + 58)
+    ctx.font = display(hasBars ? 54 : 62)
     ctx.fillStyle = STORY.text
-    ctx.fillText(h.value, x + 34, top + 142)
+    ctx.fillText(h.value, x + 34, top + tileH - 36)
   })
 
   /* ------------------------------------------------------------ the lines */
@@ -125,7 +158,7 @@ export async function storyImage(
   if (card.did.length > 0)
     blocks.push({
       label: card.did.length === 1 ? 'AND THIS' : 'AND THESE',
-      lines: card.did.slice(0, 3),
+      lines: card.did.slice(0, hasBars ? 2 : 3),
     })
   if (card.bestBreak)
     blocks.push({ label: 'BEST BREAK', lines: [card.bestBreak] })
@@ -137,6 +170,10 @@ export async function storyImage(
       (sum, line) => sum + wrap(ctx, line, PAD, 0, W - PAD * 2, BODY_LINE, false) * BODY_LINE + 14,
       0,
     )
+    // A block that would land on the tiles is left out instead. Two things
+    // printed over each other are worth less than one of them alone, and a
+    // full week is the card most likely to run out of room.
+    if (bottom - height - 70 - LABEL_GAP < tilesBottom + 40) break
     bottom -= height + 70
 
     ctx.font = sans(26, 600)
@@ -227,9 +264,11 @@ export async function shareStory(
   const blob = await storyImage(card, name)
   if (!blob) return 'failed'
 
-  const file = new File([blob], `predictable-${card.day}.png`, {
-    type: 'image/png',
-  })
+  const file = new File(
+    [blob],
+    `predictable-${card.period === 'week' ? 'week-' : ''}${card.day}.png`,
+    { type: 'image/png' },
+  )
 
   if (
     typeof navigator.canShare === 'function' &&

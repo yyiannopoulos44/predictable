@@ -71,6 +71,8 @@ type Props = {
   onSwipeAgain: () => void
   /** Reopens the model's reading of the user, and their own guess. */
   onReview: () => void
+  /** Opens the week's card, which does not need today to be filed. */
+  onWeek: () => void
 }
 
 export function You({
@@ -78,6 +80,7 @@ export function You({
   onEditAnswers,
   onSwipeAgain,
   onReview,
+  onWeek,
 }: Props) {
   const {
     profile,
@@ -136,6 +139,12 @@ export function You({
               : `${week.change} points more predictable than the week before.`}
         </p>
       </Card>
+
+      {reportDays > 0 && (
+        <Button variant="secondary" onClick={onWeek}>
+          See this week&rsquo;s card
+        </Button>
+      )}
 
       <div className="grid grid-cols-2 gap-2">
         <Stat

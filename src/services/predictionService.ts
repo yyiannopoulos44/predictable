@@ -123,6 +123,17 @@ const BANDS: { min: number; verdict: string; blurb: string }[] = [
   },
 ]
 
+const bandFor = (predictability: number) =>
+  BANDS.find((b) => predictability >= b.min) ?? BANDS[BANDS.length - 1]
+
+/**
+ * The word for a number, wherever one is needed. A week's average is read
+ * on the same scale as a day's, so the two cards say "Hard to call." about
+ * the same thing and a user can compare them without being told how.
+ */
+export const verdictFor = (predictability: number) =>
+  bandFor(predictability).verdict
+
 export const predictionEngine: PredictionEngine = {
   predictionsFor(date, profile) {
     const rand = makeRandom(dayKey(date))
@@ -201,7 +212,7 @@ export const predictionEngine: PredictionEngine = {
       ) / Math.max(1, lines.length),
     )
 
-    const band = BANDS.find((b) => predictability >= b.min) ?? BANDS[BANDS.length - 1]
+    const band = bandFor(predictability)
 
     return {
       total: lines.length,

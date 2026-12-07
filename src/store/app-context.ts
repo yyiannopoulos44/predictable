@@ -66,6 +66,11 @@ export type AppStateValue = {
   submitReport: () => void
   /** Today's report as something worth posting, once it has been filed. */
   reportCard: ReportCard | null
+  /**
+   * The last seven days as one card. Null until a day inside them is filed,
+   * and built only from the days that were.
+   */
+  weekCard: ReportCard | null
   /** How many days have been filed in total. Never the contents. */
   reportDays: number
 

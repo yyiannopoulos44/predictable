@@ -58,8 +58,8 @@ src/
   navigation.ts    ScreenId / TabId, the bottom-bar tabs
   index.css        theme tokens for light and dark
   components/      shell, nav, shared UI
-  screens/         Onboarding, SignUp, Lifestyle, ColdStart, Reading,
-                   Today, CheckIn, Results, Report, Quests, Crew, You
+  screens/         Onboarding, SignUp, Lifestyle, ColdStart, Reading, Today,
+                   CheckIn, Results, Report (day + week), Quests, Crew, You
   store/           the day's state: predictions, check-in, recommender
   data/            all sample data, typed
   services/        prediction + recommendation logic behind interfaces
@@ -394,6 +394,34 @@ people.
 - **A quest card can never show a photo.** Proving marks the quest, which
   takes the card off the list, so the thumbnail and the filename live in Done
   today. Code the screen cannot reach is the same thing as a bug.
+
+## Phase 7 — the week
+
+One change. The day already had a card worth posting; the week is the same
+object with different numbers in it, so `weekCard` joins `reportCard` behind
+one `ReportCard` type and both renderers draw either.
+
+- **Only the days that were filed count.** A week averaged over days the user
+  never lived would be a number about nothing. An empty day is a gap in the
+  bars, not a zero in the average, and the card says `5 of 7` out loud.
+- **A gap and a bad day must not look alike.** An unfiled day draws a sliver
+  in the border colour; a day scored 3 draws a short bar in gold.
+- **The same scale as a day.** `verdictFor` moved out of the scoring so a
+  week averaging 55 gets the same word a day of 55 gets. Two cards a user
+  holds side by side have to be comparable without being explained.
+- **Neither renderer formats a date.** The card carries `when` already
+  written — `8 December` or `2 – 8 December` — so the DOM preview and the
+  canvas cannot disagree about what week it was.
+- **A week is a fuller card, so it is drawn smaller.** Seven bars do not fit
+  under a 260px number. With bars the top half shrinks, and a lower block
+  that would land on the tiles is left out rather than printed over them:
+  two things on top of each other are worth less than one of them alone.
+- **A filed day keeps its card.** It is built from the report, not from
+  today's score — the check-in does not survive a reload, and a day that is
+  already filed should not lose its card because the user came back later.
+- **The week is reachable without filing today.** You carries a button to it,
+  because "how was my week" is not a question you should have to check in to
+  ask.
 
 ## Accessibility notes
 

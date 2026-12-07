@@ -12,6 +12,8 @@ import {
   type SelfGuess,
 } from '../data'
 import type { DayScore, RankedQuest } from './types'
+import { verdictFor } from './predictionService'
+import { dayRange, longDay, longWeekday, shortWeekday } from './story'
 
 /** How many of the day's suggestions the report carries. */
 const QUESTS_REPORTED = 8
@@ -113,8 +115,21 @@ export type Highlight = { label: string; value: string }
  * gets to hold up, and it is chosen for being interesting rather than for
  * being complete.
  */
+/** One day of a week, as a bar on the week's card. */
+export type StoryBar = {
+  label: string
+  /** 0–100. Zero on a day nobody filed, which `filed` tells apart. */
+  value: number
+  filed: boolean
+}
+
 export type ReportCard = {
+  /** The last day the card covers. Keys the file name. */
   day: string
+  /** The date line, already written out: neither renderer formats dates. */
+  when: string
+  /** What the card is of. The wording on it follows. */
+  period: 'day' | 'week'
   /** The big number. */
   predictability: number
   verdict: string
@@ -125,6 +140,8 @@ export type ReportCard = {
   bestBreak?: string
   /** What the user did, in their own list. */
   did: string[]
+  /** Seven days, oldest first. Only a week's card has them. */
+  bars?: StoryBar[]
 }
 
 export function reportCard(report: DailyReport, verdict: string): ReportCard {
@@ -152,6 +169,8 @@ export function reportCard(report: DailyReport, verdict: string): ReportCard {
 
   return {
     day: report.day,
+    when: longDay(report.day),
+    period: 'day',
     predictability: report.predictability,
     verdict,
     line:
@@ -165,5 +184,105 @@ export function reportCard(report: DailyReport, verdict: string): ReportCard {
       ? { bestBreak: `${breaks[0].statement} — it was ${breaks[0].confidence}% sure.` }
       : {}),
     did: done.length > 0 ? done.map((q) => q.title) : where ? [where] : [],
+  }
+}
+
+
+/* --------------------------------------------------------------- the week */
+
+/** How many days a week card covers. */
+const WEEK_DAYS = 7
+
+/**
+ * The week as one postable card, built the same way the day is and read on
+ * the same scale, so the two can be held side by side.
+ *
+ * Only days that were actually filed count. A week averaged over days the
+ * user never lived would be a number about nothing, so an empty day is a
+ * gap in the bars rather than a zero in the average, and the card says how
+ * many days are behind it.
+ */
+export function weekCard(reports: DailyReport[], now: Date): ReportCard | null {
+  const stamps = Array.from({ length: WEEK_DAYS }, (_, i) =>
+    dayStamp(
+      new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() - (WEEK_DAYS - 1 - i),
+      ),
+    ),
+  )
+
+  const byDay = new Map(reports.map((report) => [report.day, report]))
+  const filed = stamps
+    .map((stamp) => byDay.get(stamp))
+    .filter((report): report is DailyReport => report !== undefined)
+  if (filed.length === 0) return null
+
+  const bars: StoryBar[] = stamps.map((stamp) => {
+    const report = byDay.get(stamp)
+    return {
+      label: shortWeekday(stamp),
+      value: report?.predictability ?? 0,
+      filed: report !== undefined,
+    }
+  })
+
+  const sum = (pick: (report: DailyReport) => number) =>
+    filed.reduce((total, report) => total + pick(report), 0)
+
+  const predictability = Math.round(sum((r) => r.predictability) / filed.length)
+  const defied = sum((r) => r.defied)
+  const total = sum((r) => r.total)
+  const done = filed.flatMap((report) =>
+    report.quests.filter((quest) => quest.reaction === 'done'),
+  )
+
+  const highlights: Highlight[] = [
+    { label: 'Days filed', value: `${filed.length} of ${WEEK_DAYS}` },
+    { label: 'Proved wrong', value: `${defied} of ${total}` },
+    { label: 'Points', value: `${sum((r) => r.points)}` },
+  ]
+  // The day it knew you least is the week's own statistic: a day's card has
+  // no way to say it, and it is the thing a user would point at.
+  if (filed.length >= 2) {
+    const loosest = [...filed].sort(
+      (a, b) => a.predictability - b.predictability,
+    )[0]
+    highlights.push({ label: 'Loosest day', value: longWeekday(loosest.day) })
+  } else if (done.length > 0) {
+    highlights.push({ label: 'Side quests', value: `${done.length} done` })
+  }
+
+  const breaks = filed
+    .flatMap((report) => report.predictions)
+    .filter((prediction) => prediction.verdict === 'defied')
+    .sort((a, b) => b.confidence - a.confidence)
+
+  // Titles rather than counts: what somebody did reads better than how much.
+  const titles = [...new Set(done.map((quest) => quest.title))]
+  const where = [...new Set(filed.flatMap((report) => report.categories))]
+    .slice(0, 3)
+    .map((category) => CATEGORY_LABELS[category as Category])
+    .join(' · ')
+
+  return {
+    day: stamps[stamps.length - 1],
+    when: dayRange(stamps[0], stamps[stamps.length - 1]),
+    period: 'week',
+    predictability,
+    verdict: verdictFor(predictability),
+    line:
+      filed.length === 1
+        ? 'One day in. The week has barely started.'
+        : `${defied} of its ${total} guesses went wrong across ${filed.length} days.`,
+    highlights,
+    ...(breaks[0]
+      ? {
+          bestBreak: `${breaks[0].statement} — it was ${breaks[0].confidence}% sure.`,
+        }
+      : {}),
+    did: titles.length > 0 ? titles.slice(0, 3) : where ? [where] : [],
+    bars,
   }
 }

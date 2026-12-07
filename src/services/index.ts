@@ -63,15 +63,15 @@ export type {
 
 export { makeRandom } from './random'
 export { coldStartDeck, summariseColdStart } from './coldStart'
-export { collectReport, dayStamp, reportCard } from './reportService'
+export { collectReport, dayStamp, reportCard, weekCard } from './reportService'
 export { shareStory, storyImage } from './storyImage'
-export { STORY, longDay } from './story'
+export { STORY, dayRange, longDay, longWeekday, shortWeekday } from './story'
 export type { ShareResult } from './storyImage'
-export type { Highlight, ReportCard, ReportInput } from './reportService'
+export type { Highlight, ReportCard, ReportInput, StoryBar } from './reportService'
 export { understandingsFor, UNDERSTANDING_COUNT } from './understanding'
 export type { Understanding } from './understanding'
 export type { ColdStartSummary } from './coldStart'
-export { predictionEngine } from './predictionService'
+export { predictionEngine, verdictFor } from './predictionService'
 export { personalSeedsFor } from './personalPredictions'
 export {
   learnedFrom,

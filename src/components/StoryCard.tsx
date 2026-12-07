@@ -1,4 +1,4 @@
-import { STORY, longDay, type ReportCard } from '../services'
+import { STORY, type ReportCard } from '../services'
 
 /**
  * The day as something worth posting: one big number, the verdict, and the
@@ -40,7 +40,7 @@ export function StoryCard({ card, name }: { card: ReportCard; name: string }) {
 
       <div className="relative mt-5">
         <p className="text-[9px] tracking-[0.12em] uppercase" style={{ color: STORY.muted }}>
-          {name} · {longDay(card.day)}
+          {name} · {card.when}
         </p>
         <p className="font-display mt-2 text-[56px] leading-none font-semibold tabular-nums">
           {card.predictability}
@@ -55,6 +55,38 @@ export function StoryCard({ card, name }: { card: ReportCard; name: string }) {
           {card.line}
         </p>
       </div>
+
+      {card.bars && (
+        <div className="relative mt-4">
+          <div className="flex h-12 items-end gap-1.5">
+            {card.bars.map((bar, i) => (
+              <div
+                key={`${bar.label}-${i}`}
+                className="flex-1 rounded-[2px]"
+                style={{
+                  // A day nobody filed is a sliver of the border colour, not
+                  // a bar of height zero: an empty day and a wild one must
+                  // not look like the same thing.
+                  height: bar.filed ? `${Math.max(6, bar.value)}%` : '4px',
+                  background: bar.filed ? STORY.accent : STORY.border,
+                }}
+                title={bar.filed ? `${bar.label}: ${bar.value}` : `${bar.label}: nothing filed`}
+              />
+            ))}
+          </div>
+          <div className="mt-1 flex gap-1.5">
+            {card.bars.map((bar, i) => (
+              <span
+                key={`${bar.label}-${i}`}
+                className="flex-1 text-center text-[7px] tracking-[0.06em] uppercase"
+                style={{ color: bar.filed ? STORY.muted : STORY.border }}
+              >
+                {bar.label[0]}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="relative mt-4 grid grid-cols-2 gap-2">
         {card.highlights.map((h) => (
