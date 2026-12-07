@@ -1,6 +1,7 @@
 import { createContext } from 'react'
 import type {
   Answers,
+  ColdStart,
   PairedQuest,
   Category,
   CheckIn,
@@ -23,6 +24,8 @@ export type AppStateValue = {
   profileComplete: boolean
   saveIdentity: (identity: Identity) => void
   saveAnswers: (answers: Answers) => void
+  /** The onboarding swipes. An empty object records that the step was seen. */
+  saveColdStart: (swipes: ColdStart) => void
   /** Wipes the profile and the day, back to a first run. */
   resetProfile: () => void
 

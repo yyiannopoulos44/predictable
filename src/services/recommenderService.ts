@@ -6,6 +6,7 @@ import {
   type Prediction,
   type Quest,
   type QuestFeedback,
+  type ColdStart,
   type UserProfile,
 } from '../data'
 import {
@@ -107,6 +108,20 @@ function neverList(profile: UserProfile | null | undefined): string[] {
   return Array.isArray(answer) ? answer : answer ? [answer] : []
 }
 
+/**
+ * Whether a quest is possible for this person at all — what they can afford
+ * and what they said is off the table. Shared with the cold-start deck, which
+ * has no business asking about a quest it would never offer.
+ */
+export function isPossibleFor(
+  quest: Quest,
+  profile: UserProfile | null | undefined,
+): boolean {
+  if (!fitsProfile(quest.requires, profile ?? null)) return false
+  const never = neverList(profile)
+  return !quest.avoid?.some((tag) => never.includes(tag))
+}
+
 /** A copy of a quest with the user's own words filled into its text. */
 function personalise(quest: Quest, profile: UserProfile | null): Quest {
   const title = fillTemplate(quest.title, profile)
@@ -128,14 +143,10 @@ function isAvailable(
   // "Fewer like this" is an answer, not a nudge down the page.
   if (state.feedback[quest.id] === 'less') return false
 
-  // What the user said is not possible for them. A quest that costs money has
-  // no business being offered to somebody who said they have none.
-  if (!fitsProfile(quest.requires, context.profile ?? null)) return false
-
-  // And what they said they will never do. Same reasoning as "fewer like
-  // this": they answered, so the quest goes, rather than ranking low.
-  const never = neverList(context.profile)
-  if (quest.avoid?.some((tag) => never.includes(tag))) return false
+  // What the user cannot afford and what they said is off the table. The
+  // second is the same reasoning as "fewer like this": they answered, so the
+  // quest goes, rather than ranking low.
+  if (!isPossibleFor(quest, context.profile)) return false
 
   // A finished quest rests, so tomorrow is not a repeat of today.
   const finished = state.doneAt[quest.id]
@@ -202,6 +213,43 @@ const LEARNING: Record<QuestFeedback, { category: number; tag: number }> = {
   // Liking one quest says "I want this", not "I want more like this", so it
   // moves the profile less than the button that says the latter.
   liked: { category: 0.05, tag: 0.04 },
+}
+
+/**
+ * Moves taste and tag affinity the way a reaction does, and nothing else.
+ * `applyFeedback` builds on this; the cold-start deck uses it on its own,
+ * because a swipe on the way in is a taste sample, not a rejection of a
+ * suggestion — ten quests must not vanish before the user has seen the app.
+ */
+export function learnFrom(
+  state: RecommenderState,
+  quest: Quest,
+  feedback: QuestFeedback,
+): RecommenderState {
+  const move = LEARNING[feedback]
+  const taste = { ...state.taste }
+  taste[quest.category] = clamp(taste[quest.category] + move.category)
+
+  const tagAffinity = { ...state.tagAffinity }
+  for (const tag of quest.tags) {
+    tagAffinity[tag] = clamp((tagAffinity[tag] ?? 0.5) + move.tag)
+  }
+
+  return { ...state, taste, tagAffinity }
+}
+
+/** Every swipe from the deck, folded into a starting state. */
+function applySwipes(
+  state: RecommenderState,
+  swipes: ColdStart | undefined,
+): RecommenderState {
+  if (!swipes) return state
+  let next = state
+  for (const [questId, feedback] of Object.entries(swipes)) {
+    const quest = QUESTS.find((q) => q.id === questId)
+    if (quest) next = learnFrom(next, quest, feedback)
+  }
+  return next
 }
 
 /**
@@ -279,13 +327,14 @@ function explain(
 
 export const questRecommender: QuestRecommender = {
   initialState(profile) {
-    return {
+    const start: RecommenderState = {
       taste: deriveTaste(profile),
       tagAffinity: deriveTagAffinity(profile),
       feedback: {},
       doneAt: {},
       likedAt: {},
     }
+    return applySwipes(start, profile?.coldStart)
   },
 
   rank(state, context) {
@@ -372,14 +421,7 @@ export const questRecommender: QuestRecommender = {
     const quest = QUESTS.find((q) => q.id === questId)
     if (!quest) return state
 
-    const move = LEARNING[feedback]
-    const taste = { ...state.taste }
-    taste[quest.category] = clamp(taste[quest.category] + move.category)
-
-    const tagAffinity = { ...state.tagAffinity }
-    for (const tag of quest.tags) {
-      tagAffinity[tag] = clamp((tagAffinity[tag] ?? 0.5) + move.tag)
-    }
+    const { taste, tagAffinity } = learnFrom(state, quest, feedback)
 
     const doneAt =
       feedback === 'done'

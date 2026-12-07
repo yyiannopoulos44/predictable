@@ -212,6 +212,14 @@ export type ProfileSettings = {
  * Everything the user told us. Held in the browser and nowhere else — this is
  * a mockup with no server, and the sign-up screen says so.
  */
+/**
+ * The onboarding swipes: which of the sample quests the user said were them.
+ * Kept apart from `answers` because these are reactions to real quests, not
+ * answers to questions, and an empty object means "asked and skipped" — which
+ * has to be distinguishable from never having been asked.
+ */
+export type ColdStart = Record<string, 'more' | 'less'>
+
 export type UserProfile = {
   identity: Identity
   answers: Answers
@@ -219,6 +227,8 @@ export type UserProfile = {
   createdAt: number
   /** Absent on profiles written before settings existed. */
   settings?: ProfileSettings
+  /** Absent until the swipe step has been through, empty if it was skipped. */
+  coldStart?: ColdStart
 }
 
 /* ------------------------------------------------------------------- stats */

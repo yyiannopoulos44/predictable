@@ -60,5 +60,14 @@ function isProfile(value: unknown): value is UserProfile {
       return false
   }
 
+  // Same for the cold-start swipes: an older build wrote none, and a wrong
+  // shape would be folded straight into the recommender's starting state.
+  if (v.coldStart !== undefined) {
+    if (typeof v.coldStart !== 'object' || v.coldStart === null) return false
+    for (const value of Object.values(v.coldStart)) {
+      if (value !== 'more' && value !== 'less') return false
+    }
+  }
+
   return true
 }

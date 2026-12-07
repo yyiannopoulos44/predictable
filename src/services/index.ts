@@ -15,6 +15,7 @@ export type {
   Achievement,
   Answers,
   Category,
+  ColdStart,
   CheckIn,
   CrewMember,
   DayRecord,
@@ -51,6 +52,8 @@ export type {
   WeeklyComparison,
 } from './types'
 
+export { coldStartDeck, summariseColdStart } from './coldStart'
+export type { ColdStartSummary } from './coldStart'
 export { predictionEngine } from './predictionService'
 export { personalSeedsFor } from './personalPredictions'
 export {

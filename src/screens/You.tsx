@@ -67,9 +67,11 @@ function HistoryChart() {
 type Props = {
   onEditDetails: () => void
   onEditAnswers: () => void
+  /** Reopens the cold-start deck, which moves the taste bars above. */
+  onSwipeAgain: () => void
 }
 
-export function You({ onEditDetails, onEditAnswers }: Props) {
+export function You({ onEditDetails, onEditAnswers, onSwipeAgain }: Props) {
   const { profile, taste, score, resetProfile, shareByDefault, setShareByDefault } =
     useAppState()
   // Wiping the profile cannot be undone, so it takes a second tap.
@@ -261,6 +263,13 @@ export function You({ onEditDetails, onEditAnswers }: Props) {
               Edit details
             </Button>
           </div>
+          <Button
+            variant="secondary"
+            onClick={onSwipeAgain}
+            className="mt-2 w-full"
+          >
+            Go through the quest cards again
+          </Button>
         </section>
       )}
 

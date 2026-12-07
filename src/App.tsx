@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AppShell } from './components/AppShell'
 import { BottomNav } from './components/BottomNav'
 import { CheckIn } from './screens/CheckIn'
+import { ColdStart } from './screens/ColdStart'
 import { Crew } from './screens/Crew'
 import { Onboarding } from './screens/Onboarding'
 import { Lifestyle } from './screens/Lifestyle'
@@ -14,7 +15,12 @@ import { isTab, type ScreenId, type TabId } from './navigation'
 import { useAppState } from './store/useAppState'
 
 /** Screens that run edge to edge, without the app header. */
-const FULL_BLEED = new Set<ScreenId>(['onboarding', 'signup', 'lifestyle'])
+const FULL_BLEED = new Set<ScreenId>([
+  'onboarding',
+  'signup',
+  'lifestyle',
+  'coldstart',
+])
 
 /**
  * Screen state stands in for a router. A mockup has no URLs to honour, and this
@@ -22,10 +28,14 @@ const FULL_BLEED = new Set<ScreenId>(['onboarding', 'signup', 'lifestyle'])
  */
 export default function App() {
   const { profile, profileComplete } = useAppState()
+  // The swipe deck is part of the first run, so a reload after the questions
+  // picks it up rather than skipping it. `undefined` means never asked; an
+  // empty object means asked and skipped, and must not ask again.
+  const swipedAlready = profile?.coldStart !== undefined
   // Pick up wherever the sign-up flow was left, so a reload mid-way does not
   // start the intro over.
   const [screen, setScreen] = useState<ScreenId>(() => {
-    if (profileComplete) return 'today'
+    if (profileComplete) return swipedAlready ? 'today' : 'coldstart'
     return profile ? 'lifestyle' : 'onboarding'
   })
   /**
@@ -70,10 +80,25 @@ export default function App() {
             }
           />
         )
+      case 'coldstart':
+        return (
+          <ColdStart
+            onDone={() => setScreen(returnTo)}
+            // A first run came from the questions; reopening it from You
+            // goes back to You.
+            onBack={() => setScreen(swipedAlready ? returnTo : 'lifestyle')}
+          />
+        )
       case 'lifestyle':
         return (
           <Lifestyle
-            onDone={() => setScreen(returnTo)}
+            onDone={() =>
+              // A first run carries on into the swipe deck; editing an answer
+              // later goes back where it came from.
+              returnTo === 'today' && !swipedAlready
+                ? setScreen('coldstart')
+                : setScreen(returnTo)
+            }
             onBack={() =>
               profileComplete ? setScreen(returnTo) : setScreen('signup')
             }
@@ -99,6 +124,7 @@ export default function App() {
           <You
             onEditDetails={() => editFrom('you', 'signup')}
             onEditAnswers={() => editFrom('you', 'lifestyle')}
+            onSwipeAgain={() => editFrom('you', 'coldstart')}
           />
         )
     }

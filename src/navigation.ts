@@ -3,6 +3,7 @@ export type ScreenId =
   | 'onboarding'
   | 'signup'
   | 'lifestyle'
+  | 'coldstart'
   | 'today'
   | 'checkin'
   | 'results'

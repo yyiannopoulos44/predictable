@@ -9,6 +9,7 @@ import {
   tasteBreakdown,
   type Answers,
   type CheckIn,
+  type ColdStart,
   type Identity,
   type Proof,
   type ProofLog,
@@ -102,6 +103,18 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       saveProfile(next)
       // The answers are what the recommender is built from, so it has to be
       // rebuilt rather than left holding the neutral starting profile.
+      setRecommender(questRecommender.initialState(next))
+      return next
+    })
+  }, [])
+
+  const saveColdStart = useCallback((coldStart: ColdStart) => {
+    setProfile((prev) => {
+      if (!prev) return prev
+      const next: UserProfile = { ...prev, coldStart }
+      saveProfile(next)
+      // The swipes are part of what the starting state is built from, so the
+      // recommender is rebuilt rather than left where the answers alone put it.
       setRecommender(questRecommender.initialState(next))
       return next
     })
@@ -204,6 +217,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       profileComplete,
       saveIdentity,
       saveAnswers,
+      saveColdStart,
       resetProfile,
       today,
       predictions,
@@ -232,6 +246,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       profileComplete,
       saveIdentity,
       saveAnswers,
+      saveColdStart,
       resetProfile,
       today,
       predictions,
