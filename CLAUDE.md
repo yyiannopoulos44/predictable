@@ -58,7 +58,8 @@ src/
   navigation.ts    ScreenId / TabId, the bottom-bar tabs
   index.css        theme tokens for light and dark
   components/      shell, nav, shared UI
-  screens/         Onboarding, Today, CheckIn, Results, Quests, Crew, You
+  screens/         Onboarding, SignUp, Lifestyle, ColdStart, Reading,
+                   Today, CheckIn, Results, Quests, Crew, You
   store/           the day's state: predictions, check-in, recommender
   data/            all sample data, typed
   services/        prediction + recommendation logic behind interfaces
@@ -101,7 +102,7 @@ src/
 - **Sample data stays fresh.** History is stored as `daysAgo` offsets, never as
   dates, so it cannot go stale however long the project sits.
 - **The pool is bigger than a day needs.** 28 prediction seeds for 3 daily
-  slots and 42 quests, so the service has something to choose and tomorrow differs from
+  slots and 48 quests, so the service has something to choose and tomorrow differs from
   today. Each seed carries weighted `signals` that sum to 1 — those are the
   "why" the user gets to read.
 - **Never tell a user something their profile contradicts.** A non-student
@@ -239,6 +240,65 @@ Rules this phase adds:
 - **The user's own numbers get explained.** The app argues that a number
   without reasoning deserves distrust, so its own score shows its working.
 
+## Phase 4 — what the model is allowed to assume
+
+Seven changes, each its own commit. The theme is the same throughout: the
+model says what it thinks, and the user gets the last word on it.
+
+- [x] **1. Yesterday, not "usually"** — the first questions ask what
+      actually happened yesterday, and the answers come straight back as the
+      first three predictions, in the user's own words.
+- [x] **2. Ten swiped quests** — a deck before the app starts guessing, one
+      quest from every category, seeded by the profile.
+- [x] **3+4. What is possible, and what is off the table** — budget, free
+      hours, who you live with, a car, a pet, the part of town, and a "never"
+      list. Five new quests so each one gates something real.
+- [x] **5+6. The reading, and your own guess** — three claims the model makes
+      about you, each one correctable, then your own estimate of how
+      predictable you are, shown against the model's on Today and against the
+      day's real score on Results.
+- [x] **7. Questions held back for the evening** — five predictions ask a
+      follow-up at check-in; `studyPlace` deleted, `workShift` made a filter,
+      `studyField` put into a quest.
+
+Rules this phase adds:
+
+- **A filter is not a ranking.** `requires` and `avoid` on a quest remove it;
+  they never move it down. Somebody who said they have no money is not shown
+  a cheaper coffee quest in twelfth place.
+- **`requires` and `avoidWhen` are not opposites of each other.** `requires`
+  fails on an answer the user never gave, which is right for "only students
+  get this" and wrong for "not if you work evenings" — the second would hide
+  the quest from everybody who skipped the question. `avoidWhen` passes on a
+  missing answer; `requires` fails on one.
+- **A swipe on the way in is a taste sample, not a rejection.** The cold-start
+  deck moves taste and tag affinity through the same `LEARNING` table, but
+  writes nothing into `state.feedback`. Ten quests must not disappear before
+  the user has seen a single suggestion.
+- **A "wrong" button has to reach the answer.** Calling one of the model's
+  readings wrong reopens the question it was read from, so the correction
+  lands where the whole model is built. Hiding the sentence would change
+  nothing, and the user would be right not to trust it.
+- **Nothing re-sorts under the user's finger.** On the reading screen both the
+  card order and which card is open are held by *question*, never by claim: a
+  correction can swap one claim for another off the same answer and change how
+  sure the model is. Keyed by claim, the card being edited walked down the
+  page and the panel shut.
+- **Two answers must never produce the same sentence.** If correcting an
+  answer leaves the claim word for word, the correction looks ignored. Each
+  reading names the answer it was read from.
+- **Some questions belong to the evening.** Nobody knows at sign-up why they
+  will skip the gym on Thursday. A `followUp` is asked at check-in, after the
+  verdict it belongs to, and its answer is about *today* — it lifts quest tags
+  for the session and never reaches the profile.
+- **A quest can say the user's own words.** `fillTemplate` fills `{area}` and
+  `{studyField}` at ranking time, in the service, so screens stay dumb. Every
+  token has a fallback, because the sentence still has to read for somebody
+  who skipped the question.
+- **The user guesses first.** The app asks how predictable they think they are
+  before it shows a single number, then puts the two side by side. One day is
+  one day, and the Results line says so.
+
 ## Accessibility notes
 
 - The focus ring is the app's own gold, set with longhands. The browser's
@@ -246,7 +306,9 @@ Rules this phase adds:
 - Nothing is signalled by colour alone: ✓/✕ on results, a pill on the active
   tab, text labels on the check-in toggles.
 - `prefers-reduced-motion` cuts every transition, including the screen
-  entrance.
+  entrance and the swipe deck's throw.
+- The swipe deck is never only a gesture: every card carries two labelled
+  buttons and answers the left and right arrow keys.
 
 ## Running it
 
