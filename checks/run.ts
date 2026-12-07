@@ -6,6 +6,7 @@
  * what is checked, only what order the results print in.
  */
 import './achievements'
+import './badge'
 import './coldstart'
 import './coverage'
 import './crew'

@@ -491,12 +491,39 @@ And the day off:
   turned up for, so the line on You names it as soon as there is one.
   Otherwise today sits in the total with nothing on screen explaining why.
 
+Where these two live on screen:
+
+- **The streak goes beside the name, not in a panel.** A target with an
+  arrow in it and a number, next to the person it is about. A panel of its
+  own gave a number about turning up the same weight as the week against
+  last, which is a number about changing.
+- **A broken run draws faint, never absent.** White at 30% in the dark,
+  which is what it was asked for and what the dark screen wants; on the
+  light theme's cream white at 30% is invisible, so the ink takes the same
+  30% and reads as equally faint. A badge that vanished would say "this
+  person does not have streaks", when what is true is "this person had one
+  and lost it".
+- **A small number still has to explain itself.** Tapping the badge on You
+  says what the run counts, in the same sentence that is its label and its
+  hover — three copies of it would eventually disagree.
+- **A crew member's run is shown because they chose to show it.** The same
+  shape the quests have had since phase 3. Nothing is ordered by it: the
+  crew stays alphabetical, because any other order is a league table. The
+  user has the same switch, off until turned on, and their number appears
+  beside their own posts only because of it.
+- **The wild card runs against the theme.** On cream paper it is the dark
+  card; in the dark it is the bright one. Everything else on Today is a
+  guess the user can take or leave, and this is the one thing the app asks
+  for. The two palettes are written once each and mapped twice — the app
+  wears one and the card the other — so "the opposite theme" is what the CSS
+  says rather than a third copy of the colours waiting to drift.
+
 ## The checks
 
 `npm run check` bundles `checks/run.ts` with esbuild and runs it on node. No
 test framework: each file states properties about the services out loud and
 the harness counts them, so the output reads as an argument rather than as a
-list of green ticks. Twenty-three checks, a little over four thousand
+list of green ticks. Twenty-four checks, a little over four thousand
 properties.
 
 ```
@@ -516,6 +543,7 @@ proof         points, the multiplier, and proof never touching predictability
 quests        the pool itself: tags, gates, templates, categories
 reading       the model's three claims, each one correctable
 report        the day collected, and what it deliberately drops
+badge         a run is shown because its owner chose to, and ranks nobody
 sharing       off by default, and no photo in the filed report
 streak        what counts as turning up, and that the number can fall
 variety       the head spans categories, the tail is score order
@@ -568,7 +596,7 @@ Rules the suite is built on:
 ```bash
 npm install
 npm run dev              # http://localhost:5173
-npm run check            # the check suite: 23 checks over the services
+npm run check            # the check suite: 24 checks over the services
 npm run build            # tsc -b && vite build  -> dist/
 npm run build:standalone # one self-contained HTML -> Predictable.html
 ```
