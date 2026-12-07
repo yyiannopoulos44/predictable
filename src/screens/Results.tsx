@@ -60,8 +60,16 @@ function Line({ line }: { line: ScoredPrediction }) {
   )
 }
 
-export function Results({ onDone }: { onDone: () => void }) {
-  const { score, resetCheckIn, profile } = useAppState()
+export function Results({
+  onDone,
+  onFiled,
+}: {
+  onDone: () => void
+  /** Where the user lands once the day is filed: the card they can share. */
+  onFiled: () => void
+}) {
+  const { score, resetCheckIn, profile, reportState, submitReport } =
+    useAppState()
   const average = profileService.averagePredictability()
 
   if (!score) {
@@ -194,7 +202,27 @@ export function Results({ onDone }: { onDone: () => void }) {
       </section>
 
       <div className="mt-auto space-y-2 pt-2">
-        <Button onClick={onDone} className="w-full">
+        {reportState === 'filed' ? (
+          <Button onClick={onFiled} className="w-full">
+            See today&rsquo;s card
+          </Button>
+        ) : (
+          <Button
+            onClick={submitReport}
+            disabled={reportState === 'sending'}
+            className="w-full"
+          >
+            {reportState === 'sending'
+              ? 'Filing today…'
+              : 'Submit your daily report'}
+          </Button>
+        )}
+        <p className="text-center text-[12px] leading-relaxed text-muted">
+          {reportState === 'filed'
+            ? 'Today is filed. The model has it from here.'
+            : 'Everything today — what it guessed, what you did about it, which side quests you took — goes to your profile. You will not see it again; it is what makes tomorrow’s quests sharper.'}
+        </p>
+        <Button variant="secondary" onClick={onDone} className="w-full">
           Done
         </Button>
         <Button

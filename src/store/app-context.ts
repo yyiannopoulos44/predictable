@@ -1,4 +1,5 @@
 import { createContext } from 'react'
+import type { ReportState } from './reportState'
 import type {
   Answers,
   ColdStart,
@@ -12,6 +13,7 @@ import type {
   Proof,
   ProofLog,
   Quest,
+  ReportCard,
   QuestFeedback,
   RankedQuest,
   SelfGuess,
@@ -56,6 +58,15 @@ export type AppStateValue = {
   score: DayScore | null
   /** Clears the check-in so the flow can be run again. */
   resetCheckIn: () => void
+
+  /** Where today's report has got to. 'filed' means it is already up. */
+  reportState: ReportState
+  /** Files the day. Does nothing once today's is already up. */
+  submitReport: () => void
+  /** Today's report as something worth posting, once it has been filed. */
+  reportCard: ReportCard | null
+  /** How many days have been filed in total. Never the contents. */
+  reportDays: number
 
   quests: RankedQuest[]
   /** For each of today's predictions, the quest best aimed at breaking it. */

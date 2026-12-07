@@ -8,6 +8,7 @@ export type ScreenId =
   | 'today'
   | 'checkin'
   | 'results'
+  | 'report'
   | 'quests'
   | 'crew'
   | 'you'

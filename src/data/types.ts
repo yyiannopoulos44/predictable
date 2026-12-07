@@ -282,6 +282,57 @@ export type UserProfile = {
   guess?: SelfGuess
 }
 
+/* ------------------------------------------------------- the daily report */
+
+/** One of the day's three, as it goes into the report. */
+export type ReportedPrediction = {
+  id: string
+  category: Category
+  statement: string
+  confidence: number
+  verdict: Verdict
+  points: number
+  /**
+   * What was offered to back a break up — the kind only. A photo's name and
+   * a written note are the user's, and have no business leaving the device.
+   */
+  proof?: ProofKind
+  /** The question the evening asked about this one, and what was said. */
+  followUp?: { question: string; answer: string }
+}
+
+/** A quest as the day left it. */
+export type ReportedQuest = {
+  id: string
+  title: string
+  category: Category
+  /** What the user did about it. Absent means it sat there, unanswered. */
+  reaction?: QuestFeedback
+  /** Whether the crew were shown it. */
+  shared: boolean
+}
+
+/**
+ * Everything the day amounted to, in one object. This is what gets filed:
+ * the report is the unit the profile is built from, one a day, and it is
+ * deliberately more than the user is shown back.
+ */
+export type DailyReport = {
+  /** Local calendar day, `YYYY-MM-DD`. One report per day, no more. */
+  day: string
+  filedAt: number
+  predictability: number
+  points: number
+  defied: number
+  total: number
+  /** What the user guessed about themselves, if they were ever asked. */
+  guessed?: number
+  predictions: ReportedPrediction[]
+  quests: ReportedQuest[]
+  /** Which parts of the day it touched. What the built-up profile reads. */
+  categories: Category[]
+}
+
 /* ------------------------------------------------------------------- stats */
 
 export type User = {

@@ -18,6 +18,7 @@ export type {
   ColdStart,
   CheckIn,
   CrewMember,
+  DailyReport,
   DayRecord,
   FollowUp,
   FollowUpLog,
@@ -31,6 +32,8 @@ export type {
   ProofLog,
   ProfileSettings,
   Question,
+  ReportedPrediction,
+  ReportedQuest,
   QuestionOption,
   QuestionStep,
   Quest,
@@ -57,6 +60,11 @@ export type {
 } from './types'
 
 export { coldStartDeck, summariseColdStart } from './coldStart'
+export { collectReport, dayStamp, reportCard } from './reportService'
+export { shareStory, storyImage } from './storyImage'
+export { STORY, longDay } from './story'
+export type { ShareResult } from './storyImage'
+export type { Highlight, ReportCard, ReportInput } from './reportService'
 export { understandingsFor, UNDERSTANDING_COUNT } from './understanding'
 export type { Understanding } from './understanding'
 export type { ColdStartSummary } from './coldStart'

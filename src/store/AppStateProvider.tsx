@@ -9,7 +9,11 @@ import {
   tasteBreakdown,
   type Answers,
   type CheckIn,
+  type DailyReport,
   type FollowUpLog,
+  collectReport,
+  dayStamp,
+  reportCard as buildReportCard,
   type ColdStart,
   type Identity,
   type Proof,
@@ -23,6 +27,8 @@ import {
 } from '../services'
 import { AppStateContext, type AppStateValue } from './app-context'
 import { clearProfile, loadProfile, saveProfile } from './profileStorage'
+import { reportStore } from './reportStorage'
+import type { ReportState } from './reportState'
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   // Fixed once per session: the predictions must not change under the user
@@ -52,6 +58,21 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
    * the profile.
    */
   const [followUps, setFollowUps] = useState<FollowUpLog>({})
+
+  /**
+   * Reports already filed. Read once: nothing in the app shows them back,
+   * so there is nothing to keep in step with.
+   */
+  const [filed, setFiled] = useState<DailyReport[]>(() => reportStore.all())
+  const [sending, setSending] = useState(false)
+
+  const todaysReport =
+    filed.find((r) => r.day === dayStamp(today)) ?? null
+  const reportState: ReportState = todaysReport
+    ? 'filed'
+    : sending
+      ? 'sending'
+      : 'idle'
   const [proof, setProofLog] = useState<ProofLog>({})
   const [recommender, setRecommender] = useState<RecommenderState>(() =>
     questRecommender.initialState(profile),
@@ -139,6 +160,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const resetProfile = useCallback(() => {
+    reportStore.clear()
+    setFiled([])
     clearProfile()
     setProfile(null)
     setCheckIn({})
@@ -218,6 +241,55 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [checkInComplete, predictions, checkIn, streakBefore, proof],
   )
 
+  /**
+   * Files the day. Once only: a second call on a day already filed does
+   * nothing, because a report is the day, not a snapshot of this moment.
+   */
+  const submitReport = useCallback(() => {
+    if (!score || todaysReport || sending) return
+    const report = collectReport({
+      today,
+      score,
+      predictions,
+      proof,
+      followUps,
+      quests,
+      doneToday,
+      questFeedback: recommender.feedback,
+      sharedQuests,
+      ...(profile?.guess ? { guess: profile.guess } : {}),
+    })
+    setSending(true)
+    void reportStore.upload(report).then(() => {
+      setSending(false)
+      // Read back rather than appended, so what the app believes is filed is
+      // what the store actually holds.
+      setFiled(reportStore.all())
+    })
+  }, [
+    score,
+    todaysReport,
+    sending,
+    today,
+    predictions,
+    proof,
+    followUps,
+    quests,
+    doneToday,
+    recommender.feedback,
+    sharedQuests,
+    profile,
+  ])
+
+  /** The part of a filed report the user is allowed to hold up. */
+  const reportCard = useMemo(
+    () =>
+      todaysReport && score
+        ? buildReportCard(todaysReport, score.verdict)
+        : null,
+    [todaysReport, score],
+  )
+
   const toggleQuestShare = useCallback((questId: string) => {
     setSharedQuests((prev) => ({ ...prev, [questId]: !prev[questId] }))
   }, [])
@@ -289,6 +361,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setProof,
       score,
       resetCheckIn,
+      reportState,
+      submitReport,
+      reportCard,
+      reportDays: filed.length,
       quests,
       breakers,
       pairQuest,
@@ -322,6 +398,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setProof,
       score,
       resetCheckIn,
+      reportState,
+      submitReport,
+      reportCard,
+      filed,
       quests,
       breakers,
       pairQuest,

@@ -5,6 +5,7 @@ import { CheckIn } from './screens/CheckIn'
 import { ColdStart } from './screens/ColdStart'
 import { Crew } from './screens/Crew'
 import { Reading } from './screens/Reading'
+import { Report } from './screens/Report'
 import { Onboarding } from './screens/Onboarding'
 import { Lifestyle } from './screens/Lifestyle'
 import { SignUp } from './screens/SignUp'
@@ -135,7 +136,14 @@ export default function App() {
           />
         )
       case 'results':
-        return <Results onDone={() => goToTab('today')} />
+        return (
+          <Results
+            onDone={() => goToTab('today')}
+            onFiled={() => setScreen('report')}
+          />
+        )
+      case 'report':
+        return <Report onDone={() => goToTab('today')} />
       case 'quests':
         return <Quests />
       case 'crew':
