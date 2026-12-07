@@ -151,9 +151,13 @@ export const profileService: ProfileService = {
       'backed-it': brokeToday.some((l) => l.proof !== undefined),
     }
 
+    // Capped at the target: "6 of 5" is nonsense wherever it is printed, and
+    // the screen only avoids printing it because an earned badge says
+    // "Earned" instead.
+    const towards = (have: number, need: number) => ({ have: Math.min(have, need), need })
     const progress: Record<string, { have: number; need: number }> = {
-      'five-categories': { have: week.size, need: 5 },
-      'six-categories': { have: fortnight.size, need: CATEGORIES.length },
+      'five-categories': towards(week.size, 5),
+      'six-categories': towards(fortnight.size, CATEGORIES.length),
     }
 
     const scored: ScoredAchievement[] = ACHIEVEMENTS.map((achievement) => ({
