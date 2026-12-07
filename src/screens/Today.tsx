@@ -2,6 +2,7 @@ import { Button } from '../components/Button'
 import { Explainer } from '../components/Explainer'
 import { PredictionCard } from '../components/PredictionCard'
 import { useAppState } from '../store/useAppState'
+import type { SelfGuess } from '../services'
 
 const dateLabel = (d: Date) =>
   d.toLocaleDateString('en-GB', {
@@ -11,7 +12,7 @@ const dateLabel = (d: Date) =>
   })
 
 export function Today({ onCheckIn }: { onCheckIn: () => void }) {
-  const { today, predictions, breakers, checkInComplete, score } =
+  const { today, predictions, breakers, checkInComplete, score, profile } =
     useAppState()
 
   const overall = Math.round(
@@ -34,6 +35,8 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
           The model is {overall}% sure overall. Your job is to make it wrong.
         </p>
       </header>
+
+      {profile?.guess && <GuessLine guess={profile.guess} modelSays={overall} />}
 
       <Explainer
         summary={
@@ -87,5 +90,56 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
         )}
       </div>
     </div>
+  )
+}
+
+/**
+ * The user's own estimate against the model's. This is the argument the whole
+ * app is making, so it sits above the predictions rather than in a footnote —
+ * and it says nothing clever when the two agree.
+ */
+function GuessLine({
+  guess,
+  modelSays,
+}: {
+  guess: SelfGuess
+  modelSays: number
+}) {
+  const gap = modelSays - guess.predictability
+  const verdict =
+    Math.abs(gap) < 8
+      ? 'Close enough. You know yourself.'
+      : gap > 0
+        ? 'The model thinks it has you more worked out than you do.'
+        : 'You rate yourself as more of a creature of habit than the model does.'
+
+  return (
+    <section className="rounded-2xl border border-border bg-surface p-4">
+      <h2 className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
+        You said, it says
+      </h2>
+      <div className="mt-3 flex items-end gap-4">
+        <div>
+          <p className="font-display text-[26px] leading-none font-semibold tabular-nums">
+            {guess.predictability}%
+          </p>
+          <p className="mt-1 text-[12px] text-muted">your guess</p>
+        </div>
+        <div className="pb-1 text-[13px] text-muted">vs</div>
+        <div>
+          <p className="font-display text-[26px] leading-none font-semibold tabular-nums text-accent-ink">
+            {modelSays}%
+          </p>
+          <p className="mt-1 text-[12px] text-muted">the model today</p>
+        </div>
+      </div>
+      <p className="mt-3 text-[13px] leading-relaxed text-muted">{verdict}</p>
+      {guess.ownCall !== '' && (
+        <p className="mt-3 border-t border-border pt-3 text-[13px] leading-relaxed">
+          <span className="text-muted">Your own call: </span>
+          {guess.ownCall}
+        </p>
+      )}
+    </section>
   )
 }

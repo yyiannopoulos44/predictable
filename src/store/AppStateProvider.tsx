@@ -16,6 +16,7 @@ import {
   type QuestFeedback,
   type RankedQuest,
   type RecommenderState,
+  type SelfGuess,
   type UserProfile,
   type Verdict,
 } from '../services'
@@ -120,6 +121,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     })
   }, [])
 
+  const saveGuess = useCallback((guess: SelfGuess) => {
+    setProfile((prev) => {
+      if (!prev) return prev
+      const next: UserProfile = { ...prev, guess }
+      saveProfile(next)
+      return next
+    })
+  }, [])
+
   const resetProfile = useCallback(() => {
     clearProfile()
     setProfile(null)
@@ -218,6 +228,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       saveIdentity,
       saveAnswers,
       saveColdStart,
+      saveGuess,
       resetProfile,
       today,
       predictions,
@@ -247,6 +258,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       saveIdentity,
       saveAnswers,
       saveColdStart,
+      saveGuess,
       resetProfile,
       today,
       predictions,

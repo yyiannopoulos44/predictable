@@ -4,6 +4,7 @@ import { BottomNav } from './components/BottomNav'
 import { CheckIn } from './screens/CheckIn'
 import { ColdStart } from './screens/ColdStart'
 import { Crew } from './screens/Crew'
+import { Reading } from './screens/Reading'
 import { Onboarding } from './screens/Onboarding'
 import { Lifestyle } from './screens/Lifestyle'
 import { SignUp } from './screens/SignUp'
@@ -20,6 +21,7 @@ const FULL_BLEED = new Set<ScreenId>([
   'signup',
   'lifestyle',
   'coldstart',
+  'reading',
 ])
 
 /**
@@ -32,10 +34,16 @@ export default function App() {
   // picks it up rather than skipping it. `undefined` means never asked; an
   // empty object means asked and skipped, and must not ask again.
   const swipedAlready = profile?.coldStart !== undefined
+  // The guess has to be taken before the model shows a number, so the first
+  // run stops here too.
+  const guessedAlready = profile?.guess !== undefined
   // Pick up wherever the sign-up flow was left, so a reload mid-way does not
   // start the intro over.
   const [screen, setScreen] = useState<ScreenId>(() => {
-    if (profileComplete) return swipedAlready ? 'today' : 'coldstart'
+    if (profileComplete) {
+      if (!swipedAlready) return 'coldstart'
+      return guessedAlready ? 'today' : 'reading'
+    }
     return profile ? 'lifestyle' : 'onboarding'
   })
   /**
@@ -80,10 +88,23 @@ export default function App() {
             }
           />
         )
+      case 'reading':
+        return (
+          <Reading
+            onDone={() => setScreen(returnTo)}
+            onBack={() => setScreen(guessedAlready ? returnTo : 'coldstart')}
+          />
+        )
       case 'coldstart':
         return (
           <ColdStart
-            onDone={() => setScreen(returnTo)}
+            onDone={() =>
+              // A first run carries on to the model's reading of you; coming
+              // back later goes back where it came from.
+              returnTo === 'today' && !guessedAlready
+                ? setScreen('reading')
+                : setScreen(returnTo)
+            }
             // A first run came from the questions; reopening it from You
             // goes back to You.
             onBack={() => setScreen(swipedAlready ? returnTo : 'lifestyle')}
@@ -125,6 +146,7 @@ export default function App() {
             onEditDetails={() => editFrom('you', 'signup')}
             onEditAnswers={() => editFrom('you', 'lifestyle')}
             onSwipeAgain={() => editFrom('you', 'coldstart')}
+            onReview={() => editFrom('you', 'reading')}
           />
         )
     }

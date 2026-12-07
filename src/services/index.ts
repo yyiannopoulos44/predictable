@@ -32,6 +32,7 @@ export type {
   QuestionStep,
   Quest,
   QuestFeedback,
+  SelfGuess,
   Signal,
   TasteProfile,
   UserProfile,
@@ -53,6 +54,8 @@ export type {
 } from './types'
 
 export { coldStartDeck, summariseColdStart } from './coldStart'
+export { understandingsFor, UNDERSTANDING_COUNT } from './understanding'
+export type { Understanding } from './understanding'
 export type { ColdStartSummary } from './coldStart'
 export { predictionEngine } from './predictionService'
 export { personalSeedsFor } from './personalPredictions'

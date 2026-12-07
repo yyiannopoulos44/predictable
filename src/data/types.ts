@@ -220,6 +220,18 @@ export type ProfileSettings = {
  */
 export type ColdStart = Record<string, 'more' | 'less'>
 
+/**
+ * What the user said about themselves before the model said anything. Kept so
+ * the app can put the two numbers side by side, which is the whole argument:
+ * you are more predictable than you think.
+ */
+export type SelfGuess = {
+  /** The user's own estimate of their predictability, 0–100. */
+  predictability: number
+  /** One thing they say they will certainly do. Free text, may be empty. */
+  ownCall: string
+}
+
 export type UserProfile = {
   identity: Identity
   answers: Answers
@@ -229,6 +241,8 @@ export type UserProfile = {
   settings?: ProfileSettings
   /** Absent until the swipe step has been through, empty if it was skipped. */
   coldStart?: ColdStart
+  /** Absent until the user has been asked to guess, before any prediction. */
+  guess?: SelfGuess
 }
 
 /* ------------------------------------------------------------------- stats */

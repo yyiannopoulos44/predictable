@@ -4,6 +4,7 @@ export type ScreenId =
   | 'signup'
   | 'lifestyle'
   | 'coldstart'
+  | 'reading'
   | 'today'
   | 'checkin'
   | 'results'

@@ -61,7 +61,7 @@ function Line({ line }: { line: ScoredPrediction }) {
 }
 
 export function Results({ onDone }: { onDone: () => void }) {
-  const { score, resetCheckIn } = useAppState()
+  const { score, resetCheckIn, profile } = useAppState()
   const average = profileService.averagePredictability()
 
   if (!score) {
@@ -119,6 +119,32 @@ export function Results({ onDone }: { onDone: () => void }) {
           </>
         }
       />
+
+      {profile?.guess && (
+        <Card>
+          <h2 className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
+            Against your own guess
+          </h2>
+          <div className="mt-3 flex items-end gap-4">
+            <div>
+              <p className="font-display text-[26px] leading-none font-semibold tabular-nums">
+                {profile.guess.predictability}%
+              </p>
+              <p className="mt-1 text-[12px] text-muted">you said</p>
+            </div>
+            <div className="pb-1 text-[13px] text-muted">vs</div>
+            <div>
+              <p className="font-display text-[26px] leading-none font-semibold tabular-nums text-accent-ink">
+                {score.predictability}%
+              </p>
+              <p className="mt-1 text-[12px] text-muted">today</p>
+            </div>
+          </div>
+          <p className="mt-3 text-[13px] leading-relaxed text-muted">
+            {guessVerdict(profile.guess.predictability, score.predictability)}
+          </p>
+        </Card>
+      )}
 
       <Card>
         <div className="flex items-center justify-between text-[13px]">
@@ -184,4 +210,17 @@ export function Results({ onDone }: { onDone: () => void }) {
       </div>
     </div>
   )
+}
+
+/**
+ * One day is one day: the line says so rather than pretending a single
+ * check-in settles the question.
+ */
+function guessVerdict(guessed: number, actual: number): string {
+  const gap = actual - guessed
+  if (Math.abs(gap) < 8)
+    return 'You called it. One day is not proof, but you were close.'
+  if (gap > 0)
+    return `Today you came out ${gap} points more predictable than you thought. One day, though.`
+  return `Today you were ${-gap} points less predictable than you gave yourself credit for.`
 }

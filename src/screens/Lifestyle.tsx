@@ -1,64 +1,17 @@
 import { useMemo, useState } from 'react'
 import { Button } from '../components/Button'
-import { ChipGroup } from '../components/ChipGroup'
-import { Field } from '../components/Field'
+import { QuestionBlock } from '../components/QuestionBlock'
 import {
   QUESTION_STEPS,
   isQuestionVisible,
   pruneHiddenAnswers,
   type Answers,
-  type Question,
 } from '../services'
 import { useAppState } from '../store/useAppState'
 
 type Props = {
   onDone: () => void
   onBack: () => void
-}
-
-function QuestionBlock({
-  question,
-  answers,
-  onChange,
-}: {
-  question: Question
-  answers: Answers
-  onChange: (value: string | string[]) => void
-}) {
-  const value = answers[question.id]
-
-  if (question.kind === 'text') {
-    return (
-      <Field
-        label={question.label}
-        hint={question.hint}
-        placeholder={question.placeholder}
-        value={typeof value === 'string' ? value : ''}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    )
-  }
-
-  return (
-    <div>
-      <span className="block text-[14px] leading-snug font-semibold">
-        {question.label}
-      </span>
-      {question.hint && (
-        <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
-          {question.hint}
-        </p>
-      )}
-      <ChipGroup
-        label={question.label}
-        options={question.options ?? []}
-        value={value}
-        multiple={question.kind === 'multi'}
-        exclusive={question.exclusive}
-        onChange={onChange}
-      />
-    </div>
-  )
 }
 
 export function Lifestyle({ onDone, onBack }: Props) {

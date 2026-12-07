@@ -13,6 +13,7 @@ import type {
   Quest,
   QuestFeedback,
   RankedQuest,
+  SelfGuess,
   UserProfile,
   Verdict,
 } from '../services'
@@ -26,6 +27,8 @@ export type AppStateValue = {
   saveAnswers: (answers: Answers) => void
   /** The onboarding swipes. An empty object records that the step was seen. */
   saveColdStart: (swipes: ColdStart) => void
+  /** The user's own guess, taken before the model shows a single number. */
+  saveGuess: (guess: SelfGuess) => void
   /** Wipes the profile and the day, back to a first run. */
   resetProfile: () => void
 

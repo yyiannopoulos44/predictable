@@ -69,5 +69,18 @@ function isProfile(value: unknown): value is UserProfile {
     }
   }
 
+  // The guess is shown next to the model's own number, so a wrong shape
+  // would put nonsense on the first screen the user sees.
+  if (v.guess !== undefined) {
+    if (
+      typeof v.guess !== 'object' ||
+      v.guess === null ||
+      typeof v.guess.predictability !== 'number' ||
+      !Number.isFinite(v.guess.predictability) ||
+      typeof v.guess.ownCall !== 'string'
+    )
+      return false
+  }
+
   return true
 }
