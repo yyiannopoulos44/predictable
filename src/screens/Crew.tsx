@@ -1,5 +1,7 @@
+import { CategoryChip } from '../components/CategoryChip'
+import { SampleShot } from '../components/SampleShot'
 import { profileService } from '../services'
-import type { Quest } from '../services'
+import type { Quest, QuestProof } from '../services'
 import { useAppState } from '../store/useAppState'
 
 function Avatar({ initials, mine }: { initials: string; mine?: boolean }) {
@@ -16,67 +18,94 @@ function Avatar({ initials, mine }: { initials: string; mine?: boolean }) {
 }
 
 /**
- * One person and what they chose to show. No score, no position, nothing
- * counted — a quest only appears here because somebody decided to share it.
+ * One post: somebody, a picture, and the quest it is of. Nothing is counted
+ * and nobody is ranked — a post is here because its owner decided to put it
+ * here, and because there was a photo to put.
  */
-function Row({
-  initials,
-  name,
-  status,
-  quests,
-  mine,
-}: {
+type Post = {
+  key: string
   initials: string
   name: string
-  status: string
-  quests: Quest[]
-  mine?: boolean
-}) {
+  quest: Quest
+  mine: boolean
+  /** Only the user has a real one. The crew's picture is drawn. */
+  photo?: QuestProof
+}
+
+function PostCard({ post }: { post: Post }) {
+  const when = post.photo
+    ? new Date(post.photo.at).toLocaleTimeString(undefined, {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : 'Earlier today'
+
   return (
     <li
-      className={`rounded-2xl border p-3.5 ${
-        mine ? 'border-accent-ink/30 bg-accent-soft' : 'border-border bg-surface'
-      }`}
+      className={`overflow-hidden rounded-2xl border ${
+        post.mine ? 'border-accent-ink/30' : 'border-border'
+      } bg-surface`}
     >
-      <div className="flex items-center gap-3">
-        <Avatar initials={initials} mine={mine} />
+      <div className="flex items-center gap-3 p-3.5">
+        <Avatar initials={post.initials} mine={post.mine} />
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-semibold">{name}</p>
-          <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
-            {status}
-          </p>
+          <p className="text-[14px] leading-snug font-semibold">{post.name}</p>
+          <p className="mt-0.5 text-[11px] text-muted">{when}</p>
         </div>
+        <CategoryChip category={post.quest.category} />
       </div>
 
-      {quests.length > 0 ? (
-        <ul className="mt-3 space-y-1.5 border-t border-border pt-3">
-          {quests.map((quest) => (
-            <li
-              key={quest.id}
-              className="flex items-baseline gap-2 text-[13px] leading-snug"
-            >
-              <span className="text-accent-ink" aria-hidden>
-                ·
-              </span>
-              {quest.title}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-3 border-t border-border pt-3 text-[12px] leading-relaxed text-muted">
-          Nothing shared.
-        </p>
-      )}
+      <div className="aspect-[4/5] w-full bg-surface-2">
+        {post.photo ? (
+          <img
+            src={post.photo.url}
+            alt={`Your photo for “${post.quest.title}”`}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <SampleShot seed={post.key} category={post.quest.category} />
+        )}
+      </div>
+
+      <p className="p-3.5 text-[15px] leading-snug font-semibold">
+        {post.quest.title}
+      </p>
     </li>
   )
 }
 
 export function Crew() {
-  const { profile, doneToday, sharedQuests } = useAppState()
+  const { profile, doneToday, sharedQuests, questProof } = useAppState()
   const me = profileService.summary(profile)
   const shares = profileService.crewShares()
 
-  const mine = doneToday.filter((quest) => sharedQuests[quest.id])
+  // Shared and backed. The store keeps those two in step, so this is the
+  // same set the daily report calls shared.
+  const mine: Post[] = doneToday
+    .filter((quest) => sharedQuests[quest.id] && questProof[quest.id])
+    .map((quest) => ({
+      key: `me-${quest.id}`,
+      initials: me.initials,
+      name: me.name,
+      quest,
+      mine: true,
+      photo: questProof[quest.id],
+    }))
+
+  const theirs: Post[] = shares.flatMap(({ member, quests }) =>
+    quests.map((quest) => ({
+      key: `${member.id}-${quest.id}`,
+      initials: member.initials,
+      name: member.name,
+      quest,
+      mine: false,
+    })),
+  )
+
+  const feed = [...mine, ...theirs]
+  // Everybody, whether or not they posted: the crew is not the feed, and a
+  // quiet day should not make somebody disappear.
+  const quiet = shares.filter(({ quests }) => quests.length === 0)
 
   return (
     <div className="flex min-h-full flex-col gap-4 px-5 pt-5 pb-8">
@@ -85,37 +114,53 @@ export function Crew() {
           Crew
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-muted">
-          What people chose to show. No scores here, and nobody is ranked
-          against anybody.
+          What people chose to show, and the photo they showed it with. No
+          scores here, and nobody is ranked against anybody.
         </p>
       </header>
 
-      <ul className="space-y-2">
-        <Row
-          mine
-          initials={me.initials}
-          name={me.name}
-          status={
-            mine.length > 0
-              ? 'Shared by you today.'
-              : 'Nothing shared yet. Finish a quest and decide.'
-          }
-          quests={mine}
-        />
-        {shares.map(({ member, quests }) => (
-          <Row
-            key={member.id}
-            initials={member.initials}
-            name={member.name}
-            status={member.status}
-            quests={quests}
-          />
+      {mine.length === 0 && (
+        <p className="rounded-xl border border-border bg-surface px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">
+          You have nothing up today. Finish a side quest, add the photo, and
+          decide whether it goes here.
+        </p>
+      )}
+
+      <ul className="space-y-3">
+        {feed.map((post) => (
+          <PostCard key={post.key} post={post} />
         ))}
       </ul>
 
+      {quiet.length > 0 && (
+        <section>
+          <h2 className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
+            Also in your crew
+          </h2>
+          <ul className="mt-2 space-y-2">
+            {quiet.map(({ member }) => (
+              <li
+                key={member.id}
+                className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3.5"
+              >
+                <Avatar initials={member.initials} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14px] leading-snug font-semibold">
+                    {member.name}
+                  </p>
+                  <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
+                    {member.status}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <p className="mt-auto pt-2 text-center text-[12px] leading-relaxed text-muted">
-        These people are invented for the project. Nobody is being compared to
-        anybody real.
+        These people are invented for the project, and so are their pictures.
+        Nobody is being compared to anybody real.
       </p>
     </div>
   )

@@ -61,6 +61,7 @@ export type {
   WeeklyComparison,
 } from './types'
 
+export { makeRandom } from './random'
 export { coldStartDeck, summariseColdStart } from './coldStart'
 export { collectReport, dayStamp, reportCard } from './reportService'
 export { shareStory, storyImage } from './storyImage'

@@ -360,6 +360,41 @@ the session.
 - **A model that cannot forget cannot be surprised.** Each day's weight falls
   to nothing across `REPORT_WINDOW_DAYS`, so last month stops voting.
 
+## Phase 6 — proof of break
+
+Three changes. A quest used to be finished by saying so, which is fine while
+the list is private and stops being fine the moment it is in front of other
+people.
+
+- **The camera is in the corner.** Every quest card, and every row under Done
+  today, carries an *Add proof* button. Taking the shot marks the quest as
+  well: photographing yourself doing a thing is the strongest way of saying
+  you did it, and asking for the tap afterwards would be asking twice.
+- **The picture is kept, unlike a prediction's.** A photo nobody can look at
+  proves nothing to anybody, and showing it is the point. It is an object URL
+  and nothing more — held by the open page, gone on reload, never written to
+  storage and never carried into a report. Replacing a shot releases the one
+  it replaces, or a long session of second attempts piles up images the
+  browser cannot free.
+- **Nothing reaches the crew on your word alone.** The share switch is dead
+  until there is a photo and says why, the standing "share automatically"
+  choice waits for the photo rather than firing on *done*, and taking the
+  photo back takes the post back with it. The rule lives in the store, not
+  only in the screen that draws the switch, so "shared" means shown wherever
+  it is read — the crew screen and the daily report included.
+- **The crew is a feed, not a leaderboard.** One card per shared quest:
+  whose it is, the picture, the quest. Still no scores and no ranking.
+- **An invented person gets an invented picture, and it says so.** There is
+  no photograph for Marina and none is faked: `SampleShot` draws a seeded
+  abstract tile in the category's colours with SAMPLE in the corner. The
+  user's own posts carry their real photo, and that difference is the point
+  of the screen.
+- **The crew is not the feed.** Somebody who shared nothing still appears,
+  under *Also in your crew*, or a quiet day would delete them.
+- **A quest card can never show a photo.** Proving marks the quest, which
+  takes the card off the list, so the thumbnail and the filename live in Done
+  today. Code the screen cannot reach is the same thing as a bug.
+
 ## Accessibility notes
 
 - The focus ring is the app's own gold, set with longhands. The browser's
