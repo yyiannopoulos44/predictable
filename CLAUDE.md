@@ -59,7 +59,7 @@ src/
   index.css        theme tokens for light and dark
   components/      shell, nav, shared UI
   screens/         Onboarding, SignUp, Lifestyle, ColdStart, Reading,
-                   Today, CheckIn, Results, Quests, Crew, You
+                   Today, CheckIn, Results, Report, Quests, Crew, You
   store/           the day's state: predictions, check-in, recommender
   data/            all sample data, typed
   services/        prediction + recommendation logic behind interfaces
@@ -298,6 +298,44 @@ Rules this phase adds:
 - **The user guesses first.** The app asks how predictable they think they are
   before it shows a single number, then puts the two side by side. One day is
   one day, and the Results line says so.
+
+## Phase 5 — the daily report
+
+One change. At the end of a scored day, Results offers **Submit your daily
+report**. `collectReport` gathers the day — every prediction with its verdict,
+confidence, kind of proof and follow-up answer; the eight quests the model put
+in front of the user and every quest they actually did, with their reaction and
+whether they shared it — and `reportStore.upload` writes it to
+`predictable.reports`, which no screen ever reads back. Day by day that is the
+profile the recommender is meant to grow on.
+
+What the user gets back is the other half: `reportCard` builds a 9:16 card —
+big number, verdict, one line, two to four tiles, the prediction broken by the
+widest margin, and what they did. **Share it** redraws the same card at
+1080×1920 on a canvas and hands it to `navigator.share`, so it goes straight
+into an Instagram or Facebook story; a browser that cannot share a file gets
+the PNG as a download instead.
+
+Rules this phase adds:
+
+- **The report is the app's, the card is the user's.** The upload is the part
+  the user has no access to, and the screen says so plainly rather than
+  pretending nothing was sent. Hiding the collection would be the dishonest
+  version of the same feature.
+- **A report keeps less than it sees.** The text of a written note and a
+  photo's filename are dropped at collection — only `proof.kind` survives —
+  and a check asserts that neither they nor the user's email appear anywhere
+  in the stored JSON or on the shareable card. A mockup that leaks in a
+  screenshot has taught the wrong lesson.
+- **Skipping is a signal.** The eight ranked quests go into the report whether
+  or not they were done. A report of only what happened cannot tell an
+  uninterested user from an unavailable one.
+- **The card is drawn twice, so it must agree twice.** `StoryCard` is the DOM
+  preview and `storyImage` the canvas the user actually posts. Both anchor the
+  lower blocks to the footer, because a thin day left the bottom half of the
+  frame empty when the canvas simply flowed downward.
+- **A day is filed once.** `dayStamp` keys the report by local date; a second
+  submit replaces nothing and the footer switches to *See today's card*.
 
 ## Accessibility notes
 
