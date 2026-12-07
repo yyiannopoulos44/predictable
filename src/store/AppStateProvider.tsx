@@ -57,8 +57,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const crew = useMemo(() => profileService.crew(), [])
 
   const rankContext = useMemo(
-    () => ({ today, predictions, crew }),
-    [today, predictions, crew],
+    () => ({ today, predictions, crew, profile }),
+    [today, predictions, crew, profile],
   )
   const quests = useMemo(
     () => questRecommender.rank(recommender, rankContext),

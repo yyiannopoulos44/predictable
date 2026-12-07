@@ -175,9 +175,7 @@ export function toggleMultiAnswer(
     return isOn ? [] : [exclusive]
   }
 
-  const next = isOn
-    ? current.filter((v) => v !== value)
-    : [...current, value]
+  const next = isOn ? current.filter((v) => v !== value) : [...current, value]
 
   // Choosing anything real means the user is no longer saying "none".
   return exclusive ? next.filter((v) => v !== exclusive) : next
@@ -271,4 +269,35 @@ export function initialsFor(identity: Identity): string {
   if (parts.length === 0) return (identity.email[0] ?? 'Y').toUpperCase()
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
   return (parts[0][0] + parts[1][0]).toUpperCase()
+}
+
+/**
+ * Which answer each {token} in a quest's text stands for, and what to say
+ * when that answer is missing. The fallback is not optional: the sentence
+ * still has to read for somebody who skipped the question.
+ */
+const TEMPLATE_TOKENS: Record<
+  string,
+  { questionId: string; fallback: string }
+> = {
+  area: { questionId: 'area', fallback: 'your neighbourhood' },
+  studyField: { questionId: 'studyField', fallback: 'your subject' },
+}
+
+/**
+ * Puts the user's own words into a suggestion, so a quest can name their part
+ * of town. Done in the service, at ranking time, because screens do not
+ * compute — they are handed the finished sentence.
+ */
+export function fillTemplate(
+  text: string,
+  profile: UserProfile | null,
+): string {
+  return text.replace(/\{(\w+)\}/g, (whole, token: string) => {
+    const spec = TEMPLATE_TOKENS[token]
+    if (!spec) return whole
+    const answer = profile?.answers[spec.questionId]
+    const value = Array.isArray(answer) ? answer[0] : answer
+    return value && value.trim() !== '' ? value.trim() : spec.fallback
+  })
 }

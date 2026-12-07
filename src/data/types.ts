@@ -123,6 +123,16 @@ export type Quest = {
    * real seed, and every seed must have something that breaks it.
    */
   breaks: string[]
+  /**
+   * Who it is possible for, same shape as a prediction's. A quest that costs
+   * money has no business being offered to somebody who said they have none.
+   */
+  requires?: SeedRequirement
+  /**
+   * Which entries on the user's "never" list this quest would ask them to
+   * break. Kept apart from `tags`, which carry weight: these only exclude.
+   */
+  avoid?: string[]
 }
 
 /** How the user has reacted to a quest. Drives the reordering. */

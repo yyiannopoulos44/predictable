@@ -123,6 +123,12 @@ export type RankContext = {
    * list with one fewer thing to say.
    */
   crew?: CrewMember[]
+  /**
+   * The live profile, read for what is possible rather than for taste: taste
+   * is already derived into `RecommenderState`. Optional, and when it is
+   * missing nothing is filtered out.
+   */
+  profile?: UserProfile | null
 }
 
 /**

@@ -6,8 +6,14 @@ import {
   type Prediction,
   type Quest,
   type QuestFeedback,
+  type UserProfile,
 } from '../data'
-import { deriveTagAffinity, deriveTaste } from './profileBuilder'
+import {
+  deriveTagAffinity,
+  deriveTaste,
+  fillTemplate,
+  fitsProfile,
+} from './profileBuilder'
 import { clamp, dayKey, makeRandom } from './random'
 import type {
   PairedQuest,
@@ -95,6 +101,20 @@ function isReturningLike(
   return startOfDay(context.today) >= likedReturnDay(quest.id, likedAt)
 }
 
+/** The "never" list, as an array whatever shape the answer was stored in. */
+function neverList(profile: UserProfile | null | undefined): string[] {
+  const answer = profile?.answers['neverDo']
+  return Array.isArray(answer) ? answer : answer ? [answer] : []
+}
+
+/** A copy of a quest with the user's own words filled into its text. */
+function personalise(quest: Quest, profile: UserProfile | null): Quest {
+  const title = fillTemplate(quest.title, profile)
+  const blurb = fillTemplate(quest.blurb, profile)
+  if (title === quest.title && blurb === quest.blurb) return quest
+  return { ...quest, title, blurb }
+}
+
 /**
  * Whether a quest belongs in the list at all. Two of the three variety rules
  * live here, because a quest the user has turned down should not be ranked
@@ -107,6 +127,15 @@ function isAvailable(
 ): boolean {
   // "Fewer like this" is an answer, not a nudge down the page.
   if (state.feedback[quest.id] === 'less') return false
+
+  // What the user said is not possible for them. A quest that costs money has
+  // no business being offered to somebody who said they have none.
+  if (!fitsProfile(quest.requires, context.profile ?? null)) return false
+
+  // And what they said they will never do. Same reasoning as "fewer like
+  // this": they answered, so the quest goes, rather than ranking low.
+  const never = neverList(context.profile)
+  if (quest.avoid?.some((tag) => never.includes(tag))) return false
 
   // A finished quest rests, so tomorrow is not a repeat of today.
   const finished = state.doneAt[quest.id]
@@ -264,49 +293,51 @@ export const questRecommender: QuestRecommender = {
 
     const ranked: RankedQuest[] = QUESTS.filter((quest) =>
       isAvailable(quest, state, context),
-    ).map((quest) => {
-      const likedByPeers = peers.filter((p) =>
-        p.lovedQuests.includes(quest.id),
-      ).length
-      const parts = {
-        appeal: quest.baseAppeal,
-        category: state.taste[quest.category] ?? 0.5,
-        tags: meanTagAffinity(quest, state.tagAffinity),
-        comfort: comfort(quest),
-      }
-      const base =
-        WEIGHTS.appeal * parts.appeal +
-        WEIGHTS.category * parts.category +
-        WEIGHTS.tags * parts.tags +
-        WEIGHTS.comfort * parts.comfort
+    )
+      .map((quest) => personalise(quest, context.profile ?? null))
+      .map((quest) => {
+        const likedByPeers = peers.filter((p) =>
+          p.lovedQuests.includes(quest.id),
+        ).length
+        const parts = {
+          appeal: quest.baseAppeal,
+          category: state.taste[quest.category] ?? 0.5,
+          tags: meanTagAffinity(quest, state.tagAffinity),
+          comfort: comfort(quest),
+        }
+        const base =
+          WEIGHTS.appeal * parts.appeal +
+          WEIGHTS.category * parts.category +
+          WEIGHTS.tags * parts.tags +
+          WEIGHTS.comfort * parts.comfort
 
-      // A quest aimed at one of today's three is worth more than one aimed at
-      // nothing in particular, and the surer the guess the more it is worth.
-      const target = bestTarget(quest, context.predictions)
-      const aimed = target ? BREAKS_BONUS * (target.confidence / 100) : 0
+        // A quest aimed at one of today's three is worth more than one aimed at
+        // nothing in particular, and the surer the guess the more it is worth.
+        const target = bestTarget(quest, context.predictions)
+        const aimed = target ? BREAKS_BONUS * (target.confidence / 100) : 0
 
-      // A like that has come round lands near the top on its day, and keeps
-      // that place until the user does something about it.
-      const returning = isReturningLike(quest, state, context)
+        // A like that has come round lands near the top on its day, and keeps
+        // that place until the user does something about it.
+        const returning = isReturningLike(quest, state, context)
 
-      const reaction = state.feedback[quest.id]
-      const score = clamp(
-        base +
-          aimed +
-          (returning ? LIKED_RETURN_BONUS : 0) +
-          (reaction ? FEEDBACK_SHIFT[reaction] : 0),
-      )
+        const reaction = state.feedback[quest.id]
+        const score = clamp(
+          base +
+            aimed +
+            (returning ? LIKED_RETURN_BONUS : 0) +
+            (reaction ? FEEDBACK_SHIFT[reaction] : 0),
+        )
 
-      return {
-        quest,
-        score,
-        why: returning
-          ? 'You liked this a few days ago. Here it is again.'
-          : explain(quest, state, parts, score, likedByPeers),
-        breaksToday: target,
-        likedByPeers,
-      }
-    })
+        return {
+          quest,
+          score,
+          why: returning
+            ? 'You liked this a few days ago. Here it is again.'
+            : explain(quest, state, parts, score, likedByPeers),
+          breaksToday: target,
+          likedByPeers,
+        }
+      })
 
     // Ties broken by id so the order never wobbles between renders.
     ranked.sort(
@@ -378,9 +409,7 @@ export function questForPrediction(
   ranked: RankedQuest[],
   predictionId: string,
 ): RankedQuest | null {
-  return (
-    ranked.find((r) => r.quest.breaks.includes(predictionId)) ?? null
-  )
+  return ranked.find((r) => r.quest.breaks.includes(predictionId)) ?? null
 }
 
 /**
@@ -388,10 +417,7 @@ export function questForPrediction(
  * it should not make them invisible, or there is nowhere to decide whether to
  * share one.
  */
-export function questsDoneOn(
-  state: RecommenderState,
-  date: Date,
-): Quest[] {
+export function questsDoneOn(state: RecommenderState, date: Date): Quest[] {
   const key = dayKey(date)
   return QUESTS.filter((quest) => {
     const at = state.doneAt[quest.id]

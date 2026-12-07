@@ -201,6 +201,72 @@ export const QUESTION_STEPS: QuestionStep[] = [
     ],
   },
   {
+    id: 'applies',
+    title: 'What is actually possible',
+    blurb:
+      'These rule quests out rather than nudging them. Nothing here is a judgement.',
+    questions: [
+      {
+        id: 'budget',
+        label: 'How much can a quest cost you in a week?',
+        kind: 'single',
+        options: [
+          { value: 'none', label: 'Nothing at all' },
+          { value: 'small', label: 'Up to €5' },
+          { value: 'medium', label: 'Up to €15' },
+        ],
+      },
+      {
+        id: 'freeWhen',
+        label: 'When are you actually free?',
+        kind: 'single',
+        options: [
+          { value: 'mornings', label: 'Mornings' },
+          { value: 'afternoons', label: 'Afternoons' },
+          { value: 'evenings', label: 'Evenings' },
+          { value: 'varies', label: 'It moves around' },
+        ],
+      },
+      {
+        id: 'livesWith',
+        label: 'Who do you live with?',
+        kind: 'single',
+        options: [
+          { value: 'parents', label: 'Family' },
+          { value: 'flatmates', label: 'Flatmates' },
+          { value: 'partner', label: 'A partner' },
+          { value: 'alone', label: 'On my own' },
+        ],
+      },
+      {
+        id: 'hasCar',
+        label: 'Do you have a car?',
+        kind: 'single',
+        options: [
+          { value: 'yes', label: 'Yes' },
+          { value: 'no', label: 'No' },
+        ],
+      },
+      {
+        id: 'hasPet',
+        label: 'Do you have a pet?',
+        kind: 'single',
+        options: [
+          { value: 'yes', label: 'Yes' },
+          { value: 'no', label: 'No' },
+        ],
+      },
+      {
+        id: 'area',
+        label: 'Which part of town?',
+        hint: 'Only used to word a few quests. It is never shown to anyone.',
+        kind: 'text',
+        placeholder: 'Nea Smyrni',
+        optional: true,
+      },
+    ],
+  },
+  {
     id: 'goals',
     title: 'What would you like to break?',
     blurb:
@@ -217,6 +283,20 @@ export const QUESTION_STEPS: QuestionStep[] = [
           { value: 'study', label: 'Leaving work to the deadline' },
           { value: 'social', label: 'Ignoring messages' },
           { value: 'food', label: 'Eating out every day' },
+        ],
+      },
+      {
+        id: 'neverDo',
+        label: 'And what is simply off the table?',
+        hint: 'Anything you pick here is ruled out completely, not just ranked lower.',
+        kind: 'multi',
+        optional: true,
+        options: [
+          { value: 'strangers', label: 'Talking to people I do not know' },
+          { value: 'spend', label: 'Spending money' },
+          { value: 'cold', label: 'Cold water' },
+          { value: 'early', label: 'Early mornings' },
+          { value: 'public', label: 'Posting anything publicly' },
         ],
       },
       {
