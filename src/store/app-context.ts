@@ -15,6 +15,7 @@ import type {
   Quest,
   ReportCard,
   QuestFeedback,
+  QuestProofLog,
   RankedQuest,
   SelfGuess,
   UserProfile,
@@ -78,6 +79,13 @@ export type AppStateValue = {
   /** Which finished quests the user has chosen to show the crew. */
   sharedQuests: Record<string, boolean>
   toggleQuestShare: (questId: string) => void
+  /**
+   * The photo behind each proved quest, for this page view only. Nothing
+   * here survives a reload, and nothing is written anywhere.
+   */
+  questProof: QuestProofLog
+  proveQuest: (questId: string, file: File) => void
+  unproveQuest: (questId: string) => void
   /** Whether a finished quest is shared without being asked. */
   shareByDefault: boolean
   setShareByDefault: (value: boolean) => void

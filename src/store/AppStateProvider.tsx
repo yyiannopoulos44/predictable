@@ -20,6 +20,7 @@ import {
   type Proof,
   type ProofLog,
   type QuestFeedback,
+  type QuestProofLog,
   type RankedQuest,
   type RecommenderState,
   type SelfGuess,
@@ -92,6 +93,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     useState<AppStateValue['lastReaction']>(null)
   /** Per-quest sharing, for this session only. The default is in the profile. */
   const [sharedQuests, setSharedQuests] = useState<Record<string, boolean>>({})
+
+  /**
+   * The photos behind today's finished quests. These are object URLs into
+   * images the browser is holding for this page: nothing is uploaded, and a
+   * reload loses them, which the screens say out loud.
+   */
+  const [questProof, setQuestProof] = useState<QuestProofLog>({})
 
   const shareByDefault = sharesByDefault(profile)
 
@@ -306,6 +314,31 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setSharedQuests((prev) => ({ ...prev, [questId]: !prev[questId] }))
   }, [])
 
+  /**
+   * Keeps a photo against a quest. The old one's object URL is released as
+   * it goes: the browser holds the image until that happens, and a long
+   * session of replaced shots would quietly pile them up.
+   */
+  const proveQuest = useCallback((questId: string, file: File) => {
+    const url = URL.createObjectURL(file)
+    setQuestProof((prev) => {
+      const old = prev[questId]
+      if (old) URL.revokeObjectURL(old.url)
+      return { ...prev, [questId]: { name: file.name, url, at: Date.now() } }
+    })
+  }, [])
+
+  const unproveQuest = useCallback((questId: string) => {
+    setQuestProof((prev) => {
+      const old = prev[questId]
+      if (!old) return prev
+      URL.revokeObjectURL(old.url)
+      const next = { ...prev }
+      delete next[questId]
+      return next
+    })
+  }, [])
+
   const setShareByDefault = useCallback(
     (value: boolean) => {
       setProfile((prev) => {
@@ -383,6 +416,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       doneToday,
       sharedQuests,
       toggleQuestShare,
+      questProof,
+      proveQuest,
+      unproveQuest,
       shareByDefault,
       setShareByDefault,
       taste,
@@ -420,6 +456,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       doneToday,
       sharedQuests,
       toggleQuestShare,
+      questProof,
+      proveQuest,
+      unproveQuest,
       shareByDefault,
       setShareByDefault,
       taste,

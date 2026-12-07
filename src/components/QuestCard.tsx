@@ -1,5 +1,6 @@
 import { Card } from './Card'
 import { CategoryChip } from './CategoryChip'
+import { ProofButton } from './ProofButton'
 import type { QuestFeedback, RankedQuest } from '../services'
 
 type Props = {
@@ -7,13 +8,29 @@ type Props = {
   ranked: RankedQuest
   reaction: QuestFeedback | undefined
   onReact: (feedback: QuestFeedback) => void
+  /** Taking the shot marks the quest, which takes this card off the list. */
+  onProve: (file: File) => void
 }
 
 const DISRUPTION_LABEL = ['', 'easy', 'a push', 'a real break'] as const
 
-export function QuestCard({ rank, ranked, reaction, onReact }: Props) {
+export function QuestCard({
+  rank,
+  ranked,
+  reaction,
+  onReact,
+  onProve,
+}: Props) {
   const { quest, why } = ranked
   const done = reaction === 'done'
+
+  // Photographing yourself doing it is the strongest way of saying you did
+  // it, so the photo marks the quest as well. Asking for the tap afterwards
+  // would be asking twice for the same thing.
+  const prove = (file: File) => {
+    onProve(file)
+    if (!done) onReact('done')
+  }
 
   return (
     <Card className={done ? 'opacity-60' : undefined}>
@@ -52,6 +69,8 @@ export function QuestCard({ rank, ranked, reaction, onReact }: Props) {
             {why}
           </p>
         </div>
+
+        <ProofButton proof={undefined} title={quest.title} onPick={prove} />
       </div>
 
       <div className="mt-3 space-y-2">

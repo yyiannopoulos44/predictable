@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { QuestCard } from '../components/QuestCard'
+import { ProofButton } from '../components/ProofButton'
 import { ShareToggle } from '../components/ShareToggle'
 import { useAppState } from '../store/useAppState'
 
@@ -49,6 +50,9 @@ export function Quests() {
     sharedQuests,
     toggleQuestShare,
     questNudges,
+    questProof,
+    proveQuest,
+    unproveQuest,
   } = useAppState()
   const [showAll, setShowAll] = useState(false)
 
@@ -135,6 +139,7 @@ export function Quests() {
                 ranked={ranked}
                 reaction={questFeedback[ranked.quest.id]}
                 onReact={(feedback) => reactToQuest(ranked.quest.id, feedback)}
+                onProve={(file) => proveQuest(ranked.quest.id, file)}
               />
             </li>
           ))}
@@ -156,9 +161,33 @@ export function Quests() {
                 key={quest.id}
                 className="rounded-2xl border border-border bg-surface p-3.5"
               >
-                <p className="text-[14px] leading-snug font-semibold">
-                  {quest.title}
-                </p>
+                <div className="flex items-start gap-3">
+                  <p className="min-w-0 flex-1 text-[14px] leading-snug font-semibold">
+                    {quest.title}
+                  </p>
+                  <ProofButton
+                    proof={questProof[quest.id]}
+                    title={quest.title}
+                    onPick={(file) => proveQuest(quest.id, file)}
+                  />
+                </div>
+                {questProof[quest.id] && (
+                  <p className="mt-2 text-[12px] leading-relaxed text-muted">
+                    <span className="font-semibold text-text">
+                      {questProof[quest.id]!.name}
+                    </span>{' '}
+                    — kept only while this page is open, and only so your crew
+                    can see it.{' '}
+                    <button
+                      type="button"
+                      onClick={() => unproveQuest(quest.id)}
+                      className="font-semibold text-lose underline underline-offset-2"
+                    >
+                      Remove
+                    </button>
+                  </p>
+                )}
+
                 <div className="mt-2.5 border-t border-border pt-2.5">
                   <ShareToggle
                     shared={sharedQuests[quest.id] ?? false}

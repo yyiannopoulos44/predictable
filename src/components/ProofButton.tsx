@@ -1,0 +1,70 @@
+import { useRef } from 'react'
+import { CameraIcon } from './icons'
+import type { QuestProof } from '../services'
+
+type Props = {
+  proof: QuestProof | undefined
+  /** The quest's title, so the control says what it is for. */
+  title: string
+  onPick: (file: File) => void
+}
+
+/**
+ * The camera in the corner of a quest. A photo is how the app tells doing
+ * something from saying you did it — which matters because a finished quest
+ * can be put in front of other people.
+ *
+ * Nothing is verified. It is a mockup, and a photo of a staircase is a photo
+ * of a staircase; what it changes is that there is something to show.
+ */
+export function ProofButton({ proof, title, onPick }: Props) {
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => fileInput.current?.click()}
+        aria-label={
+          proof
+            ? `Replace the photo for “${title}”`
+            : `Add a photo proving you did “${title}”`
+        }
+        className={
+          proof
+            ? 'shrink-0 rounded-xl border border-win/50 p-0.5 transition-all active:scale-[0.97]'
+            : 'flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2.5 py-1.5 text-[11px] font-semibold text-muted transition-all active:scale-[0.97] hover:text-text'
+        }
+      >
+        {proof ? (
+          <img
+            src={proof.url}
+            alt=""
+            className="h-9 w-9 rounded-[10px] object-cover"
+          />
+        ) : (
+          <>
+            <span className="h-3.5 w-3.5" aria-hidden>
+              <CameraIcon />
+            </span>
+            Add proof
+          </>
+        )}
+      </button>
+
+      {/* The file never leaves the page. On a phone this offers the camera
+          as well as the library, which is the gesture the button promises. */}
+      <input
+        ref={fileInput}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          if (file) onPick(file)
+          e.target.value = ''
+        }}
+      />
+    </>
+  )
+}

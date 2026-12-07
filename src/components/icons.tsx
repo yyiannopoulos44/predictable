@@ -104,3 +104,17 @@ export function SystemIcon({ className = base }: IconProps) {
     </svg>
   )
 }
+
+export function CameraIcon({ className = base }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <path
+        d="M3.75 8.5h3l1.4-2.1a1 1 0 0 1 .84-.45h4.02a1 1 0 0 1 .83.45l1.41 2.1h3a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5V10a1.5 1.5 0 0 1 1.5-1.5Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="13.4" r="3.1" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  )
+}

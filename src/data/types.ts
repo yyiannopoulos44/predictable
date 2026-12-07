@@ -134,6 +134,24 @@ export type Proof = {
 /** Proof per prediction id. Absent means none was offered. */
 export type ProofLog = Record<string, Proof>
 
+/**
+ * A photo behind a finished side quest. Unlike a prediction's proof, the
+ * picture itself is kept: one nobody can look at proves nothing to anybody,
+ * and showing it is the whole point. It lives in the open page and nowhere
+ * else — `url` is an object URL, so a reload loses it, and no copy is
+ * written to storage or carried into a report.
+ */
+export type QuestProof = {
+  /** The chosen file's name, so the user can see which shot it was. */
+  name: string
+  /** Object URL, valid for this page view only. */
+  url: string
+  at: number
+}
+
+/** Quest proof by quest id. Absent means the quest is unbacked. */
+export type QuestProofLog = Record<string, QuestProof>
+
 /** A side quest the recommender can surface. */
 export type Quest = {
   id: string

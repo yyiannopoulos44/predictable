@@ -30,6 +30,8 @@ export type {
   Proof,
   ProofKind,
   ProofLog,
+  QuestProof,
+  QuestProofLog,
   ProfileSettings,
   Question,
   ReportedPrediction,
