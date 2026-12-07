@@ -153,7 +153,8 @@ export function Quests() {
           </h2>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
             These are resting for a week so tomorrow is not a repeat. Sharing
-            is yours to decide, one at a time.
+            is yours to decide, one at a time — and it takes a photo, so what
+            your crew sees has something behind it.
           </p>
           <ul className="mt-2 space-y-2">
             {doneToday.map((quest) => (
@@ -191,12 +192,15 @@ export function Quests() {
                 <div className="mt-2.5 border-t border-border pt-2.5">
                   <ShareToggle
                     shared={sharedQuests[quest.id] ?? false}
+                    disabled={!questProof[quest.id]}
                     onToggle={() => toggleQuestShare(quest.id)}
                     label="Share with crew"
                     hint={
-                      sharedQuests[quest.id]
-                        ? 'Your crew can see you did this one.'
-                        : 'Nobody sees this unless you turn it on.'
+                      !questProof[quest.id]
+                        ? 'Add a photo first. Nothing goes to your crew on your word alone.'
+                        : sharedQuests[quest.id]
+                          ? 'Your crew can see this one, and the photo with it.'
+                          : 'Nobody sees this unless you turn it on.'
                     }
                   />
                 </div>

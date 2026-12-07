@@ -304,7 +304,7 @@ export function You({
             label="Share finished quests automatically"
             hint={
               shareByDefault
-                ? 'New ones are shared as you finish them. You can still turn any single one off.'
+                ? 'A finished quest goes to your crew as soon as you add the photo. You can still turn any single one off.'
                 : 'Off. Each finished quest stays private until you share it yourself.'
             }
           />

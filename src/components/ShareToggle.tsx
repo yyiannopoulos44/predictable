@@ -4,20 +4,31 @@ type Props = {
   /** The line under the label, which differs by where the toggle sits. */
   hint: string
   label: string
+  /** Set when there is nothing to show yet. The hint says why. */
+  disabled?: boolean
 }
 
 /**
  * One switch, used both per quest and for the standing choice on You. Sharing
  * is a decision, so the off state says plainly that nobody can see it.
  */
-export function ShareToggle({ shared, onToggle, hint, label }: Props) {
+export function ShareToggle({
+  shared,
+  onToggle,
+  hint,
+  label,
+  disabled = false,
+}: Props) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={shared}
+      disabled={disabled}
       onClick={onToggle}
-      className="flex w-full items-center justify-between text-left"
+      className={`flex w-full items-center justify-between text-left ${
+        disabled ? 'opacity-55' : ''
+      }`}
     >
       <span className="pr-3">
         <span className="block text-[13px] leading-snug font-semibold">

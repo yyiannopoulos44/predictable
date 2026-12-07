@@ -310,23 +310,43 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [todaysReport, score],
   )
 
-  const toggleQuestShare = useCallback((questId: string) => {
-    setSharedQuests((prev) => ({ ...prev, [questId]: !prev[questId] }))
-  }, [])
+  /**
+   * Sharing and proof are one decision. A quest with nothing behind it
+   * cannot be put in front of the crew, and the rule lives here rather than
+   * only in the screen that happens to draw the switch.
+   */
+  const toggleQuestShare = useCallback(
+    (questId: string) => {
+      setSharedQuests((prev) => {
+        if (!prev[questId] && !questProof[questId]) return prev
+        return { ...prev, [questId]: !prev[questId] }
+      })
+    },
+    [questProof],
+  )
 
   /**
    * Keeps a photo against a quest. The old one's object URL is released as
    * it goes: the browser holds the image until that happens, and a long
    * session of replaced shots would quietly pile them up.
    */
-  const proveQuest = useCallback((questId: string, file: File) => {
-    const url = URL.createObjectURL(file)
-    setQuestProof((prev) => {
-      const old = prev[questId]
-      if (old) URL.revokeObjectURL(old.url)
-      return { ...prev, [questId]: { name: file.name, url, at: Date.now() } }
-    })
-  }, [])
+  const proveQuest = useCallback(
+    (questId: string, file: File) => {
+      const url = URL.createObjectURL(file)
+      setQuestProof((prev) => {
+        const old = prev[questId]
+        if (old) URL.revokeObjectURL(old.url)
+        return { ...prev, [questId]: { name: file.name, url, at: Date.now() } }
+      })
+      // The standing choice lands here rather than on "done": until there is
+      // a photo there is nothing that could be shown, and a quest that has
+      // already been decided on keeps the user's answer.
+      setSharedQuests((prev) =>
+        questId in prev ? prev : { ...prev, [questId]: shareByDefault },
+      )
+    },
+    [shareByDefault],
+  )
 
   const unproveQuest = useCallback((questId: string) => {
     setQuestProof((prev) => {
@@ -337,6 +357,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       delete next[questId]
       return next
     })
+    // Taking the photo back takes the post back with it. Leaving the share
+    // standing would show the crew a claim the user has just withdrawn.
+    setSharedQuests((prev) => (prev[questId] ? { ...prev, [questId]: false } : prev))
   }, [])
 
   const setShareByDefault = useCallback(
@@ -372,12 +395,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         return next
       })
 
-      // Finishing one decides its sharing, once, from the standing choice.
-      if (feedback === 'done') {
-        setSharedQuests((prev) =>
-          questId in prev ? prev : { ...prev, [questId]: shareByDefault },
-        )
-      }
     },
     [],
   )
