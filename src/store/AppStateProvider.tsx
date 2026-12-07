@@ -16,7 +16,11 @@ import {
   dayStamp,
   reportCard as buildReportCard,
   weekCard as buildWeekCard,
+  daysOff,
+  earnedIn,
+  isDayOff,
   streakFrom,
+  unspent,
   wildCardFor,
   verdictFor,
   type ColdStart,
@@ -24,7 +28,9 @@ import {
   type Proof,
   type ProofLog,
   type QuestFeedback,
+  type QuestProof,
   type QuestProofLog,
+  type WildCardToken,
   type RankedQuest,
   type RecommenderState,
   type SelfGuess,
@@ -34,6 +40,7 @@ import {
 import { AppStateContext, type AppStateValue } from './app-context'
 import { clearProfile, loadProfile, saveProfile } from './profileStorage'
 import { reportStore } from './reportStorage'
+import { wildCardStore } from './wildCardStorage'
 import type { ReportState } from './reportState'
 
 /**
@@ -108,9 +115,63 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     () => ({ today, predictions, crew, profile }),
     [today, predictions, crew, profile],
   )
+  /** One challenge a week, on a day the user does not choose. */
+  const wildCard = useMemo(() => wildCardFor(today, profile), [today, profile])
+
+  /**
+   * The wild card ledger: what has been earned and what has been spent.
+   * Read back, unlike the reports — a reward the user cannot see is one
+   * they have to take on trust.
+   */
+  const [wildCardTokens, setWildCardTokens] = useState<WildCardToken[]>(() =>
+    wildCardStore.all(),
+  )
+  /** The photo that earned this week's card. Dies with the page, as all of them do. */
+  const [wildCardProof, setWildCardProof] = useState<QuestProof | undefined>()
+
+  const wildCardEarned = useMemo(
+    () => (wildCard ? earnedIn(wildCardTokens, wildCard.week) : undefined),
+    [wildCardTokens, wildCard],
+  )
+  const wildCardsHeld = useMemo(() => unspent(wildCardTokens).length, [wildCardTokens])
+  /** Whether today was bought with a wild card. No quests, and the run holds. */
+  const dayOff = useMemo(() => isDayOff(wildCardTokens, today), [wildCardTokens, today])
+
+  /**
+   * Finishing the challenge. The photo marks it, exactly as it does on a
+   * quest: asking for a tap as well would be asking twice.
+   */
+  const takeWildCard = useCallback(
+    (file: File) => {
+      if (!wildCard || wildCard.state !== 'live') return
+      const url = URL.createObjectURL(file)
+      setWildCardProof((prev) => {
+        if (prev) URL.revokeObjectURL(prev.url)
+        return { name: file.name, url, at: Date.now() }
+      })
+      setWildCardTokens(
+        wildCardStore.earn({
+          week: wildCard.week,
+          questId: wildCard.quest.id,
+          title: wildCard.quest.title,
+          earnedAt: Date.now(),
+        }),
+      )
+    },
+    [wildCard],
+  )
+
+  /** Spending one on today. There is no taking it back, so the screen asks twice. */
+  const spendWildCard = useCallback(() => {
+    setWildCardTokens(wildCardStore.spend(dayStamp(today)))
+  }, [today])
+
   const quests = useMemo(
-    () => questRecommender.rank(recommender, rankContext),
-    [recommender, rankContext],
+    // A day off is a day without quests, and that has to mean everywhere:
+    // an empty list takes the pair card and the "break it with" suggestions
+    // with it, and leaves nothing for the report to read as disinterest.
+    () => (dayOff ? [] : questRecommender.rank(recommender, rankContext)),
+    [dayOff, recommender, rankContext],
   )
   const doneToday = useMemo(
     () => questsDoneOn(recommender, today),
@@ -179,6 +240,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const resetProfile = useCallback(() => {
     reportStore.clear()
     setFiled([])
+    wildCardStore.clear()
+    setWildCardTokens([])
+    setWildCardProof(undefined)
     clearProfile()
     setProfile(null)
     setCheckIn({})
@@ -331,10 +395,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
    * arrive: a stored counter and the days behind it would eventually
    * disagree, and the days are the truth.
    */
-  const streak = useMemo(() => streakFrom(filed, today), [filed, today])
-
-  /** One challenge a week, on a day the user does not choose. */
-  const wildCard = useMemo(() => wildCardFor(today, profile), [today, profile])
+  const streak = useMemo(
+    () => streakFrom(filed, daysOff(wildCardTokens), today),
+    [filed, wildCardTokens, today],
+  )
 
   const toggleQuestShare = useCallback(
     (questId: string) => {
@@ -451,6 +515,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       reportDays: filed.length,
       streak,
       wildCard,
+      wildCardProof,
+      wildCardEarned,
+      wildCardTokens,
+      wildCardsHeld,
+      dayOff,
+      takeWildCard,
+      spendWildCard,
       quests,
       breakers,
       pairQuest,
@@ -493,6 +564,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       weekCard,
       streak,
       wildCard,
+      wildCardProof,
+      wildCardEarned,
+      wildCardTokens,
+      wildCardsHeld,
+      dayOff,
+      takeWildCard,
+      spendWildCard,
       filed,
       quests,
       breakers,

@@ -149,6 +149,22 @@ export type QuestProof = {
   at: number
 }
 
+/**
+ * A wild card that was finished, and the day off it buys. One a week at
+ * most, keyed by the week it was earned in.
+ */
+export type WildCardToken = {
+  /** The Monday of the week it was earned in. One token per week. */
+  week: string
+  /** The quest that earned it, so the ledger can say what it took. */
+  questId: string
+  /** The quest's title at the time. The pool may change under a token. */
+  title: string
+  earnedAt: number
+  /** The day it was spent on, `YYYY-MM-DD`. Absent means unspent. */
+  spentOn?: string
+}
+
 /** Quest proof by quest id. Absent means the quest is unbacked. */
 export type QuestProofLog = Record<string, QuestProof>
 

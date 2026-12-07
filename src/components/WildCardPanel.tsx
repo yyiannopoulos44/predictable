@@ -1,12 +1,27 @@
 import { Card } from './Card'
-import type { WildCard } from '../services'
+import { ProofButton } from './ProofButton'
+import { longDay } from '../services'
+import type { QuestProof, WildCard, WildCardToken } from '../services'
+
+type Props = {
+  card: WildCard
+  /** The photo that earned it, while this page is open. */
+  proof: QuestProof | undefined
+  /** This week's token, once the challenge is finished. */
+  earned: WildCardToken | undefined
+  onTake: (file: File) => void
+}
 
 /**
  * The week's one challenge. Before its day it is a date and nothing else:
  * knowing what is coming would let the user arrange their week around it,
  * and a challenge you have prepared for is a plan.
+ *
+ * It is finished the same way a quest is, with a photo. The card buys a day
+ * off, which is the only thing in this app that can be spent, so taking
+ * somebody's word for it would be the one place that mattered.
  */
-export function WildCardPanel({ card }: { card: WildCard }) {
+export function WildCardPanel({ card, proof, earned, onTake }: Props) {
   const live = card.state === 'live'
 
   return (
@@ -16,19 +31,28 @@ export function WildCardPanel({ card }: { card: WildCard }) {
           Wild card
         </p>
         <p className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
-          {live ? 'Today' : card.weekday}
+          {earned ? 'Won' : live ? 'Today' : card.weekday}
         </p>
       </div>
 
       {live ? (
-        <>
-          <p className="mt-1.5 text-[16px] leading-snug font-semibold">
-            {card.quest.title}
-          </p>
-          <p className="mt-1 text-[12px] leading-relaxed text-muted">
-            {card.quest.blurb}
-          </p>
-        </>
+        <div className="mt-1.5 flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[16px] leading-snug font-semibold">
+              {card.quest.title}
+            </p>
+            <p className="mt-1 text-[12px] leading-relaxed text-muted">
+              {card.quest.blurb}
+            </p>
+          </div>
+          {!earned && (
+            <ProofButton
+              proof={proof}
+              title={card.quest.title}
+              onPick={onTake}
+            />
+          )}
+        </div>
       ) : (
         <>
           <p className="mt-1.5 text-[16px] leading-snug font-semibold">
@@ -41,9 +65,23 @@ export function WildCardPanel({ card }: { card: WildCard }) {
       )}
 
       <p className="mt-2 border-t border-accent-ink/20 pt-2 text-[12px] leading-relaxed text-muted">
-        {card.first
-          ? 'Your first one is waiting for you. After this week it lands on a day you do not pick.'
-          : 'Finish it and you earn a day off: a day with no quests, and your run holds anyway.'}
+        {earned?.spentOn ? (
+          <>
+            <span className="font-semibold text-win">Done.</span> The day off
+            it bought was {longDay(earned.spentOn)}.
+          </>
+        ) : earned ? (
+          <>
+            <span className="font-semibold text-win">Done.</span> A day off is
+            yours now — spend it on the Quests screen, any day you like.
+          </>
+        ) : card.first ? (
+          'Your first one is waiting for you. After this week it lands on a day you do not pick.'
+        ) : live ? (
+          'A photo finishes it, and earns a day off: a day with no quests, and your run holds anyway.'
+        ) : (
+          'Finish it and you earn a day off: a day with no quests, and your run holds anyway.'
+        )}
       </p>
     </Card>
   )

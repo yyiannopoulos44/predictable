@@ -1,5 +1,5 @@
 import { QUESTS } from '../data'
-import type { Quest, UserProfile } from '../data'
+import type { Quest, UserProfile, WildCardToken } from '../data'
 import { fillTemplate } from './profileBuilder'
 import { makeRandom } from './random'
 import { isPossibleFor } from './recommenderService'
@@ -99,3 +99,19 @@ export function wildCardFor(
     first,
   }
 }
+
+/** The token earned in a given week, if the challenge was finished. */
+export const earnedIn = (tokens: WildCardToken[], week: string) =>
+  tokens.find((t) => t.week === week)
+
+/** Tokens in hand: earned and not yet spent. */
+export const unspent = (tokens: WildCardToken[]) =>
+  tokens.filter((t) => t.spentOn === undefined)
+
+/** Every day a token has been spent on. These are the days off. */
+export const daysOff = (tokens: WildCardToken[]): string[] =>
+  tokens.flatMap((t) => (t.spentOn ? [t.spentOn] : []))
+
+/** Whether this day was bought with a wild card. */
+export const isDayOff = (tokens: WildCardToken[], day: Date) =>
+  daysOff(tokens).includes(dayStamp(day))

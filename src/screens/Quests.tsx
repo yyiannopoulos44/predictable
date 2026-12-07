@@ -53,8 +53,14 @@ export function Quests() {
     questProof,
     proveQuest,
     unproveQuest,
+    dayOff,
+    wildCardsHeld,
+    spendWildCard,
   } = useAppState()
   const [showAll, setShowAll] = useState(false)
+  // Spending a wild card cannot be undone, so it takes a second tap — the
+  // same thing the delete button does for the same reason.
+  const [confirmingSpend, setConfirmingSpend] = useState(false)
 
   const moved =
     lastReaction && lastReaction.from !== lastReaction.to ? lastReaction : null
@@ -68,11 +74,57 @@ export function Quests() {
           Side quests
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-muted">
-          Small ways out of your routine, ranked for you. React to any of them
-          and the order changes.
+          {dayOff
+            ? 'You spent a wild card on today. Nothing is being suggested, and the day still counts.'
+            : 'Small ways out of your routine, ranked for you. React to any of them and the order changes.'}
         </p>
       </header>
 
+      {dayOff && (
+        <Card className="border-accent-ink/30 bg-accent-soft">
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-accent-ink uppercase">
+            Day off
+          </p>
+          <p className="mt-1.5 text-[16px] leading-snug font-semibold">
+            Nothing to do today.
+          </p>
+          <p className="mt-1 text-[12px] leading-relaxed text-muted">
+            You earned this one by finishing a wild card. Your run holds
+            whether or not you check in tonight, and the model will not read
+            the quiet as you losing interest.
+          </p>
+        </Card>
+      )}
+
+      {/* The offer only exists where the thing it removes is. */}
+      {!dayOff && wildCardsHeld > 0 && (
+        <Card className="border-accent-ink/30 bg-accent-soft">
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-accent-ink uppercase">
+            {wildCardsHeld === 1 ? 'One wild card in hand' : `${wildCardsHeld} wild cards in hand`}
+          </p>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+            Spend one and today is a day off: no quests, and your run holds
+            anyway. It cannot be taken back, and it is spent on today.
+          </p>
+          <div className="mt-2.5">
+            {confirmingSpend ? (
+              <div className="flex gap-2">
+                <Button onClick={spendWildCard}>Yes, take today off</Button>
+                <Button variant="ghost" onClick={() => setConfirmingSpend(false)}>
+                  Not today
+                </Button>
+              </div>
+            ) : (
+              <Button variant="secondary" onClick={() => setConfirmingSpend(true)}>
+                Take the day off
+              </Button>
+            )}
+          </div>
+        </Card>
+      )}
+
+      {!dayOff && (
+        <>
       {/* The whole point of the recommender is that the user can see it move. */}
       <div
         aria-live="polite"
@@ -146,6 +198,9 @@ export function Quests() {
         </ol>
       )}
 
+        </>
+      )}
+
       {doneToday.length > 0 && (
         <section>
           <h2 className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
@@ -210,12 +265,12 @@ export function Quests() {
         </section>
       )}
 
-      {hidden > 0 && (
+      {hidden > 0 && !dayOff && (
         <Button variant="secondary" onClick={() => setShowAll(true)}>
           Show {hidden} more
         </Button>
       )}
-      {showAll && quests.length > VISIBLE && (
+      {showAll && !dayOff && quests.length > VISIBLE && (
         <Button variant="ghost" onClick={() => setShowAll(false)}>
           Show fewer
         </Button>

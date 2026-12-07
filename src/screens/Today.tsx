@@ -13,8 +13,18 @@ const dateLabel = (d: Date) =>
   })
 
 export function Today({ onCheckIn }: { onCheckIn: () => void }) {
-  const { today, predictions, breakers, checkInComplete, score, profile, wildCard } =
-    useAppState()
+  const {
+    today,
+    predictions,
+    breakers,
+    checkInComplete,
+    score,
+    profile,
+    wildCard,
+    wildCardProof,
+    wildCardEarned,
+    takeWildCard,
+  } = useAppState()
 
   const overall = Math.round(
     predictions.reduce((sum, p) => sum + p.confidence, 0) /
@@ -67,7 +77,14 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
         ))}
       </ol>
 
-      {wildCard && <WildCardPanel card={wildCard} />}
+      {wildCard && (
+        <WildCardPanel
+          card={wildCard}
+          proof={wildCardProof}
+          earned={wildCardEarned}
+          onTake={takeWildCard}
+        />
+      )}
 
       <div className="mt-auto space-y-2 pt-2">
         {checkInComplete && score ? (

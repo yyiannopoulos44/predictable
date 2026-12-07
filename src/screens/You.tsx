@@ -7,6 +7,7 @@ import {
   CATEGORY_LABELS,
   SAMPLE_DATA_NOTICE,
   answerSummary,
+  longDay,
   profileService,
 } from '../services'
 import { useAppState } from '../store/useAppState'
@@ -91,6 +92,7 @@ export function You({
     setShareByDefault,
     reportDays,
     streak,
+    wildCardTokens,
   } = useAppState()
   // Wiping the profile cannot be undone, so it takes a second tap.
   const [confirmingReset, setConfirmingReset] = useState(false)
@@ -99,6 +101,10 @@ export function You({
   const achievements = profileService.achievements(score)
   const week = profileService.weeklyComparison()
   const answers = answerSummary(profile)
+  // The streak counts a day off as turned up for, so the line that explains
+  // it has to say so once there is one. Otherwise today is in the number
+  // and nothing on screen accounts for it.
+  const daysBought = wildCardTokens.filter((t) => t.spentOn !== undefined).length
 
   return (
     <div className="flex min-h-full flex-col gap-4 px-5 pt-5 pb-8">
@@ -137,10 +143,44 @@ export function You({
               push the user to check in before the day is over — which is
               exactly the kind of number this app is suspicious of. */}
           {streak.today
-            ? 'Today is in. It counts the days you filed, and the sample fortnight before them.'
-            : 'Today is not in yet; you have until midnight. It counts the days you filed, and the sample fortnight before them.'}
+            ? 'Today is in. '
+            : 'Today is not in yet; you have until midnight. '}
+          {daysBought > 0
+            ? `It counts the days you filed, the ${daysBought === 1 ? 'day' : `${daysBought} days`} a wild card bought, and the sample fortnight before them.`
+            : 'It counts the days you filed, and the sample fortnight before them.'}
         </p>
       </Card>
+
+      {wildCardTokens.length > 0 && (
+        <Card>
+          <h2 className="text-[13px] font-semibold">Wild cards</h2>
+          <ul className="mt-2 space-y-1.5">
+            {[...wildCardTokens]
+              .sort((a, b) => b.earnedAt - a.earnedAt)
+              .map((token) => (
+                <li
+                  key={token.week}
+                  className="flex items-baseline justify-between gap-3 text-[12px] leading-relaxed"
+                >
+                  <span className="min-w-0 flex-1 truncate">{token.title}</span>
+                  <span
+                    className={
+                      token.spentOn
+                        ? 'shrink-0 text-[11px] text-muted'
+                        : 'shrink-0 text-[11px] font-semibold text-accent-ink'
+                    }
+                  >
+                    {token.spentOn ? `spent ${longDay(token.spentOn)}` : 'in hand'}
+                  </span>
+                </li>
+              ))}
+          </ul>
+          <p className="mt-2.5 border-t border-border pt-2.5 text-[12px] leading-relaxed text-muted">
+            One challenge a week, and each one you finish buys a day with no
+            quests. Spend them from the Quests screen.
+          </p>
+        </Card>
+      )}
 
       <Card>
         <h2 className="text-[13px] font-semibold">This week against last</h2>

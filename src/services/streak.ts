@@ -13,9 +13,10 @@ import { dayStamp } from './reportService'
  * breaking a prediction, which would make the streak a reward for being
  * interesting rather than for turning up.
  *
- * Nothing is stored. The streak is derived from the filed reports every time
- * it is read, so there is no counter that can drift away from the days behind
- * it, and no migration when the rules change.
+ * Nothing is stored. The streak is derived from the filed reports and the
+ * spent wild cards every time it is read, so there is no counter that can
+ * drift away from the days behind it, and no migration when the rules
+ * change.
  */
 export type Streak = {
   /** Consecutive days accounted for, counting back from the last one. */
@@ -46,15 +47,26 @@ const dayAfter = (stamp: string) => {
  * sample days are labelled as sample everywhere they are shown, including in
  * the history list right under the streak.
  */
-export function accountedFor(reports: DailyReport[], now: Date): Set<string> {
+export function accountedFor(
+  reports: DailyReport[],
+  offDays: string[],
+  now: Date,
+): Set<string> {
   const days = new Set<string>()
   for (const record of HISTORY) days.add(dayStamp(stepBack(now, record.daysAgo)))
   for (const report of reports) days.add(report.day)
+  // A day bought with a wild card counts as turned up for. That is the
+  // whole reward: the user already paid for it with the challenge.
+  for (const day of offDays) days.add(day)
   return days
 }
 
-export function streakFrom(reports: DailyReport[], now: Date = new Date()): Streak {
-  const days = accountedFor(reports, now)
+export function streakFrom(
+  reports: DailyReport[],
+  offDays: string[] = [],
+  now: Date = new Date(),
+): Streak {
+  const days = accountedFor(reports, offDays, now)
   const today = days.has(dayStamp(now))
 
   // A day that is not over yet has not been missed. With today unfiled the

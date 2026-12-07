@@ -13,6 +13,7 @@ import type {
   Proof,
   ProofLog,
   Quest,
+  QuestProof,
   ReportCard,
   QuestFeedback,
   QuestProofLog,
@@ -20,6 +21,7 @@ import type {
   SelfGuess,
   Streak,
   WildCard,
+  WildCardToken,
   UserProfile,
   Verdict,
 } from '../services'
@@ -85,6 +87,20 @@ export type AppStateValue = {
    * hard enough to be worth one.
    */
   wildCard: WildCard | null
+  /** The photo that earned this week's card, while the page is open. */
+  wildCardProof: QuestProof | undefined
+  /** This week's token, once the challenge is finished. */
+  wildCardEarned: WildCardToken | undefined
+  /** The whole ledger, earned and spent. The one thing read back. */
+  wildCardTokens: WildCardToken[]
+  /** How many are in hand, earned and unspent. */
+  wildCardsHeld: number
+  /** Whether today was bought with one: no quests, and the run holds. */
+  dayOff: boolean
+  /** Finishes this week's challenge with a photo, which earns the token. */
+  takeWildCard: (file: File) => void
+  /** Spends one on today. There is no taking it back. */
+  spendWildCard: () => void
 
   quests: RankedQuest[]
   /** For each of today's predictions, the quest best aimed at breaking it. */
