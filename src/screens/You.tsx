@@ -79,8 +79,15 @@ export function You({
   onSwipeAgain,
   onReview,
 }: Props) {
-  const { profile, taste, score, resetProfile, shareByDefault, setShareByDefault } =
-    useAppState()
+  const {
+    profile,
+    taste,
+    score,
+    resetProfile,
+    shareByDefault,
+    setShareByDefault,
+    reportDays,
+  } = useAppState()
   // Wiping the profile cannot be undone, so it takes a second tap.
   const [confirmingReset, setConfirmingReset] = useState(false)
   const me = profileService.summary(profile)
@@ -220,7 +227,12 @@ export function You({
           What you go for
         </h2>
         <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-          Shifts every time you react to a side quest.
+          Shifts every time you react to a side quest.{' '}
+          {reportDays === 0
+            ? 'Once you file a day, it carries over to the next one.'
+            : reportDays === 1
+              ? 'One filed day is in these numbers too.'
+              : `${reportDays} filed days are in these numbers too.`}
         </p>
         <Card className="mt-2">
           <ul className="space-y-2.5">

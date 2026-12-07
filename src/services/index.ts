@@ -71,6 +71,7 @@ export type { ColdStartSummary } from './coldStart'
 export { predictionEngine } from './predictionService'
 export { personalSeedsFor } from './personalPredictions'
 export {
+  learnedFrom,
   likedReturnDay,
   questForPrediction,
   questRecommender,

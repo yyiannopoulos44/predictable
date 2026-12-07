@@ -301,7 +301,7 @@ Rules this phase adds:
 
 ## Phase 5 — the daily report
 
-One change. At the end of a scored day, Results offers **Submit your daily
+Two changes. At the end of a scored day, Results offers **Submit your daily
 report**. `collectReport` gathers the day — every prediction with its verdict,
 confidence, kind of proof and follow-up answer; the eight quests the model put
 in front of the user and every quest they actually did, with their reaction and
@@ -336,6 +336,29 @@ Rules this phase adds:
   frame empty when the canvas simply flowed downward.
 - **A day is filed once.** `dayStamp` keys the report by local date; a second
   submit replaces nothing and the footer switches to *See today's card*.
+
+`learnedFrom(state, reports, now)` is what makes the collection worth
+anything: every filed day inside a three-week window is folded into the state
+the next day starts from. A reaction given on Tuesday is gone by Wednesday
+unless something carries it, and the report is the only thing that outlives
+the session.
+
+- **The reports are read once, where the state is built.** During the day a
+  reaction reaches the recommender the moment it is given; folding today's
+  report in on top of that would count the same tap twice.
+- **Silence counts, quietly.** A quest that was offered on a filed day and
+  never touched moves its tags down a little — less than any reaction, because
+  the app never asked the question out loud, but it is the one signal only the
+  report has.
+- **Sharing is the strongest thing a user does with a quest.** They did it and
+  then put their name to it, so it is added on top of the reaction rather than
+  instead of it.
+- **The past has a ceiling, and the answers are above it.** `REPORT_CAP` is
+  0.18; the strongest thing a user says at sign-up moves a category by 0.28.
+  Three weeks of the same signal must not pin a number at 0 or 1, and a
+  history must never outweigh what somebody actually told us.
+- **A model that cannot forget cannot be surprised.** Each day's weight falls
+  to nothing across `REPORT_WINDOW_DAYS`, so last month stops voting.
 
 ## Accessibility notes
 

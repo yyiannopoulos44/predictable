@@ -4,6 +4,7 @@ import {
   type Category,
   type CrewMember,
   type Prediction,
+  type DailyReport,
   type Quest,
   type QuestFeedback,
   type ColdStart,
@@ -277,6 +278,118 @@ function applySwipes(
     if (quest) next = learnFrom(next, quest, feedback)
   }
   return next
+}
+
+/* ------------------------------------------- what the filed days add up to */
+
+/**
+ * How far back the reports are read. Past three weeks a day says more about
+ * who the user was last month than about who they are now, and a profile
+ * that cannot forget is a profile that cannot be surprised.
+ */
+const REPORT_WINDOW_DAYS = 21
+
+/**
+ * The most the whole history may move one number. Uncapped, three weeks of
+ * the same quiet signal pin a category at 0 or 1 and the ranking loses the
+ * ability to change its mind. It is also what keeps the filed days from
+ * drowning out what the user actually answered.
+ */
+const REPORT_CAP = 0.18
+
+/**
+ * A quest the model put in front of the user, on a day they filed, that they
+ * never touched. Smaller than any reaction, because silence is weak
+ * evidence — but it is the one signal only the report carries, since the app
+ * never asked the question out loud.
+ */
+const DECLINED = { category: -0.03, tag: -0.025 }
+
+/**
+ * Sending a quest to somebody is the most a user ever does with one: they
+ * did it and then put their name to it. It is added on top of the reaction,
+ * not instead of it.
+ */
+const SHARED = { category: 0.08, tag: 0.07 }
+
+/** A stored day stamp back into a local date. `new Date(s)` would read UTC. */
+function parseDay(stamp: string): Date | null {
+  const [year, month, day] = stamp.split('-').map(Number)
+  if (!year || !month || !day) return null
+  return new Date(year, month - 1, day)
+}
+
+/** 1 for today, falling to 0 at the edge of the window. */
+function recencyOf(stamp: string, now: Date): number {
+  const day = parseDay(stamp)
+  if (!day) return 0
+  const daysAgo = (startOfDay(now) - startOfDay(day)) / DAY_MS
+  if (daysAgo < 0) return 1
+  return clamp(1 - daysAgo / REPORT_WINDOW_DAYS)
+}
+
+const capped = (total: number) =>
+  Math.max(-REPORT_CAP, Math.min(REPORT_CAP, total))
+
+/**
+ * Every day already filed, folded into the state the day starts from. This
+ * is the whole point of collecting the reports: a reaction the user gave on
+ * Tuesday is gone by Wednesday unless something carries it, and the report
+ * is the only thing that outlives the session.
+ *
+ * Read once, where the state is built. During the day the reactions reach
+ * the state as they happen, so folding today's report in on top of them
+ * would count the same tap twice.
+ */
+export function learnedFrom(
+  state: RecommenderState,
+  reports: DailyReport[],
+  now: Date = new Date(),
+): RecommenderState {
+  if (reports.length === 0) return state
+
+  const byCategory = new Map<Category, number>()
+  const byTag = new Map<string, number>()
+
+  for (const report of reports) {
+    const weight = recencyOf(report.day, now)
+    if (weight <= 0) continue
+
+    for (const reported of report.quests) {
+      const quest = QUESTS.find((q) => q.id === reported.id)
+      if (!quest) continue
+
+      // No reaction on a day that was filed means it was offered and left
+      // alone, which is the signal the live state never had.
+      const move = reported.reaction ? LEARNING[reported.reaction] : DECLINED
+      let category = move.category
+      let tag = move.tag
+      if (reported.shared) {
+        category += SHARED.category
+        tag += SHARED.tag
+      }
+
+      byCategory.set(
+        quest.category,
+        (byCategory.get(quest.category) ?? 0) + category * weight,
+      )
+      for (const name of quest.tags) {
+        byTag.set(name, (byTag.get(name) ?? 0) + tag * weight)
+      }
+    }
+  }
+
+  const taste = { ...state.taste }
+  for (const [category, total] of byCategory) {
+    taste[category] = clamp(taste[category] + capped(total))
+  }
+
+  const tagAffinity = { ...state.tagAffinity }
+  for (const [name, total] of byTag) {
+    tagAffinity[name] = clamp((tagAffinity[name] ?? 0.5) + capped(total))
+  }
+
+  return { ...state, taste, tagAffinity }
 }
 
 /**

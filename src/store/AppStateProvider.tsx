@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import {
+  learnedFrom,
   predictionEngine,
   profileService,
   questForPrediction,
@@ -29,6 +30,16 @@ import { AppStateContext, type AppStateValue } from './app-context'
 import { clearProfile, loadProfile, saveProfile } from './profileStorage'
 import { reportStore } from './reportStorage'
 import type { ReportState } from './reportState'
+
+/**
+ * Where the recommender starts: the answers and the swipes, then every day
+ * already filed. The reports are read here and nowhere else — during the day
+ * a reaction reaches the state the moment it is given, and folding today's
+ * report in on top of that would count the same tap twice.
+ */
+function startingState(profile: UserProfile | null, at: Date): RecommenderState {
+  return learnedFrom(questRecommender.initialState(profile), reportStore.all(), at)
+}
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   // Fixed once per session: the predictions must not change under the user
@@ -75,7 +86,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       : 'idle'
   const [proof, setProofLog] = useState<ProofLog>({})
   const [recommender, setRecommender] = useState<RecommenderState>(() =>
-    questRecommender.initialState(profile),
+    startingState(profile, today),
   )
   const [lastReaction, setLastReaction] =
     useState<AppStateValue['lastReaction']>(null)
@@ -133,10 +144,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       saveProfile(next)
       // The answers are what the recommender is built from, so it has to be
       // rebuilt rather than left holding the neutral starting profile.
-      setRecommender(questRecommender.initialState(next))
+      setRecommender(startingState(next, today))
       return next
     })
-  }, [])
+  }, [today])
 
   const saveColdStart = useCallback((coldStart: ColdStart) => {
     setProfile((prev) => {
@@ -145,10 +156,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       saveProfile(next)
       // The swipes are part of what the starting state is built from, so the
       // recommender is rebuilt rather than left where the answers alone put it.
-      setRecommender(questRecommender.initialState(next))
+      setRecommender(startingState(next, today))
       return next
     })
-  }, [])
+  }, [today])
 
   const saveGuess = useCallback((guess: SelfGuess) => {
     setProfile((prev) => {
@@ -166,9 +177,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setProfile(null)
     setCheckIn({})
     setFollowUps({})
-    setRecommender(questRecommender.initialState(null))
+    // After the store is cleared, so the filed days go with the profile.
+    setRecommender(startingState(null, today))
     setLastReaction(null)
-  }, [])
+  }, [today])
 
   const setFollowUp = useCallback(
     (predictionId: string, value: string) => {
