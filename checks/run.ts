@@ -7,6 +7,7 @@
  */
 import './achievements'
 import './badge'
+import './challenge'
 import './coldstart'
 import './coverage'
 import './crew'

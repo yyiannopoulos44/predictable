@@ -207,7 +207,10 @@ Thirteen changes from a round of user testing. Each landed as its own commit.
 - [x] **9. Crew without scores** — only what people shared.
 - [x] **10. The crew's own choices** — "People with a routine like yours
       loved this", where it is true.
-- [x] **11. One shared quest a day** — "Do it with Marina".
+- [x] **11. One shared quest a day** — "Do it with Marina". *Folded into
+      the phase 9 group challenge, which is put to the whole crew instead
+      of to one person. The rule under it — only say it where it is true —
+      is unchanged.*
 - [x] **12. Badges for range and nerve** — never for consistency.
 - [x] **13. This week against last** — replacing both streaks on You.
 - [x] **14. Save it for another day** — a like that hides the quest and
@@ -228,8 +231,9 @@ Rules this phase adds:
   decision lives. Hiding it made the privacy switch unreachable.
 - **Say it only when it is true.** "People with a routine like yours" is a
   claim: crew carry a `routine`, and only those overlapping the user's two
-  strongest categories count. The same for "Do it with X" — that friend must
-  actually have done it.
+  strongest categories count. The same for the group challenge — "done it"
+  means that person has done that quest, and nothing on the card says anybody
+  agreed to anything.
 - **Sample data has to be able to fire.** Two features were written, correct
   and permanently dead: the peer line (sleep and screen had one crew member
   each, and it takes two) and "new categories this week" (random history
@@ -473,10 +477,12 @@ The card itself:
 And the day off:
 
 - **A day off is a day without quests, and that means everywhere.** The
-  ranked list is empty, which takes the pair card and the "break it with"
-  suggestions with it, and leaves a report with no offered quests for
-  `learnedFrom` to read as disinterest. The quests already finished earlier
-  that day keep their rows, because the sharing switch lives there.
+  ranked list is empty, which takes the group challenge and the "break it
+  with" suggestions with it, and leaves a report with no offered quests for
+  `learnedFrom` to read as disinterest. The challenge keeps its week either
+  way: it is off the screen for the day, not cancelled. The quests already
+  finished earlier that day keep their rows, because the sharing switch
+  lives there.
 - **The ledger is the one store that is read back.** `predictable.wildcards`
   holds what was earned and what was spent, because a reward the user cannot
   see is one they have to take on trust. The photo is not in it: like every
@@ -518,12 +524,64 @@ Where these two live on screen:
   wears one and the card the other — so "the opposite theme" is what the CSS
   says rather than a third copy of the colours waiting to drift.
 
+## Phase 9 — one thing a week, put to the whole crew
+
+The pair card from phase 3 could only ever name one person, and only when
+that person had already done the quest. It is gone, and a group challenge
+takes its place: one quest a week addressed to the whole crew, seeded by the
+week the way the wild card is.
+
+**The reading is the feature.** Taking the day's top quest and writing "do
+this with your friends" over it would be the same list with a social word on
+top. What makes it worth having is that the card says *why this one*, in a
+sentence the user can check against the Crew screen. Four readings, rotated
+so each gets its turn across a month:
+
+- **catching-up** — two or more of them have done it.
+- **first-for-everybody** — nobody has touched it.
+- **back-on-it** — somebody who shows their run has lost it, and this is in
+  their half of the day.
+- **common-ground** — it sits in the part of the day the most of them share.
+  The fallback, because it is the one reading that can always be made.
+
+- **Nobody is ever shown as having joined.** There is no server and no way
+  for Marina to accept anything, so the only claims on either card are the
+  ones the data can back: what each person has already done, and what their
+  own routine is about. "Done it" means that person has done that quest at
+  some point, and the Crew card says so in as many words — a group challenge
+  is exactly the feature somebody would assume sent a notification.
+- **A broken run is only read from somebody who chose to show it.** The same
+  rule the badge follows. Reading Nefeli's hidden number to tell the crew
+  about it would be the app leaking on her behalf.
+- **The week's challenge does not move when it is finished.** The pool is
+  three of `rank`'s four rules — turned down, impossible, a like still
+  asleep — and deliberately not the week's rest after finishing. With that
+  fourth rule in, completing the challenge quietly swapped it for a
+  different one, in the one week it most needs to stay put. Whether the user
+  has done it is the card's business, not the pool's.
+- **Two screens, two questions.** Quests asks *what and why*: the quest, the
+  reason, the crew as a row of faces, who has already done it. Crew asks
+  *who is in*: the same challenge person by person, the user's row first with
+  the camera in it. Drawing one card twice would be a second copy of the same
+  page.
+- **It is finished the way a quest is**, because it is one. The photo marks
+  it done and it lands under Done today with its sharing switch, which is the
+  only route it has to the crew.
+- **A week-long thing is done for the week.** `challengeDone` asks whether
+  the user finished it inside its own week, not whether it is under Done
+  today: one done on Tuesday is still done on Friday.
+- **The crew data has to be able to say all four things.** Before any of this
+  was written the crew was measured: seven quests have exactly two people on
+  them and none has three, twenty-one have nobody, and one member shares a run
+  that has broken. The check asserts each reading fires over a year, so the
+  day somebody edits the crew and kills one of them, it says so.
+
 ## The checks
 
 `npm run check` bundles `checks/run.ts` with esbuild and runs it on node. No
 test framework: each file states properties about the services out loud and
 the harness counts them, so the output reads as an argument rather than as a
-list of green ticks. Twenty-four checks, a little over four thousand
+list of green ticks. Twenty-four checks, a little over ten thousand
 properties.
 
 ```
@@ -537,13 +595,13 @@ followup      the evening's questions, and what they lift
 learned       learnedFrom: the cap, the decay, silence as a signal
 liked         a like hides the quest and brings it back unpredictably
 links         every id that points at something points at something real
-pair          "Do it with Marina", and only when Marina did it
 peers         the peer line is said only where two of them did it
 proof         points, the multiplier, and proof never touching predictability
 quests        the pool itself: tags, gates, templates, categories
 reading       the model's three claims, each one correctable
 report        the day collected, and what it deliberately drops
 badge         a run is shown because its owner chose to, and ranks nobody
+challenge     the group challenge: all four readings, each one true
 sharing       off by default, and no photo in the filed report
 streak        what counts as turning up, and that the number can fall
 variety       the head spans categories, the tail is score order
