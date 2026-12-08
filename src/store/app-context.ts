@@ -3,6 +3,7 @@ import type { ReportState } from './reportState'
 import type {
   Answers,
   ColdStart,
+  BoardRow,
   CrewChallenge,
   PhotoVerdict,
   Category,
@@ -110,6 +111,8 @@ export type AppStateValue = {
    * One thing a week put to the whole crew, chosen by reading where they all
    * stand. Null on a day off, and when there is no crew.
    */
+  /** The crew ranked, least predictable first. The user is in it. */
+  board: BoardRow[]
   crewChallenge: CrewChallenge | null
   /** Whether the user finished it inside its own week, not just today. */
   crewChallengeDone: boolean

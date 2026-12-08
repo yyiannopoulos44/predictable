@@ -413,6 +413,15 @@ export type CrewMember = {
   streak: number
   /** Whether they chose to show that number. Theirs to decide, like a quest. */
   sharesStreak: boolean
+  /**
+   * Their mean predictability, 0–100. Unlike the streak this one has no
+   * switch: it is what the leaderboard ranks, and a score people can hide is
+   * not a ranking. Lower is better — the board puts the hardest person to
+   * read at the top.
+   */
+  predictability: number
+  /** How many days that average is over, so the weight behind it is visible. */
+  daysTracked: number
 }
 
 /**

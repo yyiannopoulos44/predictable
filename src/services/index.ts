@@ -100,6 +100,8 @@ export {
   GRID_SIDE,
 } from './photoReview'
 export { accountedFor, streakFrom } from './streak'
+export { leaderboard, myPredictability } from './leaderboard'
+export type { BoardRow, BoardSelf } from './leaderboard'
 export { challengeDone, crewChallengeFor, nameList } from './crewChallenge'
 export type { CrewChallenge, CrewReading } from './crewChallenge'
 export {

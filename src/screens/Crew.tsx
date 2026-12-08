@@ -1,6 +1,7 @@
 import { Avatar } from '../components/Avatar'
 import { CategoryChip } from '../components/CategoryChip'
 import { CrewChallengeBoard } from '../components/CrewChallengeBoard'
+import { Leaderboard } from '../components/Leaderboard'
 import { SampleShot } from '../components/SampleShot'
 import { StreakBadge } from '../components/StreakBadge'
 import { profileService } from '../services'
@@ -92,6 +93,7 @@ export function Crew() {
     takeCrewChallenge,
     questReview,
     reviewing,
+    board,
   } = useAppState()
   const me = profileService.summary(profile)
   const shares = profileService.crewShares()
@@ -135,8 +137,9 @@ export function Crew() {
           Crew
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-muted">
-          What people chose to show, and the photo they showed it with. No
-          scores here, and nobody is ranked against anybody.
+          Where you all stand, this week&rsquo;s challenge, and what people
+          chose to show. You climb the board by being hard to read, not by
+          turning up.
         </p>
       </header>
 
@@ -153,6 +156,11 @@ export function Crew() {
           reviewing={reviewing[crewChallenge.quest.id] ?? false}
         />
       )}
+
+      {/* What to do this week, then where everybody stands, then what has
+          already happened. The feed is the last of the three because it is
+          the only one that is about the past. */}
+      <Leaderboard rows={board} />
 
       {mine.length === 0 && (
         <p className="rounded-xl border border-border bg-surface px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">
@@ -202,8 +210,8 @@ export function Crew() {
       )}
 
       <p className="mt-auto pt-2 text-center text-[12px] leading-relaxed text-muted">
-        These people are invented for the project, and so are their pictures.
-        Nobody is being compared to anybody real.
+        These people are invented for the project, and so are their pictures
+        and their numbers. Nobody is being compared to anybody real.
       </p>
     </div>
   )

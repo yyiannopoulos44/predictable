@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import {
   challengeDone,
+  leaderboard,
   photoReviewer,
   readPhoto,
   crewChallengeFor,
@@ -40,6 +41,7 @@ import {
   type QuestProof,
   type QuestProofLog,
   type WildCardToken,
+  type BoardRow,
   type RankedQuest,
   type RecommenderState,
   type SelfGuess,
@@ -480,6 +482,23 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [filed, wildCardTokens, today],
   )
 
+  /**
+   * The crew ranked by how badly the model reads them. Built here, because
+   * screens do not compute — and because the user's own number has to come
+   * off the filed days rather than the sample fortnight, which is a rule
+   * worth having in one place.
+   */
+  const board = useMemo<BoardRow[]>(
+    () =>
+      leaderboard(profileService.crew(), filed, {
+        name: profileService.summary(profile).name,
+        initials: profileService.summary(profile).initials,
+        streak: streak.days,
+        showsStreak: shareStreak,
+      }),
+    [filed, profile, shareStreak, streak.days],
+  )
+
   const toggleQuestShare = useCallback(
     (questId: string) => {
       setSharedQuests((prev) => {
@@ -665,6 +684,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       spendWildCard,
       quests,
       breakers,
+      board,
       crewChallenge,
       crewChallengeDone,
       takeCrewChallenge,
@@ -721,6 +741,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       filed,
       quests,
       breakers,
+      board,
       crewChallenge,
       crewChallengeDone,
       takeCrewChallenge,

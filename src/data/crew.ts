@@ -1,8 +1,19 @@
 import type { CrewMember } from './types'
 
 /**
- * The user's small circle. No scores here on purpose: the screen shows what
- * people chose to share, not how they are doing.
+ * The user's small circle.
+ *
+ * The scores arrived in phase 10, with the leaderboard. They are spread so
+ * the board makes its own point without a word of explanation: Nefeli has
+ * the longest run on the screen by a distance and sits at the bottom of it,
+ * because thirty-one days of turning up is thirty-one days of being easy to
+ * read. Thanasis has no run at all and is top. A board where the streak and
+ * the rank pointed the same way would teach the opposite of what it says.
+ *
+ * Which is why Nefeli shows hers. She used to keep that number to herself,
+ * and the one person on the board who most needed to be read against her own
+ * run was the one person whose run was not on it. Despina still hides hers,
+ * so the hidden case is still in the data and still checked.
  */
 export const CREW: CrewMember[] = [
   {
@@ -22,6 +33,8 @@ export const CREW: CrewMember[] = [
     sharedQuests: ['long-way', 'off-a-stop-early', 'thank-someone'],
     streak: 12,
     sharesStreak: true,
+    predictability: 71,
+    daysTracked: 28,
   },
   {
     id: 'thanasis',
@@ -42,6 +55,8 @@ export const CREW: CrewMember[] = [
     sharedQuests: ['stairs-only', 'hardest-first'],
     streak: 0,
     sharesStreak: true,
+    predictability: 48,
+    daysTracked: 19,
   },
   {
     id: 'nefeli',
@@ -59,7 +74,9 @@ export const CREW: CrewMember[] = [
     status: 'Phone across the room since October.',
     sharedQuests: ['charge-it-away', 'no-phone-meal', 'curtains-open'],
     streak: 31,
-    sharesStreak: false,
+    sharesStreak: true,
+    predictability: 83,
+    daysTracked: 41,
   },
   {
     id: 'stavros',
@@ -80,6 +97,8 @@ export const CREW: CrewMember[] = [
     sharedQuests: [],
     streak: 4,
     sharesStreak: true,
+    predictability: 55,
+    daysTracked: 12,
   },
   {
     id: 'despina',
@@ -98,5 +117,7 @@ export const CREW: CrewMember[] = [
     sharedQuests: ['new-coffee', 'cannot-pronounce'],
     streak: 7,
     sharesStreak: false,
+    predictability: 66,
+    daysTracked: 23,
   },
 ]
