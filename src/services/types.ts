@@ -93,6 +93,96 @@ export type WeeklyComparison = {
   newCategories: Category[]
 }
 
+/* ------------------------------------------------------------------ *
+ * The third mocked half: judging a photograph.
+ * ------------------------------------------------------------------ */
+
+/**
+ * A picture reduced to the few numbers a reviewer can argue from. The
+ * browser does the decoding; everything downstream is plain data, so the
+ * reviewer can be read, reasoned about and checked on node.
+ */
+export type PhotoSubmission = {
+  /** The file's own name, printed back so the user knows which shot it was. */
+  name: string
+  width: number
+  height: number
+  /** When the file itself claims it was made. */
+  takenAt: number
+  /**
+   * The picture as an 8x8 grid of luminance, 0–255, read left to right and
+   * top to bottom. Small on purpose: it is enough to tell a blank frame from
+   * a full one and one picture from another, and it is not enough to
+   * reconstruct anybody's photograph from a check's output.
+   */
+  grid: number[]
+}
+
+/** A photo already accepted today, kept only so a second use is visible. */
+export type AcceptedPhoto = {
+  questId: string
+  /** The quest it was accepted for, for the sentence that refuses the reuse. */
+  title: string
+  /** Its average hash, as a 64-character string of 0s and 1s. */
+  hash: string
+}
+
+/** Everything the reviewer needs beyond the picture itself. */
+export type ReviewContext = {
+  /** What the picture is supposed to be proof of. */
+  quest: Quest
+  /** The clock, as an argument, like everywhere else in these services. */
+  now: Date
+  /** What has already been accepted, so the same shot cannot do two jobs. */
+  accepted: AcceptedPhoto[]
+}
+
+/**
+ * How one check came out. `unjudged` is the state that matters: it is for a
+ * question this reviewer cannot answer but a better one could, and it is
+ * printed rather than hidden. A check nobody can see is the same as a check
+ * nobody runs.
+ */
+export type CheckState = 'passed' | 'failed' | 'unjudged'
+
+export type PhotoCheck = {
+  id: string
+  /** What was checked, written as a claim: "Taken today". */
+  label: string
+  state: CheckState
+  /** What was actually measured — the number the user can argue with. */
+  detail: string
+}
+
+export type PhotoVerdict = {
+  /** True when nothing failed. An unjudged check never blocks. */
+  approved: boolean
+  checks: PhotoCheck[]
+  /** One line for the card: why it passed, or the first thing that failed. */
+  summary: string
+  /** The hash, so an accepted photo can be remembered against the next one. */
+  hash: string
+}
+
+/**
+ * The third interface, on the same terms as the other two: swap the
+ * implementation and no screen changes. The real one is a vision model
+ * asked whether the picture shows the quest; it is a network call, so this
+ * is async even though today's answer is immediate.
+ *
+ * Whatever replaces it must keep two promises the UI is built on. Every
+ * verdict carries the checks it was made of, because a refusal the user
+ * cannot argue with is the thing this app exists to be suspicious of. And a
+ * question the reviewer cannot answer comes back `unjudged` rather than
+ * quietly passed: a check that always passes is not a check.
+ */
+export interface PhotoReviewer {
+  review(
+    photo: PhotoSubmission,
+    context: ReviewContext,
+  ): Promise<PhotoVerdict>
+}
+
 /** An achievement with whether it has been earned, and what is missing. */
 export type ScoredAchievement = {
   achievement: Achievement

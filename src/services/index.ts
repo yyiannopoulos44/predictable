@@ -49,8 +49,15 @@ export type {
 } from '../data'
 
 export type {
+  AcceptedPhoto,
+  CheckState,
   DayScore,
+  PhotoCheck,
+  PhotoReviewer,
+  PhotoSubmission,
+  PhotoVerdict,
   PredictionEngine,
+  ReviewContext,
   ProfileService,
   QuestRecommender,
   RankContext,
@@ -82,6 +89,15 @@ export {
   tasteBreakdown,
 } from './recommenderService'
 export { profileService } from './profileService'
+export { readPhoto } from './photoFile'
+export {
+  averageHash,
+  hashDistance,
+  photoReviewer,
+  repeatOf,
+  spread,
+  GRID_SIDE,
+} from './photoReview'
 export { accountedFor, streakFrom } from './streak'
 export { challengeDone, crewChallengeFor, nameList } from './crewChallenge'
 export type { CrewChallenge, CrewReading } from './crewChallenge'
