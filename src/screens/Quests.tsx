@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { CrewChallengePanel } from '../components/CrewChallengePanel'
+import { PhotoReview } from '../components/PhotoReview'
 import { QuestCard } from '../components/QuestCard'
 import { ProofButton } from '../components/ProofButton'
 import { ShareToggle } from '../components/ShareToggle'
@@ -54,6 +55,8 @@ export function Quests() {
     toggleQuestShare,
     questNudges,
     questProof,
+    questReview,
+    reviewing,
     proveQuest,
     unproveQuest,
     dayOff,
@@ -79,7 +82,7 @@ export function Quests() {
         <p className="mt-2 text-[14px] leading-relaxed text-muted">
           {dayOff
             ? 'You spent a wild card on today. Nothing is being suggested, and the day still counts.'
-            : 'Small ways out of your routine, ranked for you. React to any of them and the order changes.'}
+            : 'Small ways out of your routine, ranked for you. React to any of them and the order changes. A photo is what finishes one, and the app looks at it first.'}
         </p>
       </header>
 
@@ -163,6 +166,8 @@ export function Quests() {
           proof={questProof[crewChallenge.quest.id]}
           done={crewChallengeDone}
           onProve={takeCrewChallenge}
+          review={questReview[crewChallenge.quest.id]}
+          reviewing={reviewing[crewChallenge.quest.id] ?? false}
         />
       )}
 
@@ -186,6 +191,8 @@ export function Quests() {
                 reaction={questFeedback[ranked.quest.id]}
                 onReact={(feedback) => reactToQuest(ranked.quest.id, feedback)}
                 onProve={(file) => proveQuest(ranked.quest.id, file)}
+                review={questReview[ranked.quest.id]}
+                reviewing={reviewing[ranked.quest.id] ?? false}
               />
             </li>
           ))}
@@ -201,9 +208,9 @@ export function Quests() {
             Done today
           </h2>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-            These are resting for a week so tomorrow is not a repeat. Sharing
-            is yours to decide, one at a time — and it takes a photo, so what
-            your crew sees has something behind it.
+            Each of these was finished with a photo the app accepted, and each
+            is resting for a week so tomorrow is not a repeat. Sharing is still
+            yours to decide, one at a time.
           </p>
           <ul className="mt-2 space-y-2">
             {doneToday.map((quest) => (
@@ -219,15 +226,23 @@ export function Quests() {
                     proof={questProof[quest.id]}
                     title={quest.title}
                     onPick={(file) => proveQuest(quest.id, file)}
+                    busy={reviewing[quest.id] ?? false}
                   />
                 </div>
+                {questReview[quest.id] &&
+                  !questReview[quest.id]!.approved && (
+                    <div className="mt-2">
+                      <PhotoReview verdict={questReview[quest.id]!} />
+                    </div>
+                  )}
                 {questProof[quest.id] && (
                   <p className="mt-2 text-[12px] leading-relaxed text-muted">
                     <span className="font-semibold text-text">
                       {questProof[quest.id]!.name}
                     </span>{' '}
                     — kept only while this page is open, and only so your crew
-                    can see it.{' '}
+                    can see it. Taking it back takes the quest with it: there
+                    would be nothing holding it up.{' '}
                     <button
                       type="button"
                       onClick={() => unproveQuest(quest.id)}
@@ -238,18 +253,21 @@ export function Quests() {
                   </p>
                 )}
 
+                {/* The switch used to be dead until there was a photo. It
+                    cannot be reached in that state any more: a quest is on
+                    this list only because a photo was accepted for it, and
+                    withdrawing the photo withdraws the quest. The rule that
+                    nothing reaches the crew on your word alone has moved up
+                    the page rather than gone. */}
                 <div className="mt-2.5 border-t border-border pt-2.5">
                   <ShareToggle
                     shared={sharedQuests[quest.id] ?? false}
-                    disabled={!questProof[quest.id]}
                     onToggle={() => toggleQuestShare(quest.id)}
                     label="Share with crew"
                     hint={
-                      !questProof[quest.id]
-                        ? 'Add a photo first. Nothing goes to your crew on your word alone.'
-                        : sharedQuests[quest.id]
-                          ? 'Your crew can see this one, and the photo with it.'
-                          : 'Nobody sees this unless you turn it on.'
+                      sharedQuests[quest.id]
+                        ? 'Your crew can see this one, and the photo with it.'
+                        : 'Nobody sees this unless you turn it on.'
                     }
                   />
                 </div>

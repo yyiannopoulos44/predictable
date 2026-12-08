@@ -1,15 +1,23 @@
 import { Card } from './Card'
 import { CategoryChip } from './CategoryChip'
+import { PhotoReview } from './PhotoReview'
 import { ProofButton } from './ProofButton'
-import type { QuestFeedback, RankedQuest } from '../services'
+import type { PhotoVerdict, QuestFeedback, RankedQuest } from '../services'
 
 type Props = {
   rank: number
   ranked: RankedQuest
   reaction: QuestFeedback | undefined
   onReact: (feedback: QuestFeedback) => void
-  /** Taking the shot marks the quest, which takes this card off the list. */
+  /**
+   * Offers a photo. An accepted one marks the quest, which takes this card
+   * off the list; a refused one leaves everything where it was and says why.
+   */
   onProve: (file: File) => void
+  /** What came back about the last photo offered for this quest. */
+  review: PhotoVerdict | undefined
+  /** That photo is still with the reviewer. */
+  reviewing: boolean
 }
 
 const DISRUPTION_LABEL = ['', 'easy', 'a push', 'a real break'] as const
@@ -20,17 +28,11 @@ export function QuestCard({
   reaction,
   onReact,
   onProve,
+  review,
+  reviewing,
 }: Props) {
   const { quest, why } = ranked
   const done = reaction === 'done'
-
-  // Photographing yourself doing it is the strongest way of saying you did
-  // it, so the photo marks the quest as well. Asking for the tap afterwards
-  // would be asking twice for the same thing.
-  const prove = (file: File) => {
-    onProve(file)
-    if (!done) onReact('done')
-  }
 
   return (
     <Card className={done ? 'opacity-60' : undefined}>
@@ -69,23 +71,19 @@ export function QuestCard({
             {why}
           </p>
         </div>
-
-        <ProofButton proof={undefined} title={quest.title} onPick={prove} />
       </div>
 
       <div className="mt-3 space-y-2">
-        <button
-          type="button"
-          onClick={() => onReact('done')}
-          aria-pressed={done}
-          className={`w-full rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all active:scale-[0.98] ${
-            done
-              ? 'bg-win-soft text-win'
-              : 'bg-accent text-accent-fg hover:opacity-90'
-          }`}
-        >
-          {done ? 'Done today' : 'Did it'}
-        </button>
+        {/* There is no "Did it" any more. Saying so was free, and a list of
+            things people said they did is not worth showing anybody. */}
+        <ProofButton
+          proof={undefined}
+          title={quest.title}
+          onPick={onProve}
+          variant="primary"
+          busy={reviewing}
+        />
+        {review && <PhotoReview verdict={review} />}
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"

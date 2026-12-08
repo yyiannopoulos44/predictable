@@ -565,7 +565,28 @@ export const questRecommender: QuestRecommender = {
       likedAt,
     }
   },
+
+  undo(state, questId) {
+    if (state.feedback[questId] === undefined) return state
+
+    const feedback = { ...state.feedback }
+    const doneAt = { ...state.doneAt }
+    const likedAt = { ...state.likedAt }
+    delete feedback[questId]
+    delete doneAt[questId]
+    delete likedAt[questId]
+
+    // Taste and tag affinity are left where they are. What the user learned
+    // about themselves by reacting is not undone by withdrawing the claim,
+    // and unpicking one move out of a running average would mean keeping a
+    // ledger of every nudge for the one case that takes one back.
+    return { ...state, feedback, doneAt, likedAt }
+  },
 }
+
+/** One quest by its id, for a caller holding an id and nothing else. */
+export const questById = (id: string): Quest | undefined =>
+  QUESTS.find((q) => q.id === id)
 
 /**
  * The best quest on offer for breaking one particular prediction, so a

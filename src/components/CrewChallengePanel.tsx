@@ -1,7 +1,8 @@
 import { Avatar } from './Avatar'
+import { PhotoReview } from './PhotoReview'
 import { ProofButton } from './ProofButton'
 import { nameList } from '../services'
-import type { CrewChallenge, QuestProof } from '../services'
+import type { CrewChallenge, PhotoVerdict, QuestProof } from '../services'
 
 type Props = {
   challenge: CrewChallenge
@@ -10,6 +11,8 @@ type Props = {
   /** Whether the user has marked it done. */
   done: boolean
   onProve: (file: File) => void
+  review: PhotoVerdict | undefined
+  reviewing: boolean
 }
 
 /**
@@ -30,6 +33,8 @@ export function CrewChallengePanel({
   proof,
   done,
   onProve,
+  review,
+  reviewing,
 }: Props) {
   const { crew, done: already } = challenge
   const didIt = new Set(already.map((m) => m.id))
@@ -62,9 +67,16 @@ export function CrewChallengePanel({
             proof={proof}
             title={challenge.quest.title}
             onPick={onProve}
+            busy={reviewing}
           />
         )}
       </div>
+
+      {review && !review.approved && (
+        <div className="mt-2.5">
+          <PhotoReview verdict={review} />
+        </div>
+      )}
 
       {/* The reading, which is the whole reason this quest and not another. */}
       <p className="mt-2.5 border-t border-accent-ink/20 pt-2.5 text-[12px] leading-relaxed">
@@ -98,7 +110,7 @@ export function CrewChallengePanel({
       <p className="mt-2 border-t border-accent-ink/20 pt-2 text-[12px] leading-relaxed text-muted">
         {done
           ? 'You have done it. Nobody was told: it reaches the crew only if you share the photo, from Done today.'
-          : `A photo takes it on, the same as any quest, and you have until ${challenge.untilWeekday}. Nobody has been asked and nobody is waiting — they see it only if you share it.`}
+          : `A photo takes it on, the same as any quest, and the app looks at it first. You have until ${challenge.untilWeekday}. Nobody has been asked and nobody is waiting — they see it only if you share it.`}
       </p>
     </section>
   )

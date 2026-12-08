@@ -90,6 +90,8 @@ export function Crew() {
     crewChallenge,
     crewChallengeDone,
     takeCrewChallenge,
+    questReview,
+    reviewing,
   } = useAppState()
   const me = profileService.summary(profile)
   const shares = profileService.crewShares()
@@ -147,6 +149,8 @@ export function Crew() {
           proof={questProof[crewChallenge.quest.id]}
           done={crewChallengeDone}
           onProve={takeCrewChallenge}
+          review={questReview[crewChallenge.quest.id]}
+          reviewing={reviewing[crewChallenge.quest.id] ?? false}
         />
       )}
 

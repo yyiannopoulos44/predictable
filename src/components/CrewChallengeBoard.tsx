@@ -1,6 +1,7 @@
 import { Avatar } from './Avatar'
+import { PhotoReview } from './PhotoReview'
 import { ProofButton } from './ProofButton'
-import type { CrewChallenge, QuestProof } from '../services'
+import type { CrewChallenge, PhotoVerdict, QuestProof } from '../services'
 
 type Props = {
   challenge: CrewChallenge
@@ -9,6 +10,8 @@ type Props = {
   proof: QuestProof | undefined
   done: boolean
   onProve: (file: File) => void
+  review: PhotoVerdict | undefined
+  reviewing: boolean
 }
 
 /**
@@ -30,6 +33,8 @@ export function CrewChallengeBoard({
   proof,
   done,
   onProve,
+  review,
+  reviewing,
 }: Props) {
   const didIt = new Set(challenge.done.map((m) => m.id))
 
@@ -66,6 +71,7 @@ export function CrewChallengeBoard({
               proof={proof}
               title={challenge.quest.title}
               onPick={onProve}
+              busy={reviewing}
             />
           )}
         </li>
@@ -93,6 +99,12 @@ export function CrewChallengeBoard({
           </li>
         ))}
       </ul>
+
+      {review && !review.approved && (
+        <div className="mt-2.5">
+          <PhotoReview verdict={review} />
+        </div>
+      )}
 
       <p className="mt-2.5 border-t border-accent-ink/20 pt-2.5 text-[12px] leading-relaxed text-muted">
         “Done it” means this person has done this quest at some point, which is

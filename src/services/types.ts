@@ -239,6 +239,12 @@ export interface QuestRecommender {
    */
   rank(state: RecommenderState, context: RankContext): RankedQuest[]
   /**
+   * Takes a reaction back: the quest returns to the list as though it had
+   * never been answered. Needed because a quest is only finished while an
+   * approved photo stands behind it, and the photo can be withdrawn.
+   */
+  undo(state: RecommenderState, questId: string): RecommenderState
+  /**
    * Raises a set of quest tags directly, for an answer that is about the day
    * rather than about any one quest — what got in the way of the gym, say.
    * Returns a new state, like everything else here.

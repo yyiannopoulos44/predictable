@@ -1,10 +1,13 @@
 import { useCallback, useMemo, useState } from 'react'
 import {
   challengeDone,
+  photoReviewer,
+  readPhoto,
   crewChallengeFor,
   learnedFrom,
   predictionEngine,
   profileService,
+  questById,
   questForPrediction,
   questRecommender,
   questsDoneOn,
@@ -30,7 +33,10 @@ import {
   type Identity,
   type Proof,
   type ProofLog,
+  type Quest,
   type QuestFeedback,
+  type AcceptedPhoto,
+  type PhotoVerdict,
   type QuestProof,
   type QuestProofLog,
   type WildCardToken,
@@ -108,6 +114,19 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
    * reload loses them, which the screens say out loud.
    */
   const [questProof, setQuestProof] = useState<QuestProofLog>({})
+  /**
+   * The last verdict on each quest's photo, approved or not. Kept because a
+   * refusal the user cannot read is worse than no refusal at all: they would
+   * tap the camera again and watch nothing happen.
+   */
+  const [questReview, setQuestReview] = useState<Record<string, PhotoVerdict>>({})
+  /** Which photos are with the reviewer. The real one is a network call. */
+  const [reviewing, setReviewing] = useState<Record<string, boolean>>({})
+  /**
+   * Every photo accepted today, by its hash. The same shot cannot finish two
+   * quests, and this is the only thing that remembers enough to notice.
+   */
+  const [acceptedPhotos, setAcceptedPhotos] = useState<AcceptedPhoto[]>([])
 
   const shareByDefault = sharesByDefault(profile)
   const shareStreak = sharesStreak(profile)
@@ -142,17 +161,59 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const dayOff = useMemo(() => isDayOff(wildCardTokens, today), [wildCardTokens, today])
 
   /**
+   * Reads a photo, puts it to the reviewer, and records what came back.
+   * Shared by the quests, the wild card and the group challenge, because
+   * "a photo is what finishes it" has to mean the same thing in all three.
+   */
+  const submitForReview = useCallback(
+    async (quest: Quest, file: File, accepted: AcceptedPhoto[]) => {
+      setReviewing((prev) => ({ ...prev, [quest.id]: true }))
+      try {
+        const photo = await readPhoto(file)
+        const verdict = await photoReviewer.review(photo, {
+          quest,
+          now: today,
+          accepted,
+        })
+        setQuestReview((prev) => ({ ...prev, [quest.id]: verdict }))
+        return verdict
+      } finally {
+        setReviewing((prev) => {
+          const next = { ...prev }
+          delete next[quest.id]
+          return next
+        })
+      }
+    },
+    [today],
+  )
+
+  /**
    * Finishing the challenge. The photo marks it, exactly as it does on a
    * quest: asking for a tap as well would be asking twice.
    */
   const takeWildCard = useCallback(
-    (file: File) => {
+    async (file: File) => {
       if (!wildCard || wildCard.state !== 'live') return
+
+      // The one thing in this app that can be spent, so it is the last place
+      // a photo should go unexamined.
+      const verdict = await submitForReview(
+        wildCard.quest,
+        file,
+        acceptedPhotos,
+      )
+      if (!verdict.approved) return
+
       const url = URL.createObjectURL(file)
       setWildCardProof((prev) => {
         if (prev) URL.revokeObjectURL(prev.url)
         return { name: file.name, url, at: Date.now() }
       })
+      setAcceptedPhotos((prev) => [
+        ...prev.filter((a) => a.questId !== wildCard.quest.id),
+        { questId: wildCard.quest.id, title: wildCard.quest.title, hash: verdict.hash },
+      ])
       setWildCardTokens(
         wildCardStore.earn({
           week: wildCard.week,
@@ -162,7 +223,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         }),
       )
     },
-    [wildCard],
+    [acceptedPhotos, submitForReview, wildCard],
   )
 
   /** Spending one on today. There is no taking it back, so the screen asks twice. */
@@ -429,19 +490,60 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [questProof],
   )
 
+  const reactToQuest = useCallback(
+    (questId: string, feedback: QuestFeedback) => {
+      setRecommender((prev) => {
+        const ranked = questRecommender.rank(prev, rankContext)
+        const before = ranked.findIndex((r) => r.quest.id === questId)
+        // Read the title while it is still on screen: a reaction can take the
+        // quest out of the list, and then there is nothing left to look up.
+        const title = ranked[before]?.quest.title ?? ''
+
+        const next = questRecommender.applyFeedback(prev, questId, feedback)
+        const after = questRecommender
+          .rank(next, rankContext)
+          .findIndex((r) => r.quest.id === questId)
+
+        setLastReaction({ questId, title, feedback, from: before, to: after })
+        return next
+      })
+
+    },
+    [],
+  )
+
   /**
    * Keeps a photo against a quest. The old one's object URL is released as
    * it goes: the browser holds the image until that happens, and a long
    * session of replaced shots would quietly pile them up.
    */
   const proveQuest = useCallback(
-    (questId: string, file: File) => {
+    async (questId: string, file: File) => {
+      const quest = questById(questId)
+      if (!quest) return
+
+      // The shot already behind this quest is not a repeat of itself:
+      // replacing a photo has to stay possible.
+      const verdict = await submitForReview(
+        quest,
+        file,
+        acceptedPhotos.filter((a) => a.questId !== questId),
+      )
+      if (!verdict.approved) return
+
       const url = URL.createObjectURL(file)
       setQuestProof((prev) => {
         const old = prev[questId]
         if (old) URL.revokeObjectURL(old.url)
         return { ...prev, [questId]: { name: file.name, url, at: Date.now() } }
       })
+      setAcceptedPhotos((prev) => [
+        ...prev.filter((a) => a.questId !== questId),
+        { questId, title: quest.title, hash: verdict.hash },
+      ])
+      // The photo is what finishes the quest now, so marking it done is part
+      // of accepting the photo rather than a tap of its own.
+      reactToQuest(questId, 'done')
       // The standing choice lands here rather than on "done": until there is
       // a photo there is nothing that could be shown, and a quest that has
       // already been decided on keeps the user's answer.
@@ -449,7 +551,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         questId in prev ? prev : { ...prev, [questId]: shareByDefault },
       )
     },
-    [shareByDefault],
+    [acceptedPhotos, reactToQuest, shareByDefault, submitForReview],
   )
 
   const unproveQuest = useCallback((questId: string) => {
@@ -464,6 +566,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     // Taking the photo back takes the post back with it. Leaving the share
     // standing would show the crew a claim the user has just withdrawn.
     setSharedQuests((prev) => (prev[questId] ? { ...prev, [questId]: false } : prev))
+    // And it takes the quest back too. A finished quest is one with a photo
+    // behind it; withdraw the photo and there is nothing holding it up.
+    setRecommender((prev) => questRecommender.undo(prev, questId))
+    setQuestReview((prev) => {
+      const next = { ...prev }
+      delete next[questId]
+      return next
+    })
+    setAcceptedPhotos((prev) => prev.filter((a) => a.questId !== questId))
   }, [])
 
   const setShareByDefault = useCallback(
@@ -497,27 +608,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     })
   }, [])
 
-  const reactToQuest = useCallback(
-    (questId: string, feedback: QuestFeedback) => {
-      setRecommender((prev) => {
-        const ranked = questRecommender.rank(prev, rankContext)
-        const before = ranked.findIndex((r) => r.quest.id === questId)
-        // Read the title while it is still on screen: a reaction can take the
-        // quest out of the list, and then there is nothing left to look up.
-        const title = ranked[before]?.quest.title ?? ''
-
-        const next = questRecommender.applyFeedback(prev, questId, feedback)
-        const after = questRecommender
-          .rank(next, rankContext)
-          .findIndex((r) => r.quest.id === questId)
-
-        setLastReaction({ questId, title, feedback, from: before, to: after })
-        return next
-      })
-
-    },
-    [],
-  )
 
   /**
    * Taking on the week's group challenge. It is an ordinary quest finished
@@ -582,6 +672,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       sharedQuests,
       toggleQuestShare,
       questProof,
+      questReview,
+      reviewing,
       proveQuest,
       unproveQuest,
       shareByDefault,
@@ -636,6 +728,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       sharedQuests,
       toggleQuestShare,
       questProof,
+      questReview,
+      reviewing,
       proveQuest,
       unproveQuest,
       shareByDefault,

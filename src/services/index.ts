@@ -83,6 +83,7 @@ export { personalSeedsFor } from './personalPredictions'
 export {
   learnedFrom,
   likedReturnDay,
+  questById,
   questForPrediction,
   questRecommender,
   questsDoneOn,

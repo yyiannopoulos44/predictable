@@ -4,6 +4,7 @@ import type {
   Answers,
   ColdStart,
   CrewChallenge,
+  PhotoVerdict,
   Category,
   CheckIn,
   Identity,
@@ -124,6 +125,18 @@ export type AppStateValue = {
    * here survives a reload, and nothing is written anywhere.
    */
   questProof: QuestProofLog
+  /**
+   * The last verdict on each quest's photo, refusals included. A refusal the
+   * user cannot read is worse than none: they would tap the camera again and
+   * watch nothing happen.
+   */
+  questReview: Record<string, PhotoVerdict>
+  /** Quests whose photo is with the reviewer. The real one is a network call. */
+  reviewing: Record<string, boolean>
+  /**
+   * Offers a photo as proof. It is reviewed first, and the quest is finished
+   * only if it is accepted — nothing here is done on the user's word.
+   */
   proveQuest: (questId: string, file: File) => void
   unproveQuest: (questId: string) => void
   /** Whether a finished quest is shared without being asked. */

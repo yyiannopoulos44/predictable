@@ -1,6 +1,12 @@
+import { PhotoReview } from './PhotoReview'
 import { ProofButton } from './ProofButton'
 import { longDay } from '../services'
-import type { QuestProof, WildCard, WildCardToken } from '../services'
+import type {
+  PhotoVerdict,
+  QuestProof,
+  WildCard,
+  WildCardToken,
+} from '../services'
 
 type Props = {
   card: WildCard
@@ -9,6 +15,10 @@ type Props = {
   /** This week's token, once the challenge is finished. */
   earned: WildCardToken | undefined
   onTake: (file: File) => void
+  /** What came back about the last photo offered for it. */
+  review: PhotoVerdict | undefined
+  /** That photo is still with the reviewer. */
+  reviewing: boolean
 }
 
 /**
@@ -20,7 +30,14 @@ type Props = {
  * off, which is the only thing in this app that can be spent, so taking
  * somebody's word for it would be the one place that mattered.
  */
-export function WildCardPanel({ card, proof, earned, onTake }: Props) {
+export function WildCardPanel({
+  card,
+  proof,
+  earned,
+  onTake,
+  review,
+  reviewing,
+}: Props) {
   const live = card.state === 'live'
 
   return (
@@ -53,6 +70,7 @@ export function WildCardPanel({ card, proof, earned, onTake }: Props) {
               title={card.quest.title}
               onPick={onTake}
               tone="wild"
+              busy={reviewing}
             />
           )}
         </div>
@@ -65,6 +83,15 @@ export function WildCardPanel({ card, proof, earned, onTake }: Props) {
             You will not know what until it arrives. That is the point of it.
           </p>
         </>
+      )}
+
+      {/* A refusal is worth more here than anywhere: this is the one card
+          that pays out, and the day off is the only thing in the app that
+          can be spent. */}
+      {review && !review.approved && (
+        <div className="mt-2">
+          <PhotoReview verdict={review} />
+        </div>
       )}
 
       <p className="mt-2 border-t border-wild-border pt-2 text-[12px] leading-relaxed text-wild-muted">
@@ -81,7 +108,7 @@ export function WildCardPanel({ card, proof, earned, onTake }: Props) {
         ) : card.first ? (
           'Your first one is waiting for you. After this week it lands on a day you do not pick.'
         ) : live ? (
-          'A photo finishes it, and earns a day off: a day with no quests, and your run holds anyway.'
+          'A photo finishes it, once the app has looked at it: a day off, with no quests, and your run holds anyway.'
         ) : (
           'Finish it and you earn a day off: a day with no quests, and your run holds anyway.'
         )}

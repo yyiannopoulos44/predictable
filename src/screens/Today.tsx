@@ -24,6 +24,8 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
     wildCardProof,
     wildCardEarned,
     takeWildCard,
+    questReview,
+    reviewing,
   } = useAppState()
 
   const overall = Math.round(
@@ -83,6 +85,8 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
           proof={wildCardProof}
           earned={wildCardEarned}
           onTake={takeWildCard}
+          review={questReview[wildCard.quest.id]}
+          reviewing={reviewing[wildCard.quest.id] ?? false}
         />
       )}
 
