@@ -16,6 +16,11 @@ you will do today; your job is to prove it wrong.
 2. **Recommender system** — side quests whose order changes in response to
    user feedback.
 
+A third mocked model joined them in phase 10: **the photo reviewer**, which
+decides whether a quest counts. It sits behind `PhotoReviewer` on the same
+terms, and is `async` because the real one is a vision model at the other end
+of a network call.
+
 Both are mocked today, but they live behind the interfaces in
 `services/types.ts` so a real model can replace them without touching a single
 screen. Two things the UI is built to assume, so any implementation must keep
@@ -204,7 +209,10 @@ Thirteen changes from a round of user testing. Each landed as its own commit.
       the top three span categories, eight shown at a time.
 - [x] **8. Sharing is a decision** — per-quest switch and a standing choice,
       both off by default.
-- [x] **9. Crew without scores** — only what people shared.
+- [x] **9. Crew without scores** — only what people shared. *Reversed in
+      phase 10 by the user's decision: the crew carries a predictability and
+      the board ranks on it. What the rule was protecting against is written
+      up there rather than deleted.*
 - [x] **10. The crew's own choices** — "People with a routine like yours
       loved this", where it is true.
 - [x] **11. One shared quest a day** — "Do it with Marina". *Folded into
@@ -383,7 +391,10 @@ people.
   storage and never carried into a report. Replacing a shot releases the one
   it replaces, or a long session of second attempts piles up images the
   browser cannot free.
-- **Nothing reaches the crew on your word alone.** The share switch is dead
+- **Nothing reaches the crew on your word alone.** *Phase 10 took this
+  further: nothing is **done** on your word alone either, and the switch's
+  dead state went with the change, because a quest is on the Done list only
+  because a photo was accepted for it.* The share switch is dead
   until there is a photo and says why, the standing "share automatically"
   choice waits for the photo rather than firing on *done*, and taking the
   photo back takes the post back with it. The rule lives in the store, not
@@ -391,6 +402,8 @@ people.
   it is read — the crew screen and the daily report included.
 - **The crew is a feed, not a leaderboard.** One card per shared quest:
   whose it is, the picture, the quest. Still no scores and no ranking.
+  *Reversed in phase 10. The feed is still a feed and still unranked; it now
+  sits under a board that is explicitly one.*
 - **An invented person gets an invented picture, and it says so.** There is
   no photograph for Marina and none is faked: `SampleShot` draws a seeded
   abstract tile in the category's colours with SAMPLE in the corner. The
@@ -514,7 +527,9 @@ Where these two live on screen:
   hover — three copies of it would eventually disagree.
 - **A crew member's run is shown because they chose to show it.** The same
   shape the quests have had since phase 3. Nothing is ordered by it: the
-  crew stays alphabetical, because any other order is a league table. The
+  crew stays alphabetical, because any other order is a league table. *Half
+  of this survived phase 10 and is the more important half: there is a league
+  table now, and the streak is still not what it ranks.* The
   user has the same switch, off until turned on, and their number appears
   beside their own posts only because of it.
 - **The wild card runs against the theme.** On cream paper it is the dark
@@ -576,13 +591,108 @@ so each gets its turn across a month:
   that has broken. The check asserts each reading fires over a year, so the
   day somebody edits the crew and kills one of them, it says so.
 
+## Phase 10 — proof, and a board to climb
+
+Three changes the user asked for together, and they turn out to be one
+argument: if a number is going to rank people against their friends, the
+things behind it have to be worth something.
+
+**The app is built on the assumption that a real model arrives later.** That
+is the user's instruction and it is why the photo reviewer is an interface
+rather than a function. `PhotoReviewer.review(photo, context)` is `async`
+because the real one is a vision model at the other end of a network call;
+the mock answers immediately and the screens are written for the wait either
+way.
+
+### A photo, and the app looks at it
+
+- **"Did it" is gone.** It was a button that cost nothing to press, and a
+  list of things people said they did is not worth putting in front of
+  anybody — least of all now that the crew screen ranks them.
+- **What the mock checks is real, and every answer is a number.** The file
+  decodes; its shortest edge is a photograph's rather than an icon's; it was
+  made today; the frame has more than one tone in it; and it is not a shot
+  already accepted for another quest. The last is an average hash, which
+  survives a resize and a re-encode, so the same picture sent twice is caught
+  even after a trip through a chat app.
+- **The question it cannot answer is in the list, not missing from it.**
+  "It shows the quest" comes back `unjudged`, with a line saying a model
+  would be asked whether this picture shows *that* quest. Passing it quietly
+  would be decoration, and a check that always passes is not a check. When a
+  model is connected it answers there and no screen changes.
+- **A refusal has to be arguable.** `PhotoReview` folds the whole list away
+  behind "What was checked" and leads with the failed one in the figure that
+  failed it — "the frame varies by 0.0 levels of grey, which is a flat
+  colour". This is the one verdict in the app that stops the user doing
+  something, and a refusal without its reasoning is what every other screen
+  here argues against.
+- **The flat-frame floor is set low on purpose.** A photograph of a white
+  wall is poor proof and still a photograph. Deciding that a wall is not the
+  quest is the model's job, and that is the check waiting for one.
+- **Decoding is kept apart from judging.** `photoFile` needs a canvas;
+  `photoReview` needs nothing, so the rules that decide whether a quest counts
+  can be read and checked with no browser near them. What crosses the line is
+  sixty-four numbers, a size and a date — never enough to rebuild somebody's
+  photograph out of a detail line that ends up on screen.
+- **Withdrawing the photo withdraws the quest.** A finished quest is one with
+  a photo behind it. This is what `questRecommender.undo` is for; taste and
+  tag affinity stay where they are, because what the user learned about
+  themselves by reacting is not undone by taking the claim back.
+- **One path for all three.** Quests, the wild card and the group challenge
+  submit the same way, because "a photo is what finishes it" has to mean one
+  thing. It matters most on the wild card: that is the only thing in the app
+  that pays out.
+
+### The percentage says what it is a percentage of
+
+The number on You, Today, Results and the shareable card is a
+*predictability*, and most places it appeared said no such thing. Two bare
+percentages side by side on Today could as easily have been confidences,
+which is a different number about the same day. The card gains the word on
+the eyebrow line **both renderers already draw**, rather than a new line:
+the layout below the big number is measured from what is above it, so a line
+added to one is a line that has to be added identically to the other.
+
+### The leaderboard
+
+- **It is a league table, and the reasoning that refused one is kept.** A
+  board like this is a reason to perform for a number. What makes it
+  defensible is which number it ranks.
+- **Less predictable is higher.** You climb it with a day the model did not
+  see coming — not by turning up, not by finishing the most quests, not by
+  posting the most photographs.
+- **The streak is printed and never sorted on.** That is the one thing
+  keeping this from becoming an attendance chart, and the sample crew is
+  arranged so it reads without explanation: Thanasis has no run and is top;
+  Nefeli has thirty-one days, the longest on the screen, and is bottom.
+  Nefeli used to hide that number, and the person who most needed reading
+  against her own run was the one whose run was not on the board, so she
+  shows it now. Despina still hides hers, so the hidden case stays in the
+  data and stays checked.
+- **Predictability has no switch, unlike the streak.** A score people can
+  hide is not a ranking. The board says so, and says which way round it runs,
+  rather than leaving somebody at the bottom to work out that they are
+  winning.
+- **The user's own figure is the days they filed**, never the sample
+  fortnight the You screen charts. That history is stored as offsets from
+  today so it cannot go stale, which also means it cannot change, and a
+  position on a board that cannot move is not a position — the same trap the
+  streak fell into in phase 8. Until a day is filed the user sits at the
+  bottom unranked, with "No days filed yet" rather than a zero, which up
+  there would read as the best score on the board.
+- **Ties fall out alphabetically**, so the board never wobbles between
+  renders. The same discipline the ranking has followed since phase 3.
+
 ## The checks
 
 `npm run check` bundles `checks/run.ts` with esbuild and runs it on node. No
 test framework: each file states properties about the services out loud and
 the harness counts them, so the output reads as an argument rather than as a
-list of green ticks. Twenty-four checks, a little over ten thousand
-properties.
+list of green ticks. Twenty-six checks, a little over ten thousand
+properties. The bundle is ESM rather than CJS so a check file can use
+top-level await: `PhotoReviewer.review` is async, and a suite that could only
+reach synchronous services would quietly stop covering it the day a real
+model arrives.
 
 ```
 achievements  badges are for range and nerve, never for turning up
@@ -596,11 +706,13 @@ learned       learnedFrom: the cap, the decay, silence as a signal
 liked         a like hides the quest and brings it back unpredictably
 links         every id that points at something points at something real
 peers         the peer line is said only where two of them did it
+photo         what the reviewer can honestly check, and what it cannot
 proof         points, the multiplier, and proof never touching predictability
 quests        the pool itself: tags, gates, templates, categories
 reading       the model's three claims, each one correctable
 report        the day collected, and what it deliberately drops
 badge         a run is shown because its owner chose to, and ranks nobody
+board         less predictable is higher, and the streak ranks nobody
 challenge     the group challenge: all four readings, each one true
 sharing       off by default, and no photo in the filed report
 streak        what counts as turning up, and that the number can fall
@@ -654,7 +766,7 @@ Rules the suite is built on:
 ```bash
 npm install
 npm run dev              # http://localhost:5173
-npm run check            # the check suite: 24 checks over the services
+npm run check            # the check suite: 26 checks over the services
 npm run build            # tsc -b && vite build  -> dist/
 npm run build:standalone # one self-contained HTML -> Predictable.html
 ```
