@@ -142,6 +142,13 @@ function GuessLine({
       <h2 className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
         You said, it says
       </h2>
+      {/* The number is a predictability, and two bare percentages side by
+          side do not say so. Everything else on this screen is a confidence,
+          which is a different number about the same day. */}
+      <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+        How predictable you are, 0 to 100 — your figure against the
+        model&rsquo;s for today.
+      </p>
       <div className="mt-3 flex items-end gap-4">
         <div>
           <p className="font-display text-[26px] leading-none font-semibold tabular-nums">

@@ -34,7 +34,7 @@ function HistoryChart() {
       <div className="flex items-baseline justify-between">
         <h2 className="text-[13px] font-semibold">How predictable you were</h2>
         <span className="text-[11px] text-muted tabular-nums">
-          avg {average}
+          avg {average}% predictable
         </span>
       </div>
 
@@ -188,19 +188,25 @@ export function You({
       )}
 
       <Card>
-        <h2 className="text-[13px] font-semibold">This week against last</h2>
+        <h2 className="text-[13px] font-semibold">
+          How predictable, this week against last
+        </h2>
         <div className="mt-3 flex items-end gap-6">
           <div>
             <div className="text-[26px] leading-none font-semibold tabular-nums">
               {week.thisWeek}%
             </div>
-            <div className="mt-1 text-[11px] text-muted">this week</div>
+            <div className="mt-1 text-[11px] text-muted">
+              predictable this week
+            </div>
           </div>
           <div>
             <div className="text-[20px] leading-none font-semibold text-muted tabular-nums">
               {week.lastWeek}%
             </div>
-            <div className="mt-1 text-[11px] text-muted">last week</div>
+            <div className="mt-1 text-[11px] text-muted">
+              predictable last week
+            </div>
           </div>
         </div>
         <p className="mt-3 border-t border-border pt-3 text-[12px] leading-relaxed text-muted">

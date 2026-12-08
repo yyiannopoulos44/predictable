@@ -40,7 +40,7 @@ export function StoryCard({ card, name }: { card: ReportCard; name: string }) {
 
       <div className="relative mt-5">
         <p className="text-[9px] tracking-[0.12em] uppercase" style={{ color: STORY.muted }}>
-          {name} · {card.when}
+          {name} · {card.when} · predictability
         </p>
         <p className="font-display mt-2 text-[56px] leading-none font-semibold tabular-nums">
           {card.predictability}

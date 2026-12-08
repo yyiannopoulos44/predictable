@@ -62,7 +62,13 @@ export async function storyImage(
   let y = 330
   ctx.font = sans(28, 600)
   ctx.fillStyle = STORY.muted
-  ctx.fillText(`${name.toUpperCase()} · ${card.when.toUpperCase()}`, PAD, y)
+  // The same eyebrow the DOM card draws, word for word: the big number is
+  // a predictability, and a bare 56/100 on somebody's story says nothing.
+  ctx.fillText(
+    `${name.toUpperCase()} · ${card.when.toUpperCase()} · PREDICTABILITY`,
+    PAD,
+    y,
+  )
 
   y += hasBars ? 180 : 230
   ctx.font = display(hasBars ? 200 : 260)

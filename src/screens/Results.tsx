@@ -88,7 +88,7 @@ export function Results({
   return (
     <div className="flex min-h-full flex-col gap-5 px-5 pt-5 pb-8">
       <div className="flex flex-col items-center pt-2 text-center">
-        <ScoreRing value={score.predictability} label="Predictable" />
+        <ScoreRing value={score.predictability} label="Predictability" />
         <h1 className="font-display mt-5 text-[32px] leading-tight font-semibold">
           {score.verdict}
         </h1>
