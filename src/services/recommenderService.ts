@@ -155,8 +155,12 @@ function personalise(quest: Quest, profile: UserProfile | null): Quest {
  * Whether a quest belongs in the list at all. Two of the three variety rules
  * live here, because a quest the user has turned down should not be ranked
  * low — it should be gone.
+ *
+ * Exported because the crew challenge draws from the whole pool rather than
+ * from the day's ranking, and has to honour the same four answers. A second
+ * copy of these rules would drift.
  */
-function isAvailable(
+export function isAvailable(
   quest: Quest,
   state: RecommenderState,
   context: RankContext,

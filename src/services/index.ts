@@ -84,6 +84,8 @@ export {
 } from './recommenderService'
 export { profileService } from './profileService'
 export { accountedFor, streakFrom } from './streak'
+export { crewChallengeFor, nameList } from './crewChallenge'
+export type { CrewChallenge, CrewReading } from './crewChallenge'
 export {
   daysOff,
   earnedIn,
