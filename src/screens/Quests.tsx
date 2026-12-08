@@ -44,6 +44,7 @@ export function Quests() {
   const {
     quests,
     crewChallenge,
+    crewChallengeDone,
     takeCrewChallenge,
     questFeedback,
     reactToQuest,
@@ -160,7 +161,7 @@ export function Quests() {
         <CrewChallengePanel
           challenge={crewChallenge}
           proof={questProof[crewChallenge.quest.id]}
-          done={doneToday.some((q) => q.id === crewChallenge.quest.id)}
+          done={crewChallengeDone}
           onProve={takeCrewChallenge}
         />
       )}

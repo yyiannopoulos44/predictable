@@ -1,5 +1,6 @@
 import { Avatar } from '../components/Avatar'
 import { CategoryChip } from '../components/CategoryChip'
+import { CrewChallengeBoard } from '../components/CrewChallengeBoard'
 import { SampleShot } from '../components/SampleShot'
 import { StreakBadge } from '../components/StreakBadge'
 import { profileService } from '../services'
@@ -79,8 +80,17 @@ function PostCard({ post }: { post: Post }) {
 }
 
 export function Crew() {
-  const { profile, doneToday, sharedQuests, questProof, streak, shareStreak } =
-    useAppState()
+  const {
+    profile,
+    doneToday,
+    sharedQuests,
+    questProof,
+    streak,
+    shareStreak,
+    crewChallenge,
+    crewChallengeDone,
+    takeCrewChallenge,
+  } = useAppState()
   const me = profileService.summary(profile)
   const shares = profileService.crewShares()
 
@@ -127,6 +137,18 @@ export function Crew() {
           scores here, and nobody is ranked against anybody.
         </p>
       </header>
+
+      {/* Before the feed: the one thing on this screen the whole crew has
+          in common this week. The feed is what has already happened. */}
+      {crewChallenge && (
+        <CrewChallengeBoard
+          challenge={crewChallenge}
+          me={me}
+          proof={questProof[crewChallenge.quest.id]}
+          done={crewChallengeDone}
+          onProve={takeCrewChallenge}
+        />
+      )}
 
       {mine.length === 0 && (
         <p className="rounded-xl border border-border bg-surface px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">

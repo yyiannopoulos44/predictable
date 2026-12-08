@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import {
+  challengeDone,
   crewChallengeFor,
   learnedFrom,
   predictionEngine,
@@ -189,6 +190,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const crewChallenge = useMemo(
     () => (dayOff ? null : crewChallengeFor(recommender, rankContext)),
     [dayOff, recommender, rankContext],
+  )
+
+  /**
+   * Whether the user finished it inside its week. A week-long challenge is
+   * still finished on Friday if it was done on Tuesday, so this is not the
+   * same question as "is it under Done today".
+   */
+  const crewChallengeDone = useMemo(
+    () => challengeDone(crewChallenge, recommender),
+    [crewChallenge, recommender],
   )
 
   /** The quest each of today's predictions is best broken with. */
@@ -565,6 +576,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       quests,
       breakers,
       crewChallenge,
+      crewChallengeDone,
       takeCrewChallenge,
       doneToday,
       sharedQuests,
@@ -618,6 +630,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       quests,
       breakers,
       crewChallenge,
+      crewChallengeDone,
       takeCrewChallenge,
       doneToday,
       sharedQuests,

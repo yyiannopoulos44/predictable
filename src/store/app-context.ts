@@ -110,6 +110,8 @@ export type AppStateValue = {
    * stand. Null on a day off, and when there is no crew.
    */
   crewChallenge: CrewChallenge | null
+  /** Whether the user finished it inside its own week, not just today. */
+  crewChallengeDone: boolean
   /** Takes it on with a photo. Finishes it as the quest it is. */
   takeCrewChallenge: (file: File) => void
   /** Quests finished today — resting from the list, but still on screen. */

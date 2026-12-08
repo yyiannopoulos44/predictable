@@ -4,6 +4,7 @@ import { fillTemplate } from './profileBuilder'
 import { makeRandom } from './random'
 import { isPossibleFor, likedReturnDay } from './recommenderService'
 import { dayStamp } from './reportService'
+import { longWeekday } from './story'
 import type { RankContext, RecommenderState } from './types'
 import { weekStart } from './wildCard'
 
@@ -37,6 +38,10 @@ export type CrewReading =
 export type CrewChallenge = {
   /** The Monday of the week it belongs to. One a week, keyed by this. */
   week: string
+  /** The last day it counts for: the Sunday of its own week. */
+  until: string
+  /** `Sunday` — a week-long thing has to say when the week is up. */
+  untilWeekday: string
   quest: Quest
   /** Everybody it is put to, alphabetical. The crew is never ranked. */
   crew: CrewMember[]
@@ -210,7 +215,11 @@ export function crewChallengeFor(
   const crew = context.crew ?? []
   if (crew.length === 0) return null
 
-  const week = dayStamp(weekStart(context.today))
+  const monday = weekStart(context.today)
+  const week = dayStamp(monday)
+  const until = dayStamp(
+    new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6),
+  )
   const open = openToChallenge(state, context)
   if (open.length === 0) return null
 
@@ -226,6 +235,8 @@ export function crewChallengeFor(
     const picked = candidates[Math.floor(rand() * candidates.length)]
     return {
       week,
+      until,
+      untilWeekday: longWeekday(until),
       quest: {
         ...picked.quest,
         title: fillTemplate(picked.quest.title, context.profile ?? null),
@@ -239,4 +250,20 @@ export function crewChallengeFor(
   }
 
   return null
+}
+
+/**
+ * Whether the user finished it inside its own week. Not `doneToday`: the
+ * challenge is a week long, and one finished on Tuesday is still finished on
+ * Friday. Screens do not compute, so the week arithmetic lives here.
+ */
+export function challengeDone(
+  challenge: CrewChallenge | null,
+  state: RecommenderState,
+): boolean {
+  if (!challenge) return false
+  const at = state.doneAt[challenge.quest.id]
+  if (at === undefined) return false
+  const day = dayStamp(new Date(at))
+  return day >= challenge.week && day <= challenge.until
 }
