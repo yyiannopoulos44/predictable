@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import {
+  crewChallengeFor,
   learnedFrom,
   predictionEngine,
   profileService,
@@ -180,9 +181,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [recommender, today],
   )
 
-  const pairQuest = useMemo(
-    () => questRecommender.pairFor(quests, rankContext),
-    [quests, rankContext],
+  /**
+   * The week's group challenge. Null on a day off for the same reason the
+   * ranked list is empty: a day without quests has to mean everywhere, and
+   * the challenge keeps its week whether or not it is on screen today.
+   */
+  const crewChallenge = useMemo(
+    () => (dayOff ? null : crewChallengeFor(recommender, rankContext)),
+    [dayOff, recommender, rankContext],
   )
 
   /** The quest each of today's predictions is best broken with. */
@@ -502,6 +508,22 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [],
   )
 
+  /**
+   * Taking on the week's group challenge. It is an ordinary quest finished
+   * the ordinary way — the photo marks it done, so it lands under Done today
+   * with its sharing switch, which is the only route it has to the crew.
+   */
+  const takeCrewChallenge = useCallback(
+    (file: File) => {
+      if (!crewChallenge) return
+      const questId = crewChallenge.quest.id
+      proveQuest(questId, file)
+      if (recommender.doneAt[questId] === undefined)
+        reactToQuest(questId, 'done')
+    },
+    [crewChallenge, proveQuest, reactToQuest, recommender.doneAt],
+  )
+
   const profileComplete =
     profile !== null && Object.keys(profile.answers).length > 0
 
@@ -542,7 +564,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       spendWildCard,
       quests,
       breakers,
-      pairQuest,
+      crewChallenge,
+      takeCrewChallenge,
       doneToday,
       sharedQuests,
       toggleQuestShare,
@@ -594,7 +617,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       filed,
       quests,
       breakers,
-      pairQuest,
+      crewChallenge,
+      takeCrewChallenge,
       doneToday,
       sharedQuests,
       toggleQuestShare,

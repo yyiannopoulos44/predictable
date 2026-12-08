@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
+import { CrewChallengePanel } from '../components/CrewChallengePanel'
 import { QuestCard } from '../components/QuestCard'
 import { ProofButton } from '../components/ProofButton'
 import { ShareToggle } from '../components/ShareToggle'
@@ -42,7 +43,8 @@ function reactionNote(
 export function Quests() {
   const {
     quests,
-    pairQuest,
+    crewChallenge,
+    takeCrewChallenge,
     questFeedback,
     reactToQuest,
     lastReaction,
@@ -154,22 +156,13 @@ export function Quests() {
         </section>
       )}
 
-      {pairQuest && (
-        <Card className="border-accent-ink/30 bg-accent-soft">
-          <p className="text-[11px] font-semibold tracking-[0.08em] text-accent-ink uppercase">
-            Do it with {pairQuest.friend.name}
-          </p>
-          <p className="mt-1.5 text-[16px] leading-snug font-semibold">
-            {pairQuest.quest.title}
-          </p>
-          <p className="mt-1 text-[12px] leading-relaxed text-muted">
-            {pairQuest.quest.blurb}
-          </p>
-          <p className="mt-2 text-[12px] leading-relaxed text-muted">
-            {pairQuest.friend.name} has already done this one. Ask, or do not —
-            it stays on your list either way.
-          </p>
-        </Card>
+      {crewChallenge && (
+        <CrewChallengePanel
+          challenge={crewChallenge}
+          proof={questProof[crewChallenge.quest.id]}
+          done={doneToday.some((q) => q.id === crewChallenge.quest.id)}
+          onProve={takeCrewChallenge}
+        />
       )}
 
       {quests.length === 0 ? (

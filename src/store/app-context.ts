@@ -3,7 +3,7 @@ import type { ReportState } from './reportState'
 import type {
   Answers,
   ColdStart,
-  PairedQuest,
+  CrewChallenge,
   Category,
   CheckIn,
   Identity,
@@ -105,8 +105,13 @@ export type AppStateValue = {
   quests: RankedQuest[]
   /** For each of today's predictions, the quest best aimed at breaking it. */
   breakers: Record<string, RankedQuest>
-  /** One quest a friend would come along for. Fixed for the day. */
-  pairQuest: PairedQuest | null
+  /**
+   * One thing a week put to the whole crew, chosen by reading where they all
+   * stand. Null on a day off, and when there is no crew.
+   */
+  crewChallenge: CrewChallenge | null
+  /** Takes it on with a photo. Finishes it as the quest it is. */
+  takeCrewChallenge: (file: File) => void
   /** Quests finished today — resting from the list, but still on screen. */
   doneToday: Quest[]
   /** Which finished quests the user has chosen to show the crew. */

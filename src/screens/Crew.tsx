@@ -1,22 +1,10 @@
+import { Avatar } from '../components/Avatar'
 import { CategoryChip } from '../components/CategoryChip'
 import { SampleShot } from '../components/SampleShot'
 import { StreakBadge } from '../components/StreakBadge'
 import { profileService } from '../services'
 import type { Quest, QuestProof } from '../services'
 import { useAppState } from '../store/useAppState'
-
-function Avatar({ initials, mine }: { initials: string; mine?: boolean }) {
-  return (
-    <span
-      className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[13px] font-bold ${
-        mine ? 'bg-accent text-accent-fg' : 'bg-accent-soft text-accent-ink'
-      }`}
-      aria-hidden
-    >
-      {initials}
-    </span>
-  )
-}
 
 /**
  * One post: somebody, a picture, and the quest it is of. Nothing is counted

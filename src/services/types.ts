@@ -101,12 +101,6 @@ export type ScoredAchievement = {
   progress?: { have: number; need: number }
 }
 
-/** One quest a crew member would come along for. At most one a day. */
-export type PairedQuest = {
-  quest: Quest
-  friend: CrewMember
-}
-
 /**
  * Everything `rank` needs beyond the stored state. Passed in explicitly on
  * every call, so the recommender keeps holding nothing of its own.
@@ -154,12 +148,6 @@ export interface QuestRecommender {
    * gone, and anything done in the last week is resting.
    */
   rank(state: RecommenderState, context: RankContext): RankedQuest[]
-  /**
-   * One of today's quests a crew member has already got on with, so it can be
-   * offered as something to do together. Fixed for the day, and null when
-   * nothing near the top of the list matches anybody.
-   */
-  pairFor(ranked: RankedQuest[], context: RankContext): PairedQuest | null
   /**
    * Raises a set of quest tags directly, for an answer that is about the day
    * rather than about any one quest — what got in the way of the gym, say.

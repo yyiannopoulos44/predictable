@@ -2,7 +2,7 @@ import { CATEGORIES, CATEGORY_LABELS, QUESTS } from '../data'
 import type { Category, CrewMember, Quest } from '../data'
 import { fillTemplate } from './profileBuilder'
 import { makeRandom } from './random'
-import { isAvailable } from './recommenderService'
+import { isPossibleFor, likedReturnDay } from './recommenderService'
 import { dayStamp } from './reportService'
 import type { RankContext, RecommenderState } from './types'
 import { weekStart } from './wildCard'
@@ -83,6 +83,43 @@ const whoDid = (quest: Quest, crew: CrewMember[]) =>
 const routineCount = (category: Category, crew: CrewMember[]) =>
   crew.filter((m) => m.routine.includes(category)).length
 
+const startOfDay = (date: Date) =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+
+/**
+ * What the week's challenge may be drawn from: everything except what the
+ * user has turned down, what their profile rules out, and a like that is
+ * still asleep. Three of the four rules `rank` uses.
+ *
+ * The fourth, the week's rest after finishing something, is left out on
+ * purpose. The challenge is pinned to the week, and if finishing it took it
+ * out of the pool the card would quietly become a different challenge the
+ * moment somebody completed the first — which is the one week it most needs
+ * to stay put. Whether the user has done it is the card's business, not the
+ * pool's.
+ */
+function openToChallenge(
+  state: RecommenderState,
+  context: RankContext,
+): Quest[] {
+  return QUESTS.filter((quest) => {
+    // "Fewer like this" is an answer here too, not a nudge down the page.
+    if (state.feedback[quest.id] === 'less') return false
+    if (!isPossibleFor(quest, context.profile)) return false
+    // A saved quest is away until its day comes round, and putting it to the
+    // crew would be the app spoiling its own surprise.
+    if (state.feedback[quest.id] === 'liked') {
+      const likedAt = state.likedAt[quest.id]
+      if (
+        likedAt !== undefined &&
+        startOfDay(context.today) < likedReturnDay(quest.id, likedAt)
+      )
+        return false
+    }
+    return true
+  })
+}
+
 type Candidate = { quest: Quest; done: CrewMember[]; why: string }
 
 function candidatesFor(
@@ -98,7 +135,7 @@ function candidatesFor(
         {
           quest,
           done,
-          why: `${nameList(done.map((m) => m.name))} have ${everyone(done.length)} done this one. You have not.`,
+          why: `${nameList(done.map((m) => m.name))} have ${everyone(done.length)} done this one already.`,
         },
       ]
     })
@@ -174,9 +211,7 @@ export function crewChallengeFor(
   if (crew.length === 0) return null
 
   const week = dayStamp(weekStart(context.today))
-  // The whole pool, filtered by the same four answers the day's list honours:
-  // turned down, impossible, resting, or a like still asleep.
-  const open = QUESTS.filter((quest) => isAvailable(quest, state, context))
+  const open = openToChallenge(state, context)
   if (open.length === 0) return null
 
   const rand = makeRandom(`crew-${week}`)

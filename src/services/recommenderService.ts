@@ -19,7 +19,6 @@ import {
 } from './profileBuilder'
 import { clamp, dayKey, makeRandom } from './random'
 import type {
-  PairedQuest,
   QuestRecommender,
   RankContext,
   RankedQuest,
@@ -37,9 +36,6 @@ const DIVERSE_HEAD = 3
 
 /** How many like-minded people it takes before we say so out loud. */
 const PEERS_NEEDED = 2
-
-/** How far down the list a quest can be and still be worth doing together. */
-const PAIR_FROM_TOP = 10
 
 /**
  * Crew whose routine overlaps the user's two strongest categories. The phrase
@@ -156,11 +152,8 @@ function personalise(quest: Quest, profile: UserProfile | null): Quest {
  * live here, because a quest the user has turned down should not be ranked
  * low — it should be gone.
  *
- * Exported because the crew challenge draws from the whole pool rather than
- * from the day's ranking, and has to honour the same four answers. A second
- * copy of these rules would drift.
  */
-export function isAvailable(
+function isAvailable(
   quest: Quest,
   state: RecommenderState,
   context: RankContext,
@@ -537,28 +530,6 @@ export const questRecommender: QuestRecommender = {
       (a, b) => b.score - a.score || a.quest.id.localeCompare(b.quest.id),
     )
     return diversifyHead(ranked)
-  },
-
-  pairFor(ranked, context) {
-    const crew = context.crew ?? []
-    if (crew.length === 0) return null
-
-    // Only worth offering from near the top: "do it together" should not be
-    // how a quest nobody wants gets onto the screen.
-    const candidates: PairedQuest[] = []
-    for (const { quest } of ranked.slice(0, PAIR_FROM_TOP)) {
-      for (const friend of crew) {
-        if (friend.lovedQuests.includes(quest.id)) {
-          candidates.push({ quest, friend })
-        }
-      }
-    }
-    if (candidates.length === 0) return null
-
-    // Seeded by the date, so it is the same pair all day and a different one
-    // tomorrow — the same rule the predictions follow.
-    const rand = makeRandom(`pair-${dayKey(context.today)}`)
-    return candidates[Math.floor(rand() * candidates.length)]
   },
 
   liftTags(state, tags, by = FOLLOW_UP_LIFT) {
