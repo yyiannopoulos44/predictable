@@ -102,6 +102,18 @@ export {
   GRID_SIDE,
 } from './photoReview'
 export { friendForecaster } from './friendForecast'
+export {
+  betDaysIn,
+  betFor,
+  margin,
+  oddsFor,
+  outcomeFor,
+  returnOn,
+  settleBet,
+  OPENING,
+  STAKE,
+} from './bets'
+export type { Bet, BetResult, BetSide, BetState } from './bets'
 export { accountedFor, streakFrom } from './streak'
 export { leaderboard, myPredictability } from './leaderboard'
 export type { BoardRow, BoardSelf } from './leaderboard'

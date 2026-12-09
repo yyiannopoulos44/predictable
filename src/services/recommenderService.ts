@@ -153,7 +153,17 @@ function personalise(quest: Quest, profile: UserProfile | null): Quest {
  * low — it should be gone.
  *
  */
-function isAvailable(
+/**
+ * Three of the four rules the day's list is filtered by: what the user has
+ * turned down, what their profile rules out, and a like that is still
+ * asleep. All three are answers the user gave, which is why they hold for
+ * anything that draws on the pool.
+ *
+ * The fourth rule — the week's rest after finishing something — is not here
+ * on purpose. It is about the user's own day being a repeat, so it belongs
+ * to the daily list and not to the things that outlast a day.
+ */
+export function isOpenTo(
   quest: Quest,
   state: RecommenderState,
   context: RankContext,
@@ -166,11 +176,6 @@ function isAvailable(
   // quest goes, rather than ranking low.
   if (!isPossibleFor(quest, context.profile)) return false
 
-  // A finished quest rests, so tomorrow is not a repeat of today.
-  const finished = state.doneAt[quest.id]
-  if (finished !== undefined && finished + COOLDOWN_MS > context.today.getTime())
-    return false
-
   // A liked quest is away until its day comes round.
   if (state.feedback[quest.id] === 'liked') {
     const likedAt = state.likedAt[quest.id]
@@ -182,6 +187,25 @@ function isAvailable(
   }
 
   return true
+}
+
+/** The whole pool as it stands for this user today, in pool order. */
+export const stillOpenTo = (
+  state: RecommenderState,
+  context: RankContext,
+): Quest[] => QUESTS.filter((quest) => isOpenTo(quest, state, context))
+
+function isAvailable(
+  quest: Quest,
+  state: RecommenderState,
+  context: RankContext,
+): boolean {
+  if (!isOpenTo(quest, state, context)) return false
+
+  // And the fourth: a finished quest rests, so tomorrow is not a repeat of
+  // today. This one is the day's own rule.
+  const finished = state.doneAt[quest.id]
+  return finished === undefined || finished + COOLDOWN_MS <= context.today.getTime()
 }
 
 /**

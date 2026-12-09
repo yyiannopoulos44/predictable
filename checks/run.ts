@@ -12,6 +12,7 @@
  */
 import './achievements'
 import './badge'
+import './bets'
 import './board'
 import './challenge'
 import './coldstart'
