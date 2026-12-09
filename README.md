@@ -3,7 +3,8 @@
 An AI predicts three things you will do today. Your job is to prove it wrong.
 
 A mobile-first interactive mockup, built for a university project. Everything
-on screen is sample data — no model is running and no data is collected.
+on screen is sample data: no model is running, nothing is uploaded, and the
+answers you give it stay in your own browser.
 
 ## Running it
 
@@ -16,6 +17,10 @@ npm run dev     # http://localhost:5173
 npm run build   # type-check and bundle into dist/
 ```
 
+```bash
+npm run check   # the check suite: 28 checks over the services
+```
+
 ### A copy that opens by double-click
 
 ```bash
@@ -23,10 +28,10 @@ npm run build:standalone
 ```
 
 Produces `Predictable.html` in the project root: one self-contained file,
-about 290 KB, with the CSS and JavaScript inlined. It is deliberately not
+about 440 KB, with the CSS and JavaScript inlined. It is deliberately not
 called `index.html` — the source and the `dist/` build already use that name,
-and opening the wrong one shows a blank page. Open it from anywhere — a USB stick, a shared
-drive, a machine with no Node installed.
+and opening the wrong one shows a blank page. Open it from anywhere — a USB
+stick, a shared drive, a machine with no Node installed.
 
 The ordinary `dist/` build does **not** work this way. A browser refuses to
 fetch a `type="module"` script over `file://`, so double-clicking it shows a
@@ -39,15 +44,16 @@ comes from Google Fonts.
 It is designed for a phone. On a desktop browser it renders inside a
 phone-shaped frame; narrow the window below 640px and it goes full screen.
 
-## The two mechanics
+## The two mechanics the assignment asks for
 
 **Predictive model.** Each day brings three predictions, each with a
 confidence and the reasoning behind it. Opening a card shows the weighted
 signals the call was built from and what would count as breaking it. The
 day's score is weighted by confidence: breaking a prediction the model was
-90% sure of counts for far more than breaking a coin flip.
+90% sure of counts for far more than breaking a coin flip. Twenty-eight
+seeds fill three daily slots, so tomorrow is not today.
 
-**Recommender system.** Forty-two side quests are ranked against a taste
+**Recommender system.** Forty-eight side quests are ranked against a taste
 profile. React to one and the list reorders in front of you — the app says
 where the quest moved to and why — and the underlying profile shifts with it,
 which you can watch on the You screen. Turning one down removes it; finishing
@@ -57,27 +63,79 @@ one rests it for a week; the top three always span different categories.
 prediction card suggests one and a quest says which of today's guesses it is
 aimed at.
 
+## Two more models, mocked on the same terms
+
+**The photo reviewer.** A quest is finished by a photograph, not by saying so.
+The app looks at the picture: that it decodes, that it is a photograph's size
+rather than an icon's, that it was taken today, that the frame has more than
+one tone in it, and that it is not a shot already used for another quest.
+Whether the picture actually shows the quest comes back marked *unjudged*,
+with a line saying a model would be asked — a question it cannot answer is
+printed rather than quietly passed.
+
+**The friend forecaster.** How likely one of your crew is to finish a given
+quest, read from what they have done, what their day revolves around, and how
+far the quest breaks a routine. It shows its working like a prediction does,
+and the bets are priced off it.
+
+All four sit behind interfaces in `src/services/types.ts`. Swapping in a real
+model is a change in one file and no screen knows.
+
+## What is built on top of them
+
+- **Check in, and get the day scored.** Line by line, with how surprising each
+  outcome was, then a card worth posting — a 9:16 image drawn on a canvas and
+  handed to the system share sheet. The week is the same card with seven bars.
+- **Wild cards.** One hard challenge a week, on a day you do not pick. Finish
+  it and you earn a day off: no quests, and your run holds anyway.
+- **One thing a week put to the whole crew**, chosen by reading where you all
+  stand — who has done it, who has not, whose part of the day it is.
+- **A leaderboard you climb by being hard to read.** Less predictable is
+  higher. Everyone's run is printed on it and nothing is ranked by it.
+- **Bets, two or three times a week.** Will one of your crew finish one of
+  today's quests? The odds are `1/p` on the forecaster's reading, so the two
+  sides add up to one chance and the app takes no cut. Twenty points a bet out
+  of a float of a hundred, and backing the obvious pays what the obvious is
+  worth. Nobody can tell you what an invented friend did, so the result is
+  drawn from that same percentage — which is the only arrangement in which the
+  number on the card is true of the thing it describes.
+
+Nothing claims to have been sent anywhere. There is no server: a bet's
+notification is the card itself with the time it would have been sent on it,
+and the crew cannot be told anything, so nothing says they were.
+
 ## Screens
 
-Onboarding · Today · Check-in · Results · Quests · Crew · You
+Onboarding · Sign-up · Lifestyle · Swipe deck · The reading · Today ·
+Check-in · Results · Report · Quests · Crew · You
 
 ## How it is put together
 
 React 19, TypeScript, Vite and Tailwind CSS 4, with Playfair Display for
-headings.
+headings. No router: screen state lives in `App.tsx`, which keeps every
+transition visible in one place.
 
 ```
+checks/        the check suite: `npm run check`
 src/
   data/        all sample data, typed
-  services/    prediction, recommendation and profile logic
+  services/    prediction, recommendation, photo and forecast logic
   store/       the day's state
   screens/     one file per screen
   components/  shared UI
   theme/       light / dark / system
 ```
 
-The two mechanics sit behind the interfaces in `src/services/types.ts`.
-Screens never touch `src/data` — they read from services only — so a real
-model can replace the mocked one without any screen changing.
+Screens never touch `src/data` — they read from services only, and they do not
+compute.
+
+## The checks
+
+`npm run check` runs twenty-eight checks over the services: a little over
+fifteen thousand properties, with no test framework. Each one states something
+the app is supposed to be true of and walks the real sample data looking for a
+case where it is not — including properties about the data itself, because a
+feature nothing in the sample data can trigger is indistinguishable from a
+broken one.
 
 `CLAUDE.md` holds the project's conventions and the decisions behind them.
