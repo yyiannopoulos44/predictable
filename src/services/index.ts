@@ -52,6 +52,8 @@ export type {
   AcceptedPhoto,
   CheckState,
   DayScore,
+  FriendForecast,
+  FriendForecaster,
   PhotoCheck,
   PhotoReviewer,
   PhotoSubmission,
@@ -99,6 +101,7 @@ export {
   spread,
   GRID_SIDE,
 } from './photoReview'
+export { friendForecaster } from './friendForecast'
 export { accountedFor, streakFrom } from './streak'
 export { leaderboard, myPredictability } from './leaderboard'
 export type { BoardRow, BoardSelf } from './leaderboard'

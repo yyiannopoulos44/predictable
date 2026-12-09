@@ -10,6 +10,7 @@ import type {
   Prediction,
   Quest,
   QuestFeedback,
+  Signal,
   TasteProfile,
   UserProfile,
   Verdict,
@@ -181,6 +182,52 @@ export interface PhotoReviewer {
     photo: PhotoSubmission,
     context: ReviewContext,
   ): Promise<PhotoVerdict>
+}
+
+/* ------------------------------------------------------------------ *
+ * The fourth mocked half: reading a friend.
+ * ------------------------------------------------------------------ */
+
+/**
+ * How likely one of the crew is to finish a given quest today, with the
+ * working shown. The bets' odds come straight off `chance`, so this is the
+ * one reading in the app the user is asked to put something behind.
+ */
+export type FriendForecast = {
+  memberId: string
+  questId: string
+  /**
+   * 0–1, and never 0 or 1: nothing is certain, and either end would mean
+   * odds no bet can be made at. Rounded to the percentage the card prints,
+   * because the odds are taken from the number the user can see.
+   */
+  chance: number
+  /** One sentence a first-time user can follow, naming the person. */
+  reason: string
+  /** What moved it, weighted by how far each thing actually pushed. */
+  signals: Signal[]
+  /** How many days of theirs the reading is over. */
+  daysTracked: number
+  /**
+   * 0–1: how much of the swing the evidence earned. Below 1 the whole
+   * reading is pulled back toward a coin flip, and the card says so.
+   */
+  trust: number
+}
+
+/**
+ * The fourth interface, on the same terms as the other three: swap the
+ * implementation and no screen changes.
+ *
+ * Whatever replaces it must keep the promises the odds are built on. The
+ * chance stays strictly inside 0 and 1, it comes with a `reason` and
+ * weighted `signals` like a prediction does, and it is a function of the
+ * person and the quest alone — a forecast that moved between two renders of
+ * the same bet would be a bookmaker changing the odds after the bet was
+ * placed.
+ */
+export interface FriendForecaster {
+  forecast(member: CrewMember, quest: Quest): FriendForecast
 }
 
 /** An achievement with whether it has been earned, and what is missing. */
