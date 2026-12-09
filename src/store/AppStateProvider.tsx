@@ -234,6 +234,17 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [betClock, filed, placedBets],
   )
 
+  /**
+   * What the user's own bet came to, once the day has answered. Read off the
+   * ledger rather than worked out again on the card: screens do not compute,
+   * and two copies of the arithmetic would be two places for the sign to go
+   * the wrong way.
+   */
+  const myBetResult = useMemo(
+    () => betLedger.settled.find((row) => row.bet.betId === bet?.id)?.result,
+    [betLedger.settled, bet?.id],
+  )
+
   /** Why they cannot bet, or null. The card prints this rather than guessing. */
   const betRefusal = useMemo<BetRefusal | null>(
     () => refusalFor(bet, myBet, betLedger.balance),
@@ -800,6 +811,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       board,
       bet,
       myBet,
+      myBetResult,
       betLedger,
       betRefusal,
       betClock,
@@ -865,6 +877,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       board,
       bet,
       myBet,
+      myBetResult,
       betLedger,
       betRefusal,
       betClock,

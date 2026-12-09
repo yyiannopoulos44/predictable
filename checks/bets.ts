@@ -172,6 +172,21 @@ assert(
   `${new Set(year.map((b) => b.quest.id)).size} of ${QUESTS.length}`,
 )
 
+// The crew arrive in whatever order the caller holds them in: the Crew
+// screen keeps them alphabetical and the data file does not. Which friend a
+// bet is about must not depend on that.
+const shuffledCrew = [...CREW].reverse()
+const alphabetical = [...CREW].sort((a, b) => a.name.localeCompare(b.name))
+for (const bet of year.slice(0, 30)) {
+  const d = new Date(bet.day + 'T00:00:00')
+  assert(
+    `${bet.day}: the same bet whatever order the crew came in`,
+    betFor(base, context(d, shuffledCrew), noon)?.id === bet.id &&
+      betFor(base, context(d, alphabetical), noon)?.id === bet.id,
+    `${betFor(base, context(d, shuffledCrew), noon)?.id}`,
+  )
+}
+
 console.log('\n3. the odds are the odds on the number the card prints')
 
 for (const chance of [0.05, 0.08, 0.14, 0.33, 0.5, 0.66, 0.87, 0.95]) {

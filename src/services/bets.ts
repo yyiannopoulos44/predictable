@@ -207,8 +207,14 @@ export function betFor(
 
   // A different person for each of the week's bets: a permutation rather
   // than a draw, so two bets in one week are never about the same friend.
-  const member = shuffle(crew, makeRandom(`bet-who-${days[0]}`))[
-    index % crew.length
+  //
+  // Sorted by id before it is shuffled, because the crew arrive in whatever
+  // order the caller holds them in — the Crew screen keeps them alphabetical
+  // and the data file does not — and which friend today's bet is about has
+  // no business depending on that.
+  const roster = [...crew].sort((a, b) => a.id.localeCompare(b.id))
+  const member = shuffle(roster, makeRandom(`bet-who-${days[0]}`))[
+    index % roster.length
   ]
 
   const open = stillOpenTo(state, context)

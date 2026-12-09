@@ -1,3 +1,4 @@
+import { BetCard } from '../components/BetCard'
 import { Button } from '../components/Button'
 import { Explainer } from '../components/Explainer'
 import { PredictionCard } from '../components/PredictionCard'
@@ -20,6 +21,14 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
     checkInComplete,
     score,
     profile,
+    bet,
+    myBet,
+    myBetResult,
+    betLedger,
+    betRefusal,
+    betClockSkipped,
+    placeBet,
+    skipToNext,
     wildCard,
     wildCardProof,
     wildCardEarned,
@@ -78,6 +87,21 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
           </li>
         ))}
       </ol>
+
+      {/* Above the wild card, because this one closes today: the wild card
+          has all week. */}
+      {bet && (
+        <BetCard
+          bet={bet}
+          mine={myBet}
+          refusal={betRefusal}
+          balance={betLedger.balance}
+          onPlace={placeBet}
+          result={myBetResult}
+          onSkip={skipToNext}
+          skipped={betClockSkipped}
+        />
+      )}
 
       {wildCard && (
         <WildCardPanel

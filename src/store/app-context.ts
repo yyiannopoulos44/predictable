@@ -5,6 +5,7 @@ import type {
   Bet,
   BetLedger,
   BetRefusal,
+  BetResult,
   BetSide,
   ColdStart,
   BoardRow,
@@ -125,6 +126,8 @@ export type AppStateValue = {
   bet: Bet | null
   /** The user's own bet on it, if they took it. One per bet. */
   myBet: PlacedBet | undefined
+  /** What their bet came to, once the day has answered. */
+  myBetResult: BetResult | undefined
   /** The balance and its workings, derived from the bets and the filed days. */
   betLedger: BetLedger
   /** Why they cannot bet, or null when they can. Printed, never implied. */

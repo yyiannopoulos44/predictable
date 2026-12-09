@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { ShareToggle } from '../components/ShareToggle'
+import { BetLedger } from '../components/BetLedger'
 import { StreakBadge } from '../components/StreakBadge'
 import { Meter } from '../components/Meter'
 import {
@@ -93,6 +94,7 @@ export function You({
     setShareByDefault,
     reportDays,
     streak,
+    betLedger,
     wildCardTokens,
     shareStreak,
     setShareStreak,
@@ -186,6 +188,15 @@ export function You({
           </p>
         </Card>
       )}
+
+      {/* Beside the wild card ledger, because it is the same kind of thing:
+          what was earned, what was spent, and the whole of the arithmetic
+          rather than a total to be taken on trust. Held back until there is
+          something in it — a purse on a screen with nothing to spend it on
+          is a feature introducing itself to the wrong person. */}
+      {(betLedger.earned > 0 ||
+        betLedger.settled.length > 0 ||
+        betLedger.open.length > 0) && <BetLedger ledger={betLedger} />}
 
       <Card>
         <h2 className="text-[13px] font-semibold">

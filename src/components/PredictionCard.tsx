@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Card } from './Card'
 import { CategoryChip } from './CategoryChip'
 import { Meter } from './Meter'
+import { SignalList } from './SignalList'
 import type { Prediction, RankedQuest } from '../services'
 
 type Props = {
@@ -83,30 +84,12 @@ export function PredictionCard({ prediction, breakWith, children }: Props) {
       </button>
 
       {open && (
-        <ul id={panelId} className="mt-3 space-y-3">
-          {prediction.signals.map((signal) => (
-            <li key={signal.label}>
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="text-[12px] font-semibold">{signal.label}</span>
-                <span className="text-[11px] text-muted tabular-nums">
-                  {Math.round(signal.weight * 100)}% of the call
-                </span>
-              </div>
-              <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
-                {signal.detail}
-              </p>
-              <Meter
-                value={signal.weight * 100}
-                tone="bg-accent-ink"
-                className="mt-1.5 h-1"
-              />
-            </li>
-          ))}
+        <SignalList signals={prediction.signals} id={panelId}>
           <li className="rounded-xl bg-accent-soft px-3 py-2 text-[12px] leading-relaxed">
             <span className="font-semibold">To prove it wrong: </span>
             {prediction.defyHint}
           </li>
-        </ul>
+        </SignalList>
       )}
     </Card>
   )
