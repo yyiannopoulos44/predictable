@@ -209,6 +209,17 @@ export type Quest = {
   effort: number
   /** How far it breaks the routine, 1–3. */
   disruption: number
+  /**
+   * What finishing it is worth, 2 to 5, judged one quest at a time rather
+   * than read off `disruption`: deleting an app takes five minutes and
+   * costs more than half an hour of walking. The tiers still hold the
+   * bands — 1 is worth 2 or 3, 2 is worth 3 or 4, 3 is worth 4 or 5 — so
+   * a harder quest can never pay less than an easier one.
+   *
+   * The day's quests are chosen to sum to exactly 10, so this is also what
+   * decides how many there are: between two of them and five.
+   */
+  worth: 2 | 3 | 4 | 5
   tags: string[]
   /** Appeal before anything personal is known, 0–1. */
   baseAppeal: number
