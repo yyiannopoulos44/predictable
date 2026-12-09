@@ -2,10 +2,15 @@ import { createContext } from 'react'
 import type { ReportState } from './reportState'
 import type {
   Answers,
+  Bet,
+  BetLedger,
+  BetRefusal,
+  BetSide,
   ColdStart,
   BoardRow,
   CrewChallenge,
   PhotoVerdict,
+  PlacedBet,
   Category,
   CheckIn,
   Identity,
@@ -113,6 +118,25 @@ export type AppStateValue = {
    */
   /** The crew ranked, least predictable first. The user is in it. */
   board: BoardRow[]
+  /**
+   * Today's bet, two or three days a week. Null on a day off, on the days
+   * that carry none, and when there is no crew to bet about.
+   */
+  bet: Bet | null
+  /** The user's own bet on it, if they took it. One per bet. */
+  myBet: PlacedBet | undefined
+  /** The balance and its workings, derived from the bets and the filed days. */
+  betLedger: BetLedger
+  /** Why they cannot bet, or null when they can. Printed, never implied. */
+  betRefusal: BetRefusal | null
+  /** The clock the bet is read against, the sample skip included. */
+  betClock: Date
+  /** How far that clock has been nudged, in minutes. The card says so. */
+  betClockSkipped: number
+  /** Takes it. The stake goes the moment this is called. */
+  placeBet: (side: BetSide) => void
+  /** Sample data: forward to the bet landing, or to its result. */
+  skipToNext: () => void
   crewChallenge: CrewChallenge | null
   /** Whether the user finished it inside its own week, not just today. */
   crewChallengeDone: boolean

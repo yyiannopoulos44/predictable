@@ -29,6 +29,7 @@ export type {
   Prediction,
   Proof,
   ProofKind,
+  PlacedBet,
   ProofLog,
   QuestProof,
   QuestProofLog,
@@ -105,15 +106,30 @@ export { friendForecaster } from './friendForecast'
 export {
   betDaysIn,
   betFor,
+  closesAtOn,
+  hasResolved,
+  ledgerFrom,
   margin,
   oddsFor,
   outcomeFor,
+  placedFrom,
+  refusalFor,
+  resolvesAtOn,
+  resultOf,
   returnOn,
-  settleBet,
+  sentAtOn,
   OPENING,
   STAKE,
 } from './bets'
-export type { Bet, BetResult, BetSide, BetState } from './bets'
+export type {
+  Bet,
+  BetLedger,
+  BetRefusal,
+  BetResult,
+  BetSide,
+  BetState,
+  SettledBet,
+} from './bets'
 export { accountedFor, streakFrom } from './streak'
 export { leaderboard, myPredictability } from './leaderboard'
 export type { BoardRow, BoardSelf } from './leaderboard'

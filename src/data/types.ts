@@ -165,6 +165,37 @@ export type WildCardToken = {
   spentOn?: string
 }
 
+/**
+ * A bet the user actually placed. The one thing about a bet that cannot be
+ * derived: everything else — whether it won, what it paid, what the balance
+ * is — is worked out from this and the day it names, so no number here can
+ * drift away from the days behind it.
+ *
+ * The odds and the chance are stored with the choice on purpose. They are
+ * the terms the bet was taken at, and a later build with different crew data
+ * must not be able to re-price a bet somebody has already placed. The names
+ * are stored for the same reason a wild card token keeps its title: the pool
+ * may change under it, and a ledger row still has to read.
+ */
+export type PlacedBet = {
+  /** The bet's own id: day, friend and quest. */
+  betId: string
+  /** The day it was about, `YYYY-MM-DD`. */
+  day: string
+  memberId: string
+  memberName: string
+  questId: string
+  questTitle: string
+  /** Which way the user went. */
+  side: 'will' | 'wont'
+  stake: number
+  /** The decimal odds on that side, as they stood when it was placed. */
+  odds: number
+  /** The chance those odds came from, so the result cannot be re-rolled. */
+  chance: number
+  placedAt: number
+}
+
 /** Quest proof by quest id. Absent means the quest is unbacked. */
 export type QuestProofLog = Record<string, QuestProof>
 

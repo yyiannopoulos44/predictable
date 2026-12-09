@@ -1,4 +1,4 @@
-import type { CrewMember, Quest } from '../data'
+import type { CrewMember, DailyReport, PlacedBet, Quest } from '../data'
 import { friendForecaster } from './friendForecast'
 import { fillTemplate } from './profileBuilder'
 import { makeRandom, shuffle } from './random'
@@ -108,8 +108,24 @@ const dayOf = (from: Date, offset: number) =>
 const clock = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 
-const landing = (rand: () => number, from: number) =>
-  from + Math.floor(rand() * STEPS) * STEP
+const landing = (seed: string, from: number) =>
+  from + Math.floor(makeRandom(seed)() * STEPS) * STEP
+
+/**
+ * When a given day's bet arrives, closes and resolves. Read off the day
+ * alone, so a bet placed weeks ago can still be told whether its day has
+ * answered without rebuilding the day it was placed on.
+ */
+export const sentAtOn = (day: string) => landing(`bet-sent-${day}`, SENT)
+export const closesAtOn = (day: string) => landing(`bet-closes-${day}`, CLOSES)
+export const resolvesAtOn = (day: string) => landing(`bet-resolves-${day}`, RESOLVES)
+
+/** Whether that day has answered yet, given the clock. */
+export function hasResolved(day: string, now: Date): boolean {
+  const today = dayStamp(now)
+  if (day !== today) return day < today
+  return now.getHours() * 60 + now.getMinutes() >= resolvesAtOn(day)
+}
 
 /**
  * Which days of this week carry a bet. Seeded by the week, like the wild
@@ -212,9 +228,9 @@ export function betFor(
   const quest = keyed[0].quest
 
   const forecast = friendForecaster.forecast(member, quest)
-  const sentAt = landing(makeRandom(`bet-sent-${day}`), SENT)
-  const closesAt = landing(makeRandom(`bet-closes-${day}`), CLOSES)
-  const resolvesAt = landing(makeRandom(`bet-resolves-${day}`), RESOLVES)
+  const sentAt = sentAtOn(day)
+  const closesAt = closesAtOn(day)
+  const resolvesAt = resolvesAtOn(day)
 
   const minutes = at.getHours() * 60 + at.getMinutes()
   const betState: BetState =
@@ -253,17 +269,150 @@ export function betFor(
 }
 
 /**
- * What a placed bet came to, or null while the day has not answered. The
- * stake is gone either way: a bet you cannot lose is not a bet, which is the
- * whole reason the balance is worth watching.
+ * What a side came to, once the day has answered. The stake is gone either
+ * way: a bet you cannot lose is not a bet, which is the whole reason the
+ * balance is worth watching.
+ *
+ * One copy, used by the ledger and by anything else that needs to say what a
+ * bet made. Two copies of this arithmetic would be two places for the sign
+ * to go the wrong way.
  */
-export function settleBet(
-  bet: Bet,
+export function resultOf(
   side: BetSide,
+  didIt: boolean,
+  odds: number,
   stake = STAKE,
-): BetResult | null {
-  if (bet.state !== 'settled' || bet.didIt === null) return null
-  const won = side === (bet.didIt ? 'will' : 'wont')
-  const returned = won ? returnOn(bet.odds[side], stake) : 0
+): BetResult {
+  const won = side === (didIt ? 'will' : 'wont')
+  const returned = won ? returnOn(odds, stake) : 0
   return { won, returned, net: returned - stake }
+}
+
+/* ------------------------------------------------------------------ *
+ * The ledger.
+ * ------------------------------------------------------------------ */
+
+/** A bet whose day has answered, with what it came to. */
+export type SettledBet = {
+  bet: PlacedBet
+  didIt: boolean
+  result: BetResult
+}
+
+export type BetLedger = {
+  /** What there is to bet with, right now. */
+  balance: number
+  /** The float a new user is given, stated rather than arranged quietly. */
+  opening: number
+  /** Points from the days the user filed. The same points a day scores. */
+  earned: number
+  /** What settled bets have made, net of what they cost. */
+  fromBets: number
+  /** Staked on bets their day has not answered yet. Out of the balance. */
+  held: number
+  /** Newest first. */
+  settled: SettledBet[]
+  /** Placed, and still waiting on the day. Newest first. */
+  open: PlacedBet[]
+  won: number
+  lost: number
+}
+
+const newestFirst = <T extends { placedAt: number }>(bets: T[]) =>
+  [...bets].sort((a, b) => b.placedAt - a.placedAt)
+
+/**
+ * The balance, and everything behind it. Derived on every read from the bets
+ * placed and the days filed, so there is no total anywhere that can drift
+ * away from them — the rule the streak was rewritten under in phase 8.
+ *
+ * Points are the betting currency because they are already the thing a day
+ * pays out. What they are not is the predictability: that is a number about
+ * the model being right, and nothing a user bets can touch it. A bet moves
+ * points and only points.
+ */
+export function ledgerFrom(
+  placed: PlacedBet[],
+  reports: DailyReport[],
+  now: Date,
+): BetLedger {
+  const resolved = placed.filter((bet) => hasResolved(bet.day, now))
+  const waiting = placed.filter((bet) => !hasResolved(bet.day, now))
+
+  const settled: SettledBet[] = newestFirst(resolved).map((bet) => {
+    // The chance stored with the bet, never a fresh reading: the terms a bet
+    // was taken at cannot be revised afterwards, and a later build with
+    // different crew data must not be able to re-roll somebody's result.
+    const didIt = outcomeFor(bet.day, bet.memberId, bet.questId, bet.chance)
+    return {
+      bet,
+      didIt,
+      result: resultOf(bet.side, didIt, bet.odds, bet.stake),
+    }
+  })
+
+  const earned = reports.reduce((sum, report) => sum + report.points, 0)
+  const fromBets = settled.reduce((sum, row) => sum + row.result.net, 0)
+  const held = waiting.reduce((sum, bet) => sum + bet.stake, 0)
+
+  return {
+    balance: OPENING + earned + fromBets - held,
+    opening: OPENING,
+    earned,
+    fromBets,
+    held,
+    settled,
+    open: newestFirst(waiting),
+    won: settled.filter((row) => row.result.won).length,
+    lost: settled.filter((row) => !row.result.won).length,
+  }
+}
+
+/**
+ * Why the user cannot bet, or null when they can. A refusal without its
+ * reason is the thing the photo reviewer was written to avoid, and this is
+ * the same shape: the screen prints what came back rather than greying a
+ * button out and leaving the user to guess.
+ */
+export type BetRefusal =
+  /** Nothing to bet on today. */
+  | 'no-bet'
+  /** It has not arrived yet. */
+  | 'upcoming'
+  /** The window has gone. A bet on a day that already happened is not one. */
+  | 'closed'
+  /** Already in. One bet per bet, at the odds it was taken at. */
+  | 'placed'
+  /** Not enough points behind it. */
+  | 'short'
+
+export function refusalFor(
+  bet: Bet | null,
+  mine: PlacedBet | undefined,
+  balance: number,
+  stake = STAKE,
+): BetRefusal | null {
+  if (!bet) return 'no-bet'
+  if (mine) return 'placed'
+  if (bet.state === 'upcoming') return 'upcoming'
+  if (bet.state !== 'open') return 'closed'
+  if (balance < stake) return 'short'
+  return null
+}
+
+/** The row a placed bet becomes: the choice, and the terms it was taken at. */
+export function placedFrom(bet: Bet, side: BetSide, at = Date.now()): PlacedBet {
+  return {
+    betId: bet.id,
+    day: bet.day,
+    memberId: bet.member.id,
+    memberName: bet.member.name,
+    questId: bet.quest.id,
+    questTitle: bet.quest.title,
+    side,
+    stake: STAKE,
+    odds: bet.odds[side],
+    chance: bet.forecast.chance,
+    placedAt: at,
+  }
 }

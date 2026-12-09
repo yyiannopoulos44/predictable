@@ -1,12 +1,16 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
+  betFor,
   challengeDone,
   leaderboard,
   photoReviewer,
   readPhoto,
   crewChallengeFor,
   learnedFrom,
+  ledgerFrom,
+  placedFrom,
   predictionEngine,
+  refusalFor,
   profileService,
   questById,
   questForPrediction,
@@ -41,7 +45,12 @@ import {
   type QuestProof,
   type QuestProofLog,
   type WildCardToken,
+  type Bet,
+  type BetLedger,
+  type BetRefusal,
+  type BetSide,
   type BoardRow,
+  type PlacedBet,
   type RankedQuest,
   type RecommenderState,
   type SelfGuess,
@@ -49,6 +58,7 @@ import {
   type Verdict,
 } from '../services'
 import { AppStateContext, type AppStateValue } from './app-context'
+import { betStore } from './betStorage'
 import { clearProfile, loadProfile, saveProfile } from './profileStorage'
 import { reportStore } from './reportStorage'
 import { wildCardStore } from './wildCardStorage'
@@ -161,6 +171,106 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const wildCardsHeld = useMemo(() => unspent(wildCardTokens).length, [wildCardTokens])
   /** Whether today was bought with a wild card. No quests, and the run holds. */
   const dayOff = useMemo(() => isDayOff(wildCardTokens, today), [wildCardTokens, today])
+
+  /* ------------------------------------------------------------------ *
+   * The bets.
+   * ------------------------------------------------------------------ */
+
+  /**
+   * The clock. `today` is fixed for the session so the predictions cannot
+   * change under the user at midnight, but a bet arrives, closes and
+   * resolves inside its own day, so something here has to tick. A minute is
+   * as fine as this needs: the three times it is compared against land on
+   * the half hour.
+   */
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 60_000)
+    return () => clearInterval(id)
+  }, [])
+
+  /**
+   * Minutes the user has skipped with the sample control on the card.
+   *
+   * A bet that resolves at half past eight in the evening cannot be
+   * demonstrated at eleven in the morning, and "come back tonight" is an
+   * invisible feature to anybody marking this. So the card carries a way to
+   * move its own clock — labelled as sample data, like everything else here
+   * that is not real, and the card says how far it has been moved. Nothing
+   * else in the app reads this clock.
+   */
+  const [skipped, setSkipped] = useState(0)
+  const betClock = useMemo(
+    () => new Date(now.getTime() + skipped * 60_000),
+    [now, skipped],
+  )
+
+  /** The bets placed so far. Read back: the balance is built from them. */
+  const [placedBets, setPlacedBets] = useState<PlacedBet[]>(() => betStore.all())
+
+  /**
+   * Today's bet. Null on a day off, for the same reason the ranked list is
+   * empty and the group challenge is gone: a day the user bought off is a
+   * day the app does not ask them for anything, and this is the one thing
+   * here that asks for something back.
+   */
+  const bet = useMemo<Bet | null>(
+    () => (dayOff ? null : betFor(recommender, rankContext, betClock)),
+    [betClock, dayOff, recommender, rankContext],
+  )
+
+  /** The user's own bet on it, if they took it. */
+  const myBet = useMemo(
+    () => placedBets.find((b) => b.betId === bet?.id),
+    [bet?.id, placedBets],
+  )
+
+  /**
+   * The balance and everything behind it, worked out on every read from the
+   * bets placed and the days filed. No total is stored, so none can drift.
+   */
+  const betLedger = useMemo<BetLedger>(
+    () => ledgerFrom(placedBets, filed, betClock),
+    [betClock, filed, placedBets],
+  )
+
+  /** Why they cannot bet, or null. The card prints this rather than guessing. */
+  const betRefusal = useMemo<BetRefusal | null>(
+    () => refusalFor(bet, myBet, betLedger.balance),
+    [bet, myBet, betLedger.balance],
+  )
+
+  /**
+   * Takes the bet. There is no taking it back — the stake is gone the moment
+   * it is placed, which is why the card asks twice, as spending a wild card
+   * does.
+   */
+  const placeBet = useCallback(
+    (side: BetSide) => {
+      if (!bet || refusalFor(bet, myBet, betLedger.balance) !== null) return
+      setPlacedBets(betStore.place(placedFrom(bet, side)))
+    },
+    [bet, myBet, betLedger.balance],
+  )
+
+  /**
+   * The sample control: forward to the next thing that happens. Before the
+   * bet lands that is the bet arriving, so the user can take it; after that
+   * it is the result. The locked stretch in between is skipped, because
+   * waiting is the one part of this nobody needs to see demonstrated.
+   */
+  const skipToNext = useCallback(() => {
+    if (!bet) return
+    const minutes = betClock.getHours() * 60 + betClock.getMinutes()
+    const next =
+      minutes < bet.sentAt
+        ? bet.sentAt
+        : minutes < bet.resolvesAt
+          ? bet.resolvesAt
+          : null
+    if (next === null) return
+    setSkipped((prev) => prev + (next - minutes))
+  }, [bet, betClock])
 
   /**
    * Reads a photo, puts it to the reviewer, and records what came back.
@@ -324,6 +434,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setFiled([])
     wildCardStore.clear()
     setWildCardTokens([])
+    betStore.clear()
+    setPlacedBets([])
+    setSkipped(0)
     setWildCardProof(undefined)
     clearProfile()
     setProfile(null)
@@ -685,6 +798,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       quests,
       breakers,
       board,
+      bet,
+      myBet,
+      betLedger,
+      betRefusal,
+      betClock,
+      betClockSkipped: skipped,
+      placeBet,
+      skipToNext,
       crewChallenge,
       crewChallengeDone,
       takeCrewChallenge,
@@ -742,6 +863,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       quests,
       breakers,
       board,
+      bet,
+      myBet,
+      betLedger,
+      betRefusal,
+      betClock,
+      skipped,
+      placeBet,
+      skipToNext,
       crewChallenge,
       crewChallengeDone,
       takeCrewChallenge,

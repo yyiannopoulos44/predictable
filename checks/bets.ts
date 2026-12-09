@@ -1,22 +1,32 @@
 import { checks } from './harness'
 import { CREW, QUESTS } from '../src/data'
-import type { CrewMember } from '../src/data'
+import type { CrewMember, DailyReport } from '../src/data'
 import {
   betDaysIn,
   betFor,
+  hasResolved,
+  ledgerFrom,
+  placedFrom,
+  refusalFor,
+  resolvesAtOn,
   dayStamp,
   friendForecaster,
   margin,
   oddsFor,
   outcomeFor,
   questRecommender,
+  resultOf,
   returnOn,
-  settleBet,
   weekStart,
   OPENING,
   STAKE,
 } from '../src/services'
-import type { Bet, RankContext, RecommenderState } from '../src/services'
+import type {
+  Bet,
+  PlacedBet,
+  RankContext,
+  RecommenderState,
+} from '../src/services'
 
 /**
  * The bets. Two properties here carry the whole feature.
@@ -317,10 +327,9 @@ for (const bet of year) {
 
 console.log('\n7. what a bet comes to')
 
-const settledBet = { ...example, state: 'settled' as const, didIt: true }
-const won = settleBet(settledBet, 'will')!
-const lost = settleBet(settledBet, 'wont')!
-assert('backing it right returns the stake times the odds', won.returned === returnOn(settledBet.odds.will))
+const won = resultOf('will', true, example.odds.will)
+const lost = resultOf('wont', true, example.odds.wont)
+assert('backing it right returns the stake times the odds', won.returned === returnOn(example.odds.will))
 assert('and nets that less the stake', won.net === won.returned - STAKE)
 assert('backing it wrong returns nothing', lost.returned === 0)
 assert('and loses the stake', lost.net === -STAKE, `${lost.net}`)
@@ -329,10 +338,10 @@ assert(
   STAKE > 0 && OPENING > STAKE,
   `${STAKE} of ${OPENING}`,
 )
-assert('nothing settles while the day has not answered', settleBet(example, 'will') === null)
 assert(
-  'and a locked bet is still nothing',
-  settleBet({ ...example, state: 'locked', didIt: null }, 'will') === null,
+  'the two sides cannot both win',
+  resultOf('will', true, 2).won !== resultOf('wont', true, 2).won &&
+    resultOf('will', false, 2).won !== resultOf('wont', false, 2).won,
 )
 
 // The lesson the odds are there to teach: backing the obvious pays for the
@@ -370,4 +379,186 @@ assert(
 assert(
   'the odds on an empty reading are never asked for',
   friendForecaster.forecast(CREW[0], QUESTS[0]).chance > 0,
+)
+
+console.log('\n9. when a day has answered')
+
+const theBet = year[0]
+const resolvesAt = resolvesAtOn(theBet.day)
+assert(
+  'the resolve time is the same read off the day as read off the bet',
+  resolvesAt === theBet.resolvesAt,
+  `${resolvesAt} and ${theBet.resolvesAt}`,
+)
+const onItsDay = (hour: number, minute = 0) => {
+  const d = new Date(theBet.day + 'T00:00:00')
+  d.setHours(hour, minute)
+  return d
+}
+assert(
+  'a minute before, it has not',
+  !hasResolved(theBet.day, onItsDay(Math.floor((resolvesAt - 1) / 60), (resolvesAt - 1) % 60)),
+)
+assert(
+  'on the minute, it has',
+  hasResolved(theBet.day, onItsDay(Math.floor(resolvesAt / 60), resolvesAt % 60)),
+)
+assert('a day gone by has answered whatever the hour', hasResolved('2020-01-01', onItsDay(0)))
+assert('and a day to come has not', !hasResolved('2099-01-01', onItsDay(23, 59)))
+
+console.log('\n10. the balance is derived, never stored')
+
+const placedOn = (over: Partial<PlacedBet> = {}): PlacedBet => ({
+  betId: `${over.day ?? '2026-12-07'}-${over.memberId ?? 'marina'}-${over.questId ?? 'long-way'}`,
+  day: '2026-12-07',
+  memberId: 'marina',
+  memberName: 'Marina',
+  questId: 'long-way',
+  questTitle: 'Take the long way',
+  side: 'will',
+  stake: STAKE,
+  odds: 2,
+  chance: 0.5,
+  placedAt: 1,
+  ...over,
+})
+const report = (points: number, day: string, predictability = 50): DailyReport => ({
+  day,
+  filedAt: 0,
+  predictability,
+  points,
+  defied: 1,
+  total: 3,
+  predictions: [],
+  quests: [],
+  categories: [],
+})
+const clockAt = new Date(2026, 11, 7, 23, 59)
+
+const empty = ledgerFrom([], [], clockAt)
+assert('a user who has done nothing has the float and nothing else', empty.balance === OPENING)
+assert('and it is named rather than arranged quietly', empty.opening === OPENING)
+assert('nothing earned', empty.earned === 0)
+assert('nothing held', empty.held === 0)
+assert('nothing settled, nothing open', empty.settled.length === 0 && empty.open.length === 0)
+assert('and no record either way', empty.won === 0 && empty.lost === 0)
+
+const filedDays = [report(30, '2026-12-05'), report(45, '2026-12-06')]
+const earnedOnly = ledgerFrom([], filedDays, clockAt)
+assert('the days the user filed are what they have to bet with', earnedOnly.earned === 75)
+assert('on top of the float', earnedOnly.balance === OPENING + 75)
+
+// Points and predictability are different numbers about the same day, and
+// only one of them is money. A bet must not be able to touch the other.
+const samePointsOtherScores = [report(30, '2026-12-05', 12), report(45, '2026-12-06', 99)]
+assert(
+  'how predictable the days were changes nothing about the balance',
+  ledgerFrom([], samePointsOtherScores, clockAt).balance === earnedOnly.balance,
+)
+
+const waiting = ledgerFrom([placedOn({ day: '2099-01-01' })], filedDays, clockAt)
+assert('a bet still waiting holds its stake out of the balance', waiting.held === STAKE)
+assert('which is the balance less the stake', waiting.balance === OPENING + 75 - STAKE)
+assert('and it is open, not settled', waiting.open.length === 1 && waiting.settled.length === 0)
+
+// A day and a reading where the draw is known, so the arithmetic can be
+// stated rather than guessed at.
+const happened = outcomeFor('2026-12-06', 'marina', 'long-way', 0.5)
+const backedRight = placedOn({
+  day: '2026-12-06',
+  side: happened ? 'will' : 'wont',
+  odds: 2,
+})
+const backedWrong = placedOn({
+  day: '2026-12-06',
+  side: happened ? 'wont' : 'will',
+  odds: 2,
+  betId: 'other',
+})
+const rightly = ledgerFrom([backedRight], [], clockAt)
+const wrongly = ledgerFrom([backedWrong], [], clockAt)
+assert('a bet read right is in the settled list', rightly.settled.length === 1)
+assert('and it won', rightly.won === 1 && rightly.lost === 0)
+assert('it returns the stake times the odds', rightly.settled[0].result.returned === STAKE * 2)
+assert('so the balance is up by the stake', rightly.balance === OPENING + STAKE)
+assert('a bet read wrong lost', wrongly.lost === 1 && wrongly.won === 0)
+assert('it returns nothing', wrongly.settled[0].result.returned === 0)
+assert('and the balance is down by the stake', wrongly.balance === OPENING - STAKE)
+
+const mixed = ledgerFrom(
+  [backedRight, backedWrong, placedOn({ day: '2099-01-01', betId: 'later' })],
+  filedDays,
+  clockAt,
+)
+assert(
+  'the balance is the float, the days, the bets and what is still riding',
+  mixed.balance === mixed.opening + mixed.earned + mixed.fromBets - mixed.held,
+  `${mixed.balance}`,
+)
+assert('a won bet and a lost one at even odds cancel', mixed.fromBets === 0, `${mixed.fromBets}`)
+assert(
+  'the settled list reads newest first',
+  ledgerFrom(
+    [placedOn({ placedAt: 1, betId: 'a', day: '2026-12-06' }), placedOn({ placedAt: 9, betId: 'b', day: '2026-12-06' })],
+    [],
+    clockAt,
+  ).settled.map((row) => row.bet.betId).join(',') === 'b,a',
+)
+
+// The terms a bet was taken at cannot be revised afterwards. This is the
+// property that makes it safe for the crew data to change under a ledger.
+const triple = { day: '2026-12-06', memberId: 'marina', questId: 'long-way' }
+assert(
+  'a one-percent reading and a ninety-nine-percent one draw differently',
+  outcomeFor(triple.day, triple.memberId, triple.questId, 0.01) === false &&
+    outcomeFor(triple.day, triple.memberId, triple.questId, 0.99) === true,
+)
+assert(
+  'and the ledger reads the chance stored with the bet, not a fresh one',
+  ledgerFrom([placedOn({ ...triple, chance: 0.01 })], [], clockAt).settled[0].didIt !==
+    ledgerFrom([placedOn({ ...triple, chance: 0.99 })], [], clockAt).settled[0].didIt,
+)
+assert(
+  'and the stake stored with it, so changing the stake cannot re-price it',
+  ledgerFrom([placedOn({ ...triple, stake: 5, side: happened ? 'will' : 'wont' })], [], clockAt)
+    .settled[0].result.net === 5,
+)
+
+console.log('\n11. a refusal says which one it is')
+
+const openBet = { ...theBet, state: 'open' as const }
+assert('no bet today', refusalFor(null, undefined, 500) === 'no-bet')
+assert('not arrived yet', refusalFor({ ...theBet, state: 'upcoming' }, undefined, 500) === 'upcoming')
+assert('window gone', refusalFor({ ...theBet, state: 'locked' }, undefined, 500) === 'closed')
+assert('day answered', refusalFor({ ...theBet, state: 'settled' }, undefined, 500) === 'closed')
+assert('not enough points', refusalFor(openBet, undefined, STAKE - 1) === 'short')
+assert('exactly enough is enough', refusalFor(openBet, undefined, STAKE) === null)
+assert('open, funded, untaken', refusalFor(openBet, undefined, 500) === null)
+assert(
+  'already in beats everything else it could say',
+  refusalFor({ ...theBet, state: 'settled' }, placedOn(), 0) === 'placed',
+)
+assert(
+  'and a placed bet is never short',
+  refusalFor(openBet, placedOn(), 0) === 'placed',
+)
+
+console.log('\n12. what is written down is the choice and its terms')
+
+const row = placedFrom(theBet, 'will', 1234)
+assert('it names the bet it was on', row.betId === theBet.id && row.day === theBet.day)
+assert('and the person and the quest, in words', row.memberName === theBet.member.name && row.questTitle === theBet.quest.title)
+assert('the side it went', row.side === 'will')
+assert('the odds as they stood', row.odds === theBet.odds.will)
+assert('the chance they came from', row.chance === theBet.forecast.chance)
+assert('the stake', row.stake === STAKE)
+assert('and when', row.placedAt === 1234)
+assert(
+  'the other side is written down the same way',
+  placedFrom(theBet, 'wont').odds === theBet.odds.wont,
+)
+assert(
+  'nothing derivable is written down with it',
+  !Object.keys(row).some((key) => ['didIt', 'won', 'net', 'balance', 'returned'].includes(key)),
+  Object.keys(row).join(','),
 )
