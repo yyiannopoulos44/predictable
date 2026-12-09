@@ -21,7 +21,12 @@ decides whether a quest counts. It sits behind `PhotoReviewer` on the same
 terms, and is `async` because the real one is a vision model at the other end
 of a network call.
 
-Both are mocked today, but they live behind the interfaces in
+A fourth joined in phase 11: **the friend forecaster**, which reads how likely
+one of the crew is to finish a given quest. It is the only reading in the app
+the user is asked to put something behind, because the bets' odds come
+straight off it.
+
+Every one of them is mocked today, but they live behind the interfaces in
 `services/types.ts` so a real model can replace them without touching a single
 screen. Two things the UI is built to assume, so any implementation must keep
 them: a prediction always carries a `reason` and weighted `signals`, and the
@@ -496,7 +501,9 @@ And the day off:
   way: it is off the screen for the day, not cancelled. The quests already
   finished earlier that day keep their rows, because the sharing switch
   lives there.
-- **The ledger is the one store that is read back.** `predictable.wildcards`
+- **The ledger is the one store that is read back.** *A second joined it in
+  phase 11 — the bets — on exactly this reasoning, and both hold the same
+  shape: what cannot be derived, and nothing that can.* `predictable.wildcards`
   holds what was earned and what was spent, because a reward the user cannot
   see is one they have to take on trust. The photo is not in it: like every
   proof here it is an object URL that dies with the page, and the token is
@@ -683,12 +690,146 @@ added to one is a line that has to be added identically to the other.
 - **Ties fall out alphabetically**, so the board never wobbles between
   renders. The same discipline the ranking has followed since phase 3.
 
+## Phase 11 — bets
+
+Two or three times a week, on days nobody picks, the app asks a question with
+a price on it: will one of your crew finish one of today's quests? The odds
+come off a reading of that person and nothing else, and the way to make money
+is to read your friend better than the model does.
+
+It is the first time in eleven phases that one of the model's numbers has
+cost anybody anything, which is why every part of it had to be arguable.
+
+### A fourth thing behind an interface
+
+`FriendForecaster.forecast(member, quest)` returns a chance with the two
+promises a prediction carries: a reason in one sentence and weighted
+`signals`. The weights are not authored beside the arithmetic — each one is
+that pull's share of the total pull, so they cannot drift away from it.
+
+- **It reads only what the crew data can back.** The app knows five things
+  about Marina and not one of them is her profile: there is no server and no
+  account of hers. So the reading is whether they have done this one before,
+  whether it falls in the part of the day they build around, and how far it
+  breaks a routine weighed against how readable the model finds them. Asking
+  the most predictable person in the crew for the hardest tier of quest is
+  asking for the one thing they reliably do not do.
+- **Thin evidence loses its swing.** Twelve days of Stavros is not the same
+  evidence as forty-one of Nefeli, and a model that spoke about both with the
+  same confidence would be lying about one of them. Under a month the whole
+  reading is pulled back toward a coin flip, and the card says so in
+  proportion to what the pull-back actually moved — not to how many days
+  there were, because the same twenty-three days of Despina barely touch a
+  reading that was already near the middle.
+- **No clock in it.** Nothing the app knows about a friend changes with the
+  date, and a parameter nothing reads is a form question by another name.
+  What does change with the day belongs to the bet.
+- **Nothing is ever a certainty.** The floor is reachable by a real reading;
+  the ceiling is not reachable at all, which is the more interesting half.
+  The clamp earns its place on the one input this service does not author —
+  a member could arrive from a server with a predictability on the wrong
+  scale, and a bet still has to be makeable on whatever comes back.
+
+### The odds, and a book that takes nothing
+
+- **`1/p` and `1/(1-p)`, and that is the whole pricing.** The two sides imply
+  one chance between them: the book adds up to 100%, give or take rounding,
+  because there is nothing here to take a cut for.
+- **The odds are the odds on the number the card prints.** The chance is
+  rounded to whole percent before they are taken from it, or the two halves
+  of one card would disagree about the same reading.
+- **Backing the obvious pays for the obvious.** Twenty points on a 95% friend
+  comes back as twenty-one. That is the lesson the card is for.
+
+### The result, and why it is drawn from the forecast
+
+Nobody can tell the user what Marina did. There is no server and she is
+sample data, so the outcome is **drawn from the forecast**, seeded by the
+bet.
+
+- **That is not a shortcut around the missing half.** It is the only
+  arrangement in which the percentage on the card is a true statement about
+  the thing it describes: asked over four thousand days, a friend read at 20%
+  comes back done on 20% of them, and a year of the real bets lands within
+  six points of the readings behind them. Resolving these by coin flip
+  instead breaks seven properties, which is the suite saying the number had
+  become decoration.
+- **The answer is not in the object before it is on the screen.** `didIt` is
+  null until the bet resolves, rather than sitting in the page at breakfast
+  for a curious user to read out of it.
+- **Their day does not wait for the bet.** The draw does not know whether
+  anybody backed it.
+
+### What it is played with
+
+- **Points, because they are already what a day pays out.** A new user starts
+  on a float of a hundred, stated on screen rather than arranged quietly.
+- **Nothing is stored that can be derived.** `predictable.bets` holds the
+  choice and the terms it was taken at; whether it won, what it paid and what
+  the balance stands at are worked out on every read. The odds and the chance
+  go in with the choice because a later build with different crew data must
+  not be able to re-price a bet somebody has already placed, or re-roll its
+  result.
+- **A bet you cannot lose is not a bet.** The stake leaves the balance the
+  moment it is placed, and placing takes a second tap, like spending a wild
+  card.
+- **Predictability is not money.** Points and predictability are different
+  numbers about the same day and only one of them can be bet. The check
+  states it the only way it can be stated: two sets of filed days with the
+  same points and wildly different scores have to give the same balance.
+- **A day off takes the bet with it.** A day the user bought off is a day the
+  app does not ask them for anything, and this is the one thing here that
+  asks for something back.
+
+### On screen
+
+- **Hidden until it lands**, for the reason the wild card is: knowing which
+  friend is coming would turn a read into a plan. That nearly shipped
+  backwards — the first version kept the name out of the headline and then
+  named them in the footer two paragraphs down.
+- **It is a notification that admits it is not one.** A push notification
+  needs a server, so this is the notification as a mockup can honestly
+  deliver one: in the app, with the time it would have been sent printed on
+  it.
+- **The clock can be moved, and the card says so.** A bet that resolves at
+  nine in the evening cannot be shown to anybody at eleven in the morning,
+  and "come back tonight" is an invisible feature to whoever is marking this.
+  The control is labelled sample data, it only runs forward, it moves nothing
+  but this card, and how far it has been pushed is printed beside it. A moved
+  clock the app did not mention is the one thing here that would be a lie.
+- **The price is on the button that takes it.** A bare pair of odds above the
+  buttons read as a score rather than a price. What a bet costs and what the
+  user has are printed at the moment of deciding, not on another screen.
+- **A refusal says which refusal it is.** `no-bet`, `upcoming`, `closed`,
+  `placed`, `short` — in words, not as a greyed-out button. The same stance
+  the photo reviewer settled on in phase 10, and `placed` is checked first so
+  somebody who already took the bet sees their bet rather than a reason they
+  cannot take it.
+- **One renderer for weighted evidence.** The signal list is a component
+  shared by the prediction card and the bet card: two of them would
+  eventually disagree about what a weight looks like.
+- **The pool rule is written once.** Three of the four things that take a
+  quest out of the day's list are the user's own answers and hold for
+  anything drawing on the pool, so `isOpenTo` and `stillOpenTo` live in the
+  recommender and `isAvailable` adds the fourth. The challenge and the bets
+  read the same three.
+- **The quest is picked by a seeded order over the pool, not an index into
+  it.** Turning down an unrelated quest must not quietly make today's bet
+  about a different one — phase 9 learned that about the group challenge, and
+  the index version breaks eighteen properties here.
+- **The crew are sorted before they are shuffled.** The bet's friend was
+  being chosen from the crew in whatever order the caller held them in, and
+  the Crew screen keeps them alphabetical while the data file does not, so
+  the app and the checks were betting on different people. Nothing visible
+  was wrong on either side, which is the kind of bug the sample data is
+  arranged to produce.
+
 ## The checks
 
 `npm run check` bundles `checks/run.ts` with esbuild and runs it on node. No
 test framework: each file states properties about the services out loud and
 the harness counts them, so the output reads as an argument rather than as a
-list of green ticks. Twenty-six checks, a little over ten thousand
+list of green ticks. Twenty-eight checks, a little over fifteen thousand
 properties. The bundle is ESM rather than CJS so a check file can use
 top-level await: `PhotoReviewer.review` is async, and a suite that could only
 reach synchronous services would quietly stop covering it the day a real
@@ -714,6 +855,8 @@ report        the day collected, and what it deliberately drops
 badge         a run is shown because its owner chose to, and ranks nobody
 board         less predictable is higher, and the streak ranks nobody
 challenge     the group challenge: all four readings, each one true
+forecast      reading a friend, and whether the data can price a bet at all
+bets          the schedule, the book, the draw, and the balance behind it
 sharing       off by default, and no photo in the filed report
 streak        what counts as turning up, and that the number can fall
 variety       the head spans categories, the tail is score order
@@ -766,7 +909,7 @@ Rules the suite is built on:
 ```bash
 npm install
 npm run dev              # http://localhost:5173
-npm run check            # the check suite: 26 checks over the services
+npm run check            # the check suite: 28 checks over the services
 npm run build            # tsc -b && vite build  -> dist/
 npm run build:standalone # one self-contained HTML -> Predictable.html
 ```
