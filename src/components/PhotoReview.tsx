@@ -5,6 +5,23 @@ type Props = { verdict: PhotoVerdict }
 
 const MARK = { passed: '✓', failed: '✕', unjudged: '–' } as const
 
+/**
+ * The verdict in a word, for everybody rather than for a screen reader
+ * alone.
+ *
+ * The labels are written as claims — "Big enough to show anything",
+ * "Taken today" — because that is what each check is asking. On a failed
+ * one that put the claim and its contradiction in the same line: "Big
+ * enough to show anything — Its shortest edge is 40px", which scans as the
+ * check having passed and the detail arguing with it. The glyph and the
+ * colour said otherwise, and the sentence is what gets read.
+ */
+const WORD = {
+  passed: '— passed.',
+  failed: '— failed.',
+  unjudged: '— not judged.',
+} as const
+
 const TONE = {
   passed: 'text-win',
   failed: 'text-lose',
@@ -61,15 +78,9 @@ export function PhotoReview({ verdict }: Props) {
                 {MARK[check.state]}
               </span>
               <span className="min-w-0 flex-1 text-[12px] leading-relaxed">
-                <span className="font-semibold">
-                  {check.label}
-                  <span className="sr-only">
-                    {check.state === 'passed'
-                      ? ' — passed'
-                      : check.state === 'failed'
-                        ? ' — failed'
-                        : ' — not judged'}
-                  </span>
+                <span className="font-semibold">{check.label}</span>{' '}
+                <span className={`font-semibold ${TONE[check.state]}`}>
+                  {WORD[check.state]}
                 </span>{' '}
                 <span className="text-muted">{check.detail}</span>
               </span>

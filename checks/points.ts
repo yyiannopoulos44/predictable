@@ -266,6 +266,33 @@ for (let i = 0; i < 28; i += 1) {
     `${todayRow.got} of ${todayRow.of}`,
   )
   assert(`${today}: and says so`, todayRow.live === true)
+
+  // The other half of the same rule. A finished quest lives in a photograph
+  // the open page is holding, so a reload takes the live day back to nothing
+  // while the report still remembers it. Reading live alone there forgets
+  // what the user earned just as badly as reading the snapshot did.
+  const remembered: DailyReport = { ...filedEmpty, points: 8 }
+  const reloaded = weekPointsFrom([...past, remembered], now, { got: 0, of: DAY_WORTH })
+  const afterReload = reloaded.days.find((day) => day.day === today)!
+  assert(
+    `${today}: the record wins where it remembers more of today`,
+    afterReload.got === 8 && afterReload.of === DAY_WORTH,
+    `${afterReload.got} of ${afterReload.of}`,
+  )
+  assert(`${today}: and says it is the record`, afterReload.live === false)
+
+  // The live day wins the moment it has more to say than the record.
+  const movedOn = weekPointsFrom([...past, remembered], now, { got: 9, of: DAY_WORTH })
+  const ahead = movedOn.days.find((day) => day.day === today)!
+  assert(
+    `${today}: and the live day wins once it is ahead`,
+    ahead.got === 9 && ahead.live === true,
+    `${ahead.got}, live ${ahead.live}`,
+  )
+  assert(
+    `${today}: whichever wins, today never goes backwards`,
+    afterReload.got >= 0 && ahead.got >= afterReload.got - 9,
+  )
   assert(
     `${today}: the week carries what the screen shows`,
     live.got === stale.got + 6,

@@ -33,6 +33,7 @@ import {
   dayStamp,
   reportCard as buildReportCard,
   weekCard as buildWeekCard,
+  dayOffRefusalFor,
   daysOff,
   earnedIn,
   isDayOff,
@@ -374,9 +375,23 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   )
 
   /** Spending one on today. There is no taking it back, so the screen asks twice. */
+  /**
+   * Why today cannot be bought off, or null when it can. Derived here and
+   * read by the screen, so the rule is in one place: a filed day is not a
+   * day a wild card has anything to buy.
+   */
+  const dayOffRefusal = useMemo(
+    () => dayOffRefusalFor(wildCardsHeld, dayOff, todaysReport !== null),
+    [wildCardsHeld, dayOff, todaysReport],
+  )
+
   const spendWildCard = useCallback(() => {
+    // The guard lives with the action, not only on the button that calls
+    // it: "a day off cannot be bought twice, or bought after the fact" has
+    // to mean the same thing wherever it is asked.
+    if (dayOffRefusal) return
     setWildCardTokens(wildCardStore.spend(dayStamp(today)))
-  }, [today])
+  }, [today, dayOffRefusal])
 
   const quests = useMemo(
     // A day off is a day without quests, and that has to mean everywhere:
@@ -408,9 +423,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     () => questsDoneOn(recommender, today),
     [recommender, today],
   )
-  /** What today is worth in full, and what it has paid so far. */
+  /** What today is worth in full. */
   const dayWorth = useMemo(() => worthOf(dayQuests), [dayQuests])
-  const dayPoints = useMemo(
+  /**
+   * What this session can see of today: the day's quests with a photo
+   * behind them. A photo is held by the open page, so a reload takes this
+   * back to nothing even on a day the user finished three quests — which is
+   * why it is not the figure the screens print.
+   */
+  const dayPointsLive = useMemo(
     () => pointsSoFar(dayQuests, doneToday.map((quest) => quest.id)),
     [dayQuests, doneToday],
   )
@@ -419,8 +440,22 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
    * live, because it is not over and the user should see it move.
    */
   const pointsWeek = useMemo(
-    () => weekPointsFrom(filed, today, { got: dayPoints, of: dayWorth }),
-    [dayPoints, dayWorth, filed, today],
+    () => weekPointsFrom(filed, today, { got: dayPointsLive, of: dayWorth }),
+    [dayPointsLive, dayWorth, filed, today],
+  )
+  /**
+   * What today has paid, as the week counts it — this session's view or the
+   * filed record, whichever remembers more of the day.
+   *
+   * The screens read this rather than the live figure so that one day is
+   * one number. Printing the live one next to the week put two answers
+   * about today on a single line of the Quests card: "0 so far" beside a
+   * week that had four of today's points in it, after a reload had taken
+   * the photographs with it.
+   */
+  const dayPoints = useMemo(
+    () => pointsWeek.days.find((day) => day.day === dayStamp(today))?.got ?? dayPointsLive,
+    [pointsWeek, today, dayPointsLive],
   )
 
   /**
@@ -641,9 +676,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
    * screen and nowhere else: the week read the snapshot, so the card said
    * "4 so far" directly above a week that did not have the four in it, and
    * at midnight they were gone for good — the report had been written at
-   * the moment of the button and the day had moved since. `weekPointsFrom`
-   * reads today live now, which settles the screen; this settles the
-   * record, so tomorrow agrees with what the user saw tonight.
+   * the moment of the button and the day had moved since. This brings the
+   * record up with the day.
+   *
+   * **Upward only.** A finished quest lives in a photograph the open page
+   * is holding, so a reload takes the live day back to nothing while the
+   * record still has the four. Firing on any difference, a second check-in
+   * after that reload would have written the empty day over the full one
+   * and lost it for good. A day's points are earned; nothing here is
+   * allowed to un-earn them, and a session that has lost its photographs
+   * is the last thing that should be trusted to.
    *
    * It is not a second filing. `reportStore.upload` is keyed by the day and
    * replaces, there is still one report per day, and `sending` is left
@@ -651,12 +693,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
    */
   useEffect(() => {
     if (!todaysReport || sending) return
-    if (todaysReport.points === dayPoints && todaysReport.outOf === dayWorth)
-      return
+    if (dayPointsLive <= todaysReport.points) return
     const report = dayReport()
     if (!report) return
     void reportStore.upload(report).then(() => setFiled(reportStore.all()))
-  }, [todaysReport, sending, dayPoints, dayWorth, dayReport])
+  }, [todaysReport, sending, dayPointsLive, dayReport])
 
   /**
    * The part of a filed report the user is allowed to hold up. Built from
@@ -932,6 +973,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       dayOff,
       takeWildCard,
       spendWildCard,
+      dayOffRefusal,
       quests,
       dayQuests,
       dayPoints,
@@ -1002,6 +1044,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       dayOff,
       takeWildCard,
       spendWildCard,
+      dayOffRefusal,
       filed,
       quests,
       dayQuests,

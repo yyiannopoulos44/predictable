@@ -6,6 +6,7 @@ import type {
   Bet,
   BetWeek,
   BetRefusal,
+  DayOffRefusal,
   BetResult,
   BetSide,
   ColdStart,
@@ -111,6 +112,11 @@ export type AppStateValue = {
   takeWildCard: (file: File) => void
   /** Spends one on today. There is no taking it back. */
   spendWildCard: () => void
+  /**
+   * Why today cannot be bought off, or null when it can. In words rather
+   * than as a dead button, the way a bet's refusal is.
+   */
+  dayOffRefusal: DayOffRefusal | null
 
   /**
    * Everything the recommender would offer, ranked. The day draws from it;

@@ -3,7 +3,7 @@ import { QUESTS } from '../src/data'
 import type { UserProfile, WildCardToken } from '../src/data'
 import { dayStamp, weekStart, wildCardFor } from '../src/services'
 import { isPossibleFor } from '../src/services/recommenderService'
-import { daysOff, earnedIn, isDayOff, unspent } from '../src/services'
+import { dayOffRefusalFor, daysOff, earnedIn, isDayOff, unspent } from '../src/services'
 import { pruneHiddenAnswers } from '../src/services/profileBuilder'
 
 /**
@@ -149,3 +149,48 @@ assert('an empty ledger buys no days off', daysOff([]).length === 0)
 assert('and holds nothing', unspent([]).length === 0)
 
 console.log(`${weeks.size} weeks, ${weekdays.size} weekdays, ${quests.size} different challenges`)
+
+/*
+ * What a day off has left to buy.
+ *
+ * A day off is a day the app does not ask for anything, and a filed day has
+ * already been asked and answered: its quests are in the record, its points
+ * are counted, the streak has its day. Spending the week's one token there
+ * bought nothing, still cost a week, and — because a day off empties the day
+ * it lands on — took the points earned before filing off the record with the
+ * quests they came from. The offer is refused in words now, the way a bet's
+ * and a photograph's are.
+ */
+const CASES: { held: number; off: boolean; filed: boolean; want: string | null }[] = []
+for (const held of [0, 1, 2, 5])
+  for (const off of [false, true])
+    for (const filed of [false, true])
+      CASES.push({
+        held,
+        off,
+        filed,
+        want: off ? 'taken' : filed ? 'filed' : held < 1 ? 'none-held' : null,
+      })
+
+for (const { held, off, filed, want } of CASES) {
+  const got = dayOffRefusalFor(held, off, filed)
+  assert(
+    `${held} in hand, ${off ? 'already off' : 'on'}, ${filed ? 'saved' : 'unsaved'}: ${want ?? 'it can be taken'}`,
+    got === want,
+    `${got}`,
+  )
+}
+
+assert(
+  'a day already off is refused whatever else is true',
+  CASES.filter((c) => c.off).every((c) => dayOffRefusalFor(c.held, true, c.filed) === 'taken'),
+)
+assert(
+  'a saved day is refused however many are in hand',
+  [0, 1, 2, 5].every((held) => dayOffRefusalFor(held, false, true) === 'filed'),
+)
+assert(
+  'and it can only be taken with one in hand, on a day that is neither',
+  dayOffRefusalFor(1, false, false) === null &&
+    dayOffRefusalFor(0, false, false) === 'none-held',
+)

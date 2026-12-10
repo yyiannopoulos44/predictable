@@ -1177,6 +1177,49 @@ and a report written before them cannot answer what its day asked for, so
 it is dropped rather than counted as a day worth nothing. The bets'
 validator drops a phase 11 bet for exactly this reason.
 
+### Two more, from the same audit
+
+Found after the first three were written up, and the second of them is a
+bug the first fix introduced.
+
+**A wild card could be spent on a day already saved.** A day off is a day
+the app does not ask for anything, and a saved day has already been asked
+and answered: its quests are in the record, its points are counted, the
+streak has its day. Spending the week's one token there bought nothing and
+still cost a week — and because a day off empties the day it lands on, it
+took the points earned before saving off the record with the quests they
+came from. `dayOffRefusalFor` refuses it in words now, the way a bet and a
+photograph are refused, and the guard sits with the action in the store
+rather than only on the button.
+
+**A finished quest lives in a photograph the open page is holding**, which
+is phase 6's rule and the reason the first fix needed a second half. Making
+the week read today live meant that after a reload — photographs gone, so
+nothing finished as far as the session knows — the week forgot four points
+the record still had, just as badly as reading the snapshot had forgotten
+them. So today is now whichever of the two knows more of it: both numbers
+come from quests actually finished, so the higher cannot invent a point,
+and the pair is taken from one side rather than mixed.
+
+That left one more hole, the worst of the five if it had shipped: bringing
+the record up to date fired on *any* difference, so checking in again after
+a reload would have written the empty day over the full one and lost it for
+good. **The record only ever goes up.** A day's points are earned, nothing
+here is allowed to un-earn them, and a session that has lost its
+photographs is the last thing that should be trusted to.
+
+- **One day is one number.** The Quests card printed the live figure beside
+  the week, which put two answers about today on a single line — "0 so far"
+  next to a week with four of today's points in it. `dayPointsLive` is the
+  session's view and feeds the record; `dayPoints` is what the week counts,
+  and it is what every screen prints.
+- **A verdict is a word, not a colour and a glyph.** The photo reviewer's
+  checks are written as claims — "Big enough to show anything", "Taken
+  today" — because that is what each one asks. On a failed check that put
+  the claim and its contradiction in one line, which scans as the check
+  having passed and the detail arguing with it. The pass or fail is printed
+  in words now, which is what the screen reader was already being told.
+
 ### What the sweep did not find
 
 Worth writing down, because a sweep that only lists what broke reads as if

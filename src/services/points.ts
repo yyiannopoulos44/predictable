@@ -93,14 +93,28 @@ export function weekPointsFrom(
     const day = dayKey(at)
     const label = INITIALS[days.length] ?? ''
     const report = filed.get(day)
-    // Today first, and today is live whether or not it has been filed.
-    // The report is the day written down at the moment the user pressed
-    // the button, and the day goes on: finishing a quest afterwards left
-    // the Quests card saying "4 so far" directly above a week that did
-    // not have those four in it. A past day is the filed figure, because
-    // a past day cannot move.
+    // Today first, and today is live — unless the record remembers more of
+    // it than this session does.
+    //
+    // Two things are true about today at once. The report is the day
+    // written down at the moment the user pressed the button, and the day
+    // goes on: finish a quest afterwards and reading the snapshot left the
+    // Quests card saying "4 so far" directly above a week that did not
+    // have those four in it. But a finished quest lives in a photograph
+    // the open page is holding, so a reload takes the live day back to
+    // nothing while the report still has the four — and then reading live
+    // alone forgets them just as badly.
+    //
+    // So today is whichever of the two knows more of it. Both numbers come
+    // from quests actually finished, so the higher one cannot invent a
+    // point, and the pair is taken from one side rather than mixed. A past
+    // day is always the filed figure, because a past day cannot move.
     if (day === today && live) {
-      days.push({ day, label, got: live.got, of: live.of, live: true })
+      days.push(
+        report && pointsIn(report) > live.got
+          ? { day, label, got: pointsIn(report), of: worthIn(report), live: false }
+          : { day, label, got: live.got, of: live.of, live: true },
+      )
     } else if (report) {
       days.push({ day, label, got: pointsIn(report), of: worthIn(report), live: false })
     } else {

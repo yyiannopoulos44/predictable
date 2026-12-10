@@ -80,6 +80,7 @@ export function Quests() {
     proveQuest,
     unproveQuest,
     dayOff,
+    dayOffRefusal,
     wildCardsHeld,
     spendWildCard,
   } = useAppState()
@@ -146,23 +147,28 @@ export function Quests() {
             {wildCardsHeld === 1 ? 'One wild card in hand' : `${wildCardsHeld} wild cards in hand`}
           </p>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-            A day off: no quests, and your run holds. Spent on today, and it
-            cannot be undone.
+            {dayOffRefusal === 'filed'
+              ? 'Today is already saved, so there is nothing to take off. Keep it for tomorrow.'
+              : 'A day off: no quests, and your run holds. Spent on today, and it cannot be undone.'}
           </p>
-          <div className="mt-2.5">
-            {confirmingSpend ? (
-              <div className="flex gap-2">
-                <Button onClick={spendWildCard}>Yes, take today off</Button>
-                <Button variant="ghost" onClick={() => setConfirmingSpend(false)}>
-                  Not today
+          {/* A refusal says which refusal it is, rather than greying the
+              button out and leaving the user to guess. */}
+          {!dayOffRefusal && (
+            <div className="mt-2.5">
+              {confirmingSpend ? (
+                <div className="flex gap-2">
+                  <Button onClick={spendWildCard}>Yes, take today off</Button>
+                  <Button variant="ghost" onClick={() => setConfirmingSpend(false)}>
+                    Not today
+                  </Button>
+                </div>
+              ) : (
+                <Button variant="secondary" onClick={() => setConfirmingSpend(true)}>
+                  Take the day off
                 </Button>
-              </div>
-            ) : (
-              <Button variant="secondary" onClick={() => setConfirmingSpend(true)}>
-                Take the day off
-              </Button>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </Card>
       )}
 

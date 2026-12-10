@@ -155,6 +155,7 @@ export type { CrewDay, CrewWeek } from './crewWeek'
 export { challengeDone, crewChallengeFor, nameList } from './crewChallenge'
 export type { CrewChallenge, CrewReading } from './crewChallenge'
 export {
+  dayOffRefusalFor,
   daysOff,
   earnedIn,
   isDayOff,
@@ -162,7 +163,7 @@ export {
   weekStart,
   wildCardFor,
 } from './wildCard'
-export type { WildCard } from './wildCard'
+export type { DayOffRefusal, WildCard } from './wildCard'
 export type { Streak } from './streak'
 export {
   answerSummary,

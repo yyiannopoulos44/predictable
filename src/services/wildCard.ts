@@ -115,3 +115,35 @@ export const daysOff = (tokens: WildCardToken[]): string[] =>
 /** Whether this day was bought with a wild card. */
 export const isDayOff = (tokens: WildCardToken[], day: Date) =>
   daysOff(tokens).includes(dayStamp(day))
+
+/** Why today cannot be bought off, or null when it can. */
+export type DayOffRefusal =
+  /** Nothing in hand. The challenge has to be finished first. */
+  | 'none-held'
+  /** Already bought. One day off is one day off. */
+  | 'taken'
+  /** Today is written down. There is nothing left to buy. */
+  | 'filed'
+
+/**
+ * A day off is a day the app does not ask for anything — and a filed day
+ * has already been asked and answered. Its quests are in the record, its
+ * points are counted, the streak has its day.
+ *
+ * Spending the week's one token on it would buy nothing and still cost a
+ * week, which on its own would be a poor deal quietly made. Worse, a day
+ * off empties the day it lands on: the points earned before filing would
+ * come off the record along with the quests they came from. So the offer is
+ * refused in words, the way a bet and a photograph are, rather than taken
+ * and regretted.
+ */
+export const dayOffRefusalFor = (
+  held: number,
+  alreadyOff: boolean,
+  todayFiled: boolean,
+): DayOffRefusal | null => {
+  if (alreadyOff) return 'taken'
+  if (todayFiled) return 'filed'
+  if (held < 1) return 'none-held'
+  return null
+}
