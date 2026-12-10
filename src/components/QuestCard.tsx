@@ -54,8 +54,8 @@ export function QuestCard({
               <span className="font-semibold text-win" aria-hidden>
                 ✓
               </span>{' '}
-              Done, and it paid {quest.worth}. The photo and who sees it are
-              under Done today.
+              Done, +{quest.worth}. The photo and sharing are under Done
+              today.
             </p>
           </div>
         </div>

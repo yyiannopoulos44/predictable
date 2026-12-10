@@ -109,8 +109,8 @@ export function CrewChallengePanel({
 
       <p className="mt-2 border-t border-accent-ink/20 pt-2 text-[12px] leading-relaxed text-muted">
         {done
-          ? 'You have done it. Nobody was told: it reaches the crew only if you share the photo, from Done today.'
-          : `A photo takes it on, the same as any quest, and the app looks at it first. You have until ${challenge.untilWeekday}. Nobody has been asked and nobody is waiting — they see it only if you share it.`}
+          ? 'Done. Nobody was told — share the photo from Done today if you want them to see it.'
+          : `A photo takes it on, the same as any quest. You have until ${challenge.untilWeekday}. Nobody was asked and nobody is waiting.`}
       </p>
     </section>
   )

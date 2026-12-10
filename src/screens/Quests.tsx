@@ -29,26 +29,33 @@ function reactionNote(
     return reaction.worth === null
       ? // Finished from somewhere else: the wild card and the week's
         // challenge are quests too, and neither is one of the day's ten.
-        `${name} — finished. It is not one of today’s, so it pays nothing, and it rests for a week.`
-      : `${name} — finished, and it paid ${reaction.worth}. It stays on today, and rests for a week after that.`
+        `${name} — finished. Not one of today’s, so no points.`
+      : // "Rests for a week" is printed under Done today, where the quest
+        // now is. Saying it here as well was the same fact twice in two
+        // places the user reads one after the other.
+        `${name} — finished. +${reaction.worth} points.`
 
   if (reaction.stillOn) {
     // It is still one of today's, so nothing on this screen moved. Saying
     // "noted" and leaving it there would read as the tap having done
     // nothing at all.
     if (reaction.feedback === 'more')
-      return `${name} — you said ${said}. It stays on today; what it moves is which quests fill tomorrow.`
-    return `${name} — you said ${said}. It stays on today, and the model takes it into tomorrow.`
+      return `${name} — more like this. It changes tomorrow’s list, not today’s.`
+    // "Not today. It stays on today" is what the shortened generic line
+    // came out as, which is a sentence arguing with itself.
+    if (reaction.feedback === 'skipped')
+      return `${name} — skipped. Still on today’s list if you change your mind.`
+    return `${name} — ${said}. It stays on today; the model takes it into tomorrow.`
   }
 
   if (reaction.feedback === 'liked')
-    return `${name} — saved. It comes back on a day you are not expecting, somewhere in the next week or so.`
+    return `${name} — saved. It comes back unannounced, within a week or so.`
 
   // Something had to take its place, or the day would stop adding up to ten.
   const taken = reaction.replacedBy
-    ? ` “${reaction.replacedBy}” takes its place, and is worth the same.`
+    ? ` “${reaction.replacedBy}” takes its place, worth the same.`
     : ''
-  return `${name} — you said ${said}, so it is off today.${taken}`
+  return `${name} — ${said}, so it is off today.${taken}`
 }
 
 export function Quests() {
@@ -90,13 +97,16 @@ export function Quests() {
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-muted">
           {dayOff
-            ? 'You spent a wild card on today. Nothing is being suggested, and the day still counts.'
-            : 'Today’s quests, picked for you. Turn one down and another takes its place. A photo is what finishes one, and the app looks at it first.'}
+            ? 'You spent a wild card. Nothing to do, and the day still counts.'
+            : 'Today’s quests, picked for you. A photo is what finishes one.'}
         </p>
       </header>
 
       {/* What the day is worth, in the one place the quests are. A total
-          the user has to add up themselves is a total they will not trust. */}
+          the user has to add up themselves is a total they will not trust.
+          The rule behind it — ten a day whatever the day holds — is stated
+          on the week's card on You, and the badges on the cards below add
+          up to it in front of the reader, so it is not restated here. */}
       {!dayOff && dayQuests.length > 0 && (
         <div className="rounded-xl border border-border bg-surface px-3.5 py-3">
           <div className="flex items-baseline justify-between">
@@ -109,10 +119,7 @@ export function Quests() {
             </span>
           </div>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-            Every day is worth ten between its quests, however many of them
-            there are and however hard they are. {pointsWeek.got} from quests
-            this week, out of the {pointsWeek.of} the days so far have asked
-            for.
+            {pointsWeek.got} of {pointsWeek.of} this week.
           </p>
         </div>
       )}
@@ -126,9 +133,8 @@ export function Quests() {
             Nothing to do today.
           </p>
           <p className="mt-1 text-[12px] leading-relaxed text-muted">
-            You earned this one by finishing a wild card. Your run holds
-            whether or not you check in tonight, and the model will not read
-            the quiet as you losing interest.
+            You earned it with a wild card. Your run holds even if you skip
+            tonight.
           </p>
         </Card>
       )}
@@ -140,8 +146,8 @@ export function Quests() {
             {wildCardsHeld === 1 ? 'One wild card in hand' : `${wildCardsHeld} wild cards in hand`}
           </p>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-            Spend one and today is a day off: no quests, and your run holds
-            anyway. It cannot be taken back, and it is spent on today.
+            A day off: no quests, and your run holds. Spent on today, and it
+            cannot be undone.
           </p>
           <div className="mt-2.5">
             {confirmingSpend ? (
@@ -208,8 +214,8 @@ export function Quests() {
             Nothing left to suggest.
           </p>
           <p className="mt-1 text-[12px] leading-relaxed text-muted">
-            You have turned down or finished everything on offer. The finished
-            ones come back after a week.
+            You turned down or finished everything. The finished ones come
+            back in a week.
           </p>
         </Card>
       ) : (
@@ -238,9 +244,8 @@ export function Quests() {
             Done today
           </h2>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-            Each of these was finished with a photo the app accepted, and each
-            is resting for a week so tomorrow is not a repeat. Sharing is still
-            yours to decide, one at a time.
+            Finished with a photo. Each rests a week, and sharing is yours to
+            decide.
           </p>
           <ul className="mt-2 space-y-2">
             {doneToday.map((quest) => (
@@ -270,9 +275,8 @@ export function Quests() {
                     <span className="font-semibold text-text">
                       {questProof[quest.id]!.name}
                     </span>{' '}
-                    — kept only while this page is open, and only so your crew
-                    can see it. Taking it back takes the quest with it: there
-                    would be nothing holding it up.{' '}
+                    — kept only while this page is open. Removing it unfinishes
+                    the quest.{' '}
                     <button
                       type="button"
                       onClick={() => unproveQuest(quest.id)}
