@@ -95,6 +95,11 @@ model is a change in one file and no screen knows.
 - **Ten points a day, collected over the week.** Every day is worth ten
   between its quests, whether it holds two of them or five, so one week is
   comparable with the next and one person's week with anybody else's.
+- **One figure with no window on it.** The profile card carries how
+  predictable the model has found you over every day you have filed, however
+  many months that is — the same number the board prints beside your name.
+  The week and the fortnight chart below it are the other two, and each says
+  which it is.
 - **A leaderboard of the week's points.** How predictable the model finds
   each of you is printed beside your name — the one number up there that
   cannot be hidden and is not what the board sorts on. Everyone's run is

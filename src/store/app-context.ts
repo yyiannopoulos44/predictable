@@ -10,6 +10,7 @@ import type {
   BetSide,
   ColdStart,
   BoardRow,
+  Lifetime,
   CrewChallenge,
   PhotoVerdict,
   PlacedBet,
@@ -134,6 +135,12 @@ export type AppStateValue = {
    */
   /** The crew ranked, least predictable first. The user is in it. */
   board: BoardRow[]
+  /**
+   * How predictable the model has found this user over every day they have
+   * filed, and how many days that is. No window on it, unlike the week on
+   * You: this is the one figure that still has something to say in March.
+   */
+  lifetime: Lifetime
   /**
    * Today's bet, two or three days a week. Null on a day off, on the days
    * that carry none, and when there is no crew to bet about.

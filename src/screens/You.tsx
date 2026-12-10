@@ -94,6 +94,9 @@ export function You({
     setShareByDefault,
     reportDays,
     streak,
+    // All time, off the days actually filed: the same number the board
+    // prints beside this person's name.
+    lifetime,
     betWeek,
     pointsWeek,
     wildCardTokens,
@@ -132,7 +135,7 @@ export function You({
           <span className="grid h-12 w-12 place-items-center rounded-full bg-accent-soft text-[15px] font-bold text-accent-ink">
             {me.initials}
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <h1 className="font-display truncate text-[23px] leading-tight font-semibold">
                 {me.name}
@@ -148,6 +151,29 @@ export function You({
               {me.handle} · {me.daysTracked} days tracked
             </p>
           </div>
+        </div>
+
+        {/* The figure that belongs on a profile: no window on it, so it is
+            the only one of the three predictabilities on this screen that
+            still has something new to say after a term. The week is a card
+            below, and the fortnight under that is sample data that can
+            never move.
+
+            Under the name rather than beside it. Three things in the name's
+            row — name, streak, figure — left a twelve-letter name reading
+            "Ni…" at 320px, and a profile card whose first job is to say who
+            this is. */}
+        <div className="mt-3 flex items-baseline gap-3 border-t border-border pt-3">
+          <span className="font-display text-[26px] leading-none font-semibold tabular-nums">
+            {lifetime.predictability === null ? '—' : `${lifetime.predictability}%`}
+          </span>
+          <span className="text-[12px] leading-snug text-muted">
+            {lifetime.days === 0
+              ? 'No days filed yet. This is your figure for all the time you use the app, and it starts tonight.'
+              : `predictable, all time — over the ${lifetime.days} ${
+                  lifetime.days === 1 ? 'day' : 'days'
+                } you have filed`}
+          </span>
         </div>
 
         {/* The number is small enough to be taken on trust, which is the one
@@ -225,7 +251,15 @@ export function You({
               ? // "Points" is what a quest pays now, so the word is kept
                 // off the other number entirely rather than qualified.
                 `${Math.abs(week.change)}% less predictable than the week before.`
-              : `${week.change}% more predictable than the week before.`}
+              : `${week.change}% more predictable than the week before.`}{' '}
+          {/* The two numbers on this screen are both called how predictable
+              you are, and only one of them is about you rather than about
+              seven days. Saying which is which here is cheaper than making
+              the user work it out from two cards that do not mention each
+              other. */}
+          {lifetime.days === 0
+            ? 'The figure at the top of this screen counts every day you file.'
+            : 'The figure at the top of this screen is the other one: every day you have filed, with no window on it.'}
         </p>
       </Card>
 

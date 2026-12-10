@@ -1,7 +1,7 @@
 import { checks } from './harness'
 import { CREW } from '../src/data'
 import type { DailyReport } from '../src/data'
-import { crewWeek, leaderboard, myPredictability } from '../src/services'
+import { crewWeek, leaderboard, lifetimeFrom, myPredictability } from '../src/services'
 import type { BoardSelf } from '../src/services'
 
 /**
@@ -56,6 +56,57 @@ assert('nothing filed is no number at all', myPredictability([]) === null)
 assert('one day is that day', myPredictability(filed(44)) === 44)
 assert('three days are their mean', myPredictability(days) === 52)
 assert('and it is rounded, not trailing', myPredictability(filed(50, 51)) === 51)
+
+// The same figure is printed on the profile card, where it is the number
+// beside a person's name. The point of it is that it has no window: the week
+// on You is a week and the chart under it is a fortnight of sample data, so
+// this is the only one of the three that can still say something new in
+// March. Two screens calling a number "how predictable you are" and meaning
+// two different averages is the thing this is here to prevent.
+const lifetime = lifetimeFrom(days)
+assert(
+  'the profile card and the board print the same average',
+  lifetime.predictability === board.find((row) => row.mine)?.predictability,
+  `${lifetime.predictability}`,
+)
+assert('and it says how many days it is over', lifetime.days === days.length)
+assert(
+  'nothing filed is no number there either, and no days',
+  lifetimeFrom([]).predictability === null && lifetimeFrom([]).days === 0,
+)
+
+// No window. A day filed in September counts exactly as much as last
+// night's, which is what makes it a figure about a person rather than about
+// a stretch of time.
+// Ten and ten, because a window would have to be caught by weight rather
+// than by presence: four days are inside any window worth having, and a
+// check a seven-day cut would still pass is not a check about windows.
+const old = filed(...Array(10).fill(90))
+old.forEach((report, i) => {
+  report.day = `2026-0${i < 5 ? 1 : 2}-${String(i + 1).padStart(2, '0')}`
+})
+const recent = filed(...Array(10).fill(50))
+assert(
+  'a day from months back counts as much as last night',
+  lifetimeFrom([...old, ...recent]).predictability === 70,
+  `${lifetimeFrom([...old, ...recent]).predictability}`,
+)
+assert(
+  'and it is over every one of them, not a tail',
+  lifetimeFrom([...old, ...recent]).days === 20,
+)
+assert(
+  'and the order they are held in changes nothing',
+  lifetimeFrom([...recent, ...old]).predictability ===
+    lifetimeFrom([...old, ...recent]).predictability,
+)
+assert(
+  'a long history moves slowly, which is the point of it',
+  Math.abs(
+    lifetimeFrom([...filed(...Array(60).fill(50)), ...filed(100)]).predictability! - 50,
+  ) <= 1,
+  `${lifetimeFrom([...filed(...Array(60).fill(50)), ...filed(100)]).predictability}`,
+)
 
 console.log('\n2. the most points this week is first')
 

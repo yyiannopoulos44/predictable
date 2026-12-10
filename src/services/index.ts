@@ -146,8 +146,10 @@ export type {
   SettledBet,
 } from './bets'
 export { accountedFor, streakFrom } from './streak'
-export { leaderboard, myPredictability } from './leaderboard'
+export { leaderboard } from './leaderboard'
 export type { BoardRow, BoardSelf } from './leaderboard'
+export { lifetimeFrom, myPredictability } from './lifetime'
+export type { Lifetime } from './lifetime'
 export { crewDayQuests, crewDidOn, crewPointsOn, crewWeek } from './crewWeek'
 export type { CrewDay, CrewWeek } from './crewWeek'
 export { challengeDone, crewChallengeFor, nameList } from './crewChallenge'

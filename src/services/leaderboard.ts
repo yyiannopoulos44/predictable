@@ -1,5 +1,6 @@
 import type { CrewMember, DailyReport } from '../data'
 import { crewWeek } from './crewWeek'
+import { myPredictability } from './lifetime'
 
 /**
  * The crew ranked by the points they have taken off this week.
@@ -63,19 +64,12 @@ export type BoardSelf = {
   outOf: number
 }
 
-/**
- * The user's own number, averaged over the days they actually filed.
- *
- * Not the sample fortnight on the You screen. That history is stored as
- * offsets from today so it cannot go stale, which also means it never
- * changes — and a position on a board that cannot move is not a position.
- * It is the same trap the streak fell into in phase 8, and the same way out.
- */
-export function myPredictability(reports: DailyReport[]): number | null {
-  if (reports.length === 0) return null
-  const total = reports.reduce((sum, r) => sum + r.predictability, 0)
-  return Math.round(total / reports.length)
-}
+/* The user's own number is `myPredictability`, which lives in `lifetime.ts`
+   because the profile card prints it too. It is averaged over the days they
+   actually filed and never over the sample fortnight on You: that history is
+   stored as offsets from today so it cannot go stale, which also means it
+   never changes — and a position on a board that cannot move is not a
+   position. The same trap the streak fell into in phase 8. */
 
 export function leaderboard(
   crew: CrewMember[],

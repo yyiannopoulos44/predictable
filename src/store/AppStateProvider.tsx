@@ -3,6 +3,7 @@ import {
   betFor,
   challengeDone,
   leaderboard,
+  lifetimeFrom,
   photoReviewer,
   readPhoto,
   crewChallengeFor,
@@ -663,6 +664,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   )
 
   /**
+   * The user's record over the whole time they have used the app, off the
+   * same filed days the board reads. Built here with the board rather than
+   * beside it, so the number on the profile card and the number beside
+   * their name on the board cannot be two different averages.
+   */
+  const lifetime = useMemo(() => lifetimeFrom(filed), [filed])
+
+  /**
    * The crew ranked by the points they took off this week. Built here,
    * because screens do not compute — and because the user's own numbers
    * have to come off the days they actually filed rather than the sample
@@ -898,6 +907,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       pointsWeek,
       breakers,
       board,
+      lifetime,
       bet,
       myBet,
       myBetResult,
@@ -968,6 +978,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       pointsWeek,
       breakers,
       board,
+      lifetime,
       bet,
       myBet,
       myBetResult,

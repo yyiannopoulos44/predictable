@@ -984,6 +984,40 @@ comes off you, and it costs them nothing either way.
   a full card, because what is left to decide about it lives under Done
   today.
 
+### A figure with no window on it
+
+Asked afterwards whether the percentage on the profile was the week or the
+whole of the user's time in the app, the honest answer was *both, in
+different places* — and that is not an answer a screen should give. The
+weekly pair on You reads the sample fortnight, the chart under it averages
+that same fortnight, and the board read the days actually filed. Three
+numbers, one phrase.
+
+The user's decision was to keep all of them and make the profile card carry
+the one that was missing: **how predictable the model has found this person
+over the whole time they have used the app**, however many weeks or months
+that is.
+
+- **It is the board's number, not a fourth one.** `lifetimeFrom` holds both
+  the average and the count of days it is over, and `leaderboard` reads the
+  same function. Two screens printing "how predictable you are" off two
+  different averages is the thing this was asked about in the first place.
+- **No window, which is the whole point.** The week is a week and the
+  fortnight below it is sample data stored as offsets, so it says the same
+  thing in a year. This one is the only one of the three that can still have
+  something new to say in March. A check holds it: ten days from months back
+  weigh exactly as much as ten from last week, over a fixture big enough
+  that a seven-day cut would be caught by weight rather than by presence.
+- **Nothing filed is a dash, never a zero.** The same rule the board settled
+  on in phase 10, for the same reason: a zero up there reads as a score.
+- **Under the name, not beside it.** Three things in the name's row — name,
+  streak badge, figure — left a twelve-letter name reading "Ni…" at 320px,
+  on a card whose first job is to say who this is. Under it, the figure also
+  has the room to say what it is over, which beside it it did not.
+- **Each of the two says where the other is.** The week's card names the
+  figure at the top of the screen; the figure prints the days it covers.
+  Only one of them prints the count, so they cannot disagree about it.
+
 ### Where the clock lives now
 
 `betClock.ts` is new and holds nothing but the bets' timetable. The crew's
@@ -1021,7 +1055,8 @@ quests        the pool itself: tags, gates, templates, categories
 reading       the model's three claims, each one correctable
 report        the day collected, and what it deliberately drops
 badge         a run is shown because its owner chose to, and ranks nobody
-board         the week's points rank, and neither the streak nor the reading
+board         the week's points rank, the streak never does, and the
+              figure on the profile is the board's own, with no window
 challenge     the group challenge: all four readings, each one true
 forecast      reading a friend, and whether the data can price a bet at all
 bets          the schedule, the band, the draw, and the week behind it
