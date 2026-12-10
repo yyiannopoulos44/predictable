@@ -189,8 +189,16 @@ export const selectionState = (
   live: RecommenderState,
 ): RecommenderState => ({
   ...morning,
+  // The morning's standing first, then today's answers on top, and only
+  // the two that mean "not this one" from either. Reading today's alone
+  // did not merely ignore a 'more' — it erased what the quest had been
+  // standing on. A like that had come round is on the day because it is
+  // still marked 'liked'; pressing "more like this" on it wrote 'more'
+  // over that, the returning-like bonus went with it, and the quest the
+  // user had just asked for more of fell off the day. Taking the last
+  // entry per quest keeps today's answer where today gave one.
   feedback: Object.fromEntries(
-    Object.entries(live.feedback).filter(
+    [...Object.entries(morning.feedback), ...Object.entries(live.feedback)].filter(
       ([, reaction]) => reaction === 'less' || reaction === 'liked',
     ),
   ),

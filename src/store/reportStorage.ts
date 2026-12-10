@@ -58,8 +58,18 @@ function write(reports: DailyReport[]): void {
   }
 }
 
-/** Stored JSON is untrusted: an older build may have written another shape. */
-function isReport(value: unknown): value is DailyReport {
+/**
+ * Stored JSON is untrusted: an older build may have written another shape.
+ *
+ * `outOf` and a quest's `ofTheDay` arrived in phase 12 with the day that is
+ * worth ten, and a report without them cannot answer what its day asked
+ * for. Kept, such a report read as a day that asked for nothing, which
+ * quietly shrank the week's denominator and the board with it — the number
+ * was wrong and nothing on screen could have told the user why. The bets'
+ * validator drops a phase 11 bet for the same reason: a record that cannot
+ * answer the question is worse than no record.
+ */
+export function isReport(value: unknown): value is DailyReport {
   if (typeof value !== 'object' || value === null) return false
   const v = value as Partial<DailyReport>
   return (
@@ -67,10 +77,18 @@ function isReport(value: unknown): value is DailyReport {
     typeof v.filedAt === 'number' &&
     typeof v.predictability === 'number' &&
     typeof v.points === 'number' &&
+    typeof v.outOf === 'number' &&
     typeof v.defied === 'number' &&
     typeof v.total === 'number' &&
     Array.isArray(v.predictions) &&
     Array.isArray(v.quests) &&
+    v.quests.every(
+      (quest) =>
+        typeof quest === 'object' &&
+        quest !== null &&
+        typeof (quest as { ofTheDay?: unknown }).ofTheDay === 'boolean' &&
+        typeof (quest as { worth?: unknown }).worth === 'number',
+    ) &&
     Array.isArray(v.categories)
   )
 }

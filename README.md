@@ -146,7 +146,7 @@ compute.
 ## The checks
 
 `npm run check` runs thirty-two checks over the services: a little over
-twenty-seven thousand properties, with no test framework. Each one states something
+twenty-eight thousand properties, with no test framework. Each one states something
 the app is supposed to be true of and walks the real sample data looking for a
 case where it is not — including properties about the data itself, because a
 feature nothing in the sample data can trigger is indistinguishable from a

@@ -1117,12 +1117,89 @@ a prediction, why a friend is priced where they are — were left alone
 entirely. They run 14 to 19 words each and they are the content, not the
 packaging.
 
+## The audit before hand-in
+
+A sweep over everything the twelve phases built, asked for in the user's
+words as: check every function, find the gaps, make a lot of combinations.
+It ran as a throwaway harness bundled the way the checks are — twenty-four
+generated profiles crossed with sixty days each, every reaction on every
+quest of every day, forty-day worn states, four clock hours, 560 report
+cards, 560 week cards, 560 boards, every crew member forecast against every
+quest. Three things came back, and all three were real.
+
+### "More like this" could take a quest off the day
+
+The worst of them, because the screen said so in those words: *"Say no
+once" — more like this, so it is off today.*
+
+`selectionState` is what keeps the day still while the user reads it. It
+read today's reactions and nothing else, filtering them to the two that
+mean "not this one". That filter did not merely ignore a 'more' — it
+**erased what the quest had been standing on**. A like that has come round
+is on the day because it is still marked `liked`; pressing "more like this"
+wrote `more` over that, `isReturningLike` went false, the 0.3 return bonus
+went with it, and the quest the user had just asked for more of fell off
+the day. `skipped` and `done` did the same.
+
+It is the morning's standing first now, with today's answers on top, and
+only the two removing reactions from either. Over twelve hundred lived days
+the five reachable (reaction, outcome) pairs are now exactly the five the
+screen has sentences for. Reverting the fix breaks a hundred and eighty
+properties.
+
+### A day is filed once, and the day goes on
+
+The report is the day written down at the moment the button was pressed.
+Finish a quest afterwards and those points reached the Quests card and
+nowhere else: the week read the snapshot, so the card said "4 so far"
+directly above a week that did not have the four in it, and at midnight
+they were gone for good.
+
+Two halves to the fix. `weekPointsFrom` reads **today live whether or not
+it has been filed** — a past day is the filed figure, because a past day
+cannot move. And the provider brings the record up to date when the day
+moves under it, which is not a second filing: the store is keyed by day and
+replaces, so there is still one report per day.
+
+### A report is read the way it was written
+
+`pointsIn` and `worthIn` re-added the report's quest list instead of
+reading its own `points` and `outOf`. That is the same arithmetic
+`collectReport` does when it writes them, right up until a stored report
+says one thing in its headline and another in its list — and then the week
+quietly believed the list. A filed day reading "6 of 10" with an empty
+quest list counted as nothing at all: the week shrank, the board row with
+it, and nothing on screen could have told the user why.
+
+The headline is the record now. The validator was tightened in the same
+pass: `outOf`, and a quest's `ofTheDay` and `worth`, arrived in phase 12,
+and a report written before them cannot answer what its day asked for, so
+it is dropped rather than counted as a day worth nothing. The bets'
+validator drops a phase 11 bet for exactly this reason.
+
+### What the sweep did not find
+
+Worth writing down, because a sweep that only lists what broke reads as if
+everything else was untested. Across those combinations: every day's quests
+summed to ten or to the documented best effort and never over it; no quest
+appeared twice in a day; every profile on every day got three predictions
+with a reason, a confidence in range and signals summing to one; no card,
+report, board row or forecast came back with an undefined, an empty string
+or a NaN; the user's email and the text of a written note never reached a
+stored report or a shareable card; every bet paid its quest's worth both
+ways and was only ever asked inside the 35–65% band; every crew week came
+back inside nought to seventy with uncounted days paying nothing. The
+browser pass walked the entry flow on a scratch profile, the photo reviewer
+accepting and refusing — including the same shot twice, which it catches by
+hash — the wild card from live to won to spent, the day off taking the bet
+and the suggestions with it, and all four tabs at 320px in both themes.
+
 ## The checks
 
 `npm run check` bundles `checks/run.ts` with esbuild and runs it on node. No
 test framework: each file states properties about the services out loud and
 the harness counts them, so the output reads as an argument rather than as a
-list of green ticks. Thirty-two checks, a little over twenty-seven thousand
+list of green ticks. Thirty-two checks, a little over twenty-eight thousand
 properties. The bundle is ESM rather than CJS so a check file can use
 top-level await: `PhotoReviewer.review` is async, and a suite that could only
 reach synchronous services would quietly stop covering it the day a real

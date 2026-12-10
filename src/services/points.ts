@@ -47,17 +47,20 @@ export type PointsWeek = {
   of: number
 }
 
-/** What a filed day paid: the day's own quests that were finished. */
-export const pointsIn = (report: DailyReport): number =>
-  report.quests
-    .filter((quest) => quest.ofTheDay && quest.reaction === 'done')
-    .reduce((sum, quest) => sum + quest.worth, 0)
+/**
+ * What a filed day paid, and what it was worth.
+ *
+ * The report's own two numbers, not a second sum over its quest list. They
+ * were being recomputed from `quests`, which is the same arithmetic
+ * `collectReport` does when it writes them — right up until a report says
+ * one thing in its headline and another in its list, and then the week
+ * quietly believed the list. A report that cannot be read the way it was
+ * written is dropped by the validator; one that is kept is read as it
+ * stands.
+ */
+export const pointsIn = (report: DailyReport): number => report.points
 
-/** What a filed day was worth in full. */
-export const worthIn = (report: DailyReport): number =>
-  report.quests
-    .filter((quest) => quest.ofTheDay)
-    .reduce((sum, quest) => sum + quest.worth, 0)
+export const worthIn = (report: DailyReport): number => report.outOf
 
 /** What today has paid so far, from the live list. */
 export const pointsSoFar = (
@@ -90,10 +93,16 @@ export function weekPointsFrom(
     const day = dayKey(at)
     const label = INITIALS[days.length] ?? ''
     const report = filed.get(day)
-    if (report) {
-      days.push({ day, label, got: pointsIn(report), of: worthIn(report), live: false })
-    } else if (day === today && live) {
+    // Today first, and today is live whether or not it has been filed.
+    // The report is the day written down at the moment the user pressed
+    // the button, and the day goes on: finishing a quest afterwards left
+    // the Quests card saying "4 so far" directly above a week that did
+    // not have those four in it. A past day is the filed figure, because
+    // a past day cannot move.
+    if (day === today && live) {
       days.push({ day, label, got: live.got, of: live.of, live: true })
+    } else if (report) {
+      days.push({ day, label, got: pointsIn(report), of: worthIn(report), live: false })
     } else {
       // A day nobody filed paid nothing and still asked for ten. Leaving it
       // out of the week would make the number say more about how often

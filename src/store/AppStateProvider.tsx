@@ -586,24 +586,45 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [checkInComplete, predictions, checkIn, proof],
   )
 
+  /** The day as it stands, ready to be written down. */
+  const dayReport = useCallback(
+    () =>
+      score
+        ? collectReport({
+            today,
+            score,
+            predictions,
+            proof,
+            followUps,
+            dayQuests,
+            doneToday,
+            questFeedback: recommender.feedback,
+            sharedQuests,
+            ...(profile?.guess ? { guess: profile.guess } : {}),
+          })
+        : null,
+    [
+      score,
+      today,
+      predictions,
+      proof,
+      followUps,
+      dayQuests,
+      doneToday,
+      recommender.feedback,
+      sharedQuests,
+      profile,
+    ],
+  )
+
   /**
    * Files the day. Once only: a second call on a day already filed does
    * nothing, because a report is the day, not a snapshot of this moment.
    */
   const submitReport = useCallback(() => {
     if (!score || todaysReport || sending) return
-    const report = collectReport({
-      today,
-      score,
-      predictions,
-      proof,
-      followUps,
-      dayQuests,
-      doneToday,
-      questFeedback: recommender.feedback,
-      sharedQuests,
-      ...(profile?.guess ? { guess: profile.guess } : {}),
-    })
+    const report = dayReport()
+    if (!report) return
     setSending(true)
     void reportStore.upload(report).then(() => {
       setSending(false)
@@ -611,20 +632,31 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       // what the store actually holds.
       setFiled(reportStore.all())
     })
-  }, [
-    score,
-    todaysReport,
-    sending,
-    today,
-    predictions,
-    proof,
-    followUps,
-    dayQuests,
-    doneToday,
-    recommender.feedback,
-    sharedQuests,
-    profile,
-  ])
+  }, [score, todaysReport, sending, dayReport])
+
+  /**
+   * A day is filed once, and the day goes on.
+   *
+   * Finishing a quest after filing used to leave those points on the Quests
+   * screen and nowhere else: the week read the snapshot, so the card said
+   * "4 so far" directly above a week that did not have the four in it, and
+   * at midnight they were gone for good — the report had been written at
+   * the moment of the button and the day had moved since. `weekPointsFrom`
+   * reads today live now, which settles the screen; this settles the
+   * record, so tomorrow agrees with what the user saw tonight.
+   *
+   * It is not a second filing. `reportStore.upload` is keyed by the day and
+   * replaces, there is still one report per day, and `sending` is left
+   * alone because nothing here is the user pressing anything.
+   */
+  useEffect(() => {
+    if (!todaysReport || sending) return
+    if (todaysReport.points === dayPoints && todaysReport.outOf === dayWorth)
+      return
+    const report = dayReport()
+    if (!report) return
+    void reportStore.upload(report).then(() => setFiled(reportStore.all()))
+  }, [todaysReport, sending, dayPoints, dayWorth, dayReport])
 
   /**
    * The part of a filed report the user is allowed to hold up. Built from

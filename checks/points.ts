@@ -231,3 +231,109 @@ for (let i = 0; i < 60; i += 1) {
     week.got === week.days.reduce((sum, d) => sum + d.got, 0),
   )
 }
+
+/*
+ * A day is filed once, and the day goes on.
+ *
+ * The report is the day written down at the moment the button was pressed.
+ * Finishing a quest afterwards used to leave those points on the Quests
+ * screen and nowhere else: the week read the snapshot, so the card said
+ * "4 so far" directly above a week that did not have the four in it. Today
+ * is read live whether or not it has been filed; a past day is the filed
+ * figure, because a past day cannot move.
+ */
+for (let i = 0; i < 28; i += 1) {
+  const now = new Date(2026, 11, 7 + i, 21, 30)
+  const today = dayStamp(now)
+  const past = filedWith(60, [4, 6, 8])
+
+  // Today, filed with nothing finished, and then two quests finished.
+  const filedEmpty: DailyReport = {
+    ...filedWith(60, [0])[0]!,
+    day: today,
+    points: 0,
+    outOf: DAY_WORTH,
+  }
+  const reports = [...past, filedEmpty]
+
+  const stale = weekPointsFrom(reports, now)
+  const live = weekPointsFrom(reports, now, { got: 6, of: DAY_WORTH })
+  const todayRow = live.days.find((day) => day.day === today)!
+
+  assert(
+    `${today}: a filed today still reads live`,
+    todayRow.got === 6 && todayRow.of === DAY_WORTH,
+    `${todayRow.got} of ${todayRow.of}`,
+  )
+  assert(`${today}: and says so`, todayRow.live === true)
+  assert(
+    `${today}: the week carries what the screen shows`,
+    live.got === stale.got + 6,
+    `${live.got} against ${stale.got}`,
+  )
+
+  // A past day is the record, whatever is handed in as live.
+  const yesterday = live.days.find((day) => day.day === dayStamp(new Date(2026, 11, 6 + i)))
+  if (yesterday && yesterday.day !== today)
+    assert(
+      `${yesterday.day}: a past day is not moved by today's live figure`,
+      yesterday.live === false,
+    )
+}
+
+/*
+ * A report is read the way it was written.
+ *
+ * `points` and `outOf` are the report's own two numbers, and its quest list
+ * is the working behind them. The week used to re-add the list and ignore
+ * the headline, so a report whose two halves disagreed was believed on the
+ * half nobody wrote down on purpose — a filed day saying "6 of 10" with an
+ * empty list read as nothing at all, and the week shrank with no way for
+ * the user to see why. These two hold the halves together from both ends:
+ * what `collectReport` writes, and what the week reads back.
+ */
+for (let i = 0; i < 30; i += 1) {
+  const today = new Date(2026, 7, 1 + i, 20)
+  const day = dayFor(morning, today)
+  const done = day.filter((_, n) => n % 2 === 0).map((entry) => entry.quest)
+
+  const report = collectReport({
+    today,
+    score: {
+      total: 0, defied: 0, hit: 0, predictability: 50,
+      verdict: 'Half a stranger.', blurb: 'y', lines: [],
+    },
+    predictions: [],
+    proof: {},
+    followUps: {},
+    dayQuests: day,
+    doneToday: done,
+    questFeedback: Object.fromEntries(done.map((quest) => [quest.id, 'done' as const])),
+    sharedQuests: {},
+  })
+
+  assert(
+    `${dayStamp(today)}: the headline is the list added up`,
+    report.points ===
+      report.quests
+        .filter((quest) => quest.ofTheDay && quest.reaction === 'done')
+        .reduce((sum, quest) => sum + quest.worth, 0),
+    `${report.points} against its own quests`,
+  )
+  assert(
+    `${dayStamp(today)}: and so is what it asked for`,
+    report.outOf === worthOf(day),
+    `${report.outOf} against ${worthOf(day)}`,
+  )
+  assert(
+    `${dayStamp(today)}: the week reads the headline back`,
+    pointsIn(report) === report.points && worthIn(report) === report.outOf,
+  )
+
+  // The half nobody writes on purpose cannot outvote the half they do.
+  const liar = { ...report, quests: [] }
+  assert(
+    `${dayStamp(today)}: an empty list does not erase what the day paid`,
+    pointsIn(liar) === report.points && worthIn(liar) === report.outOf,
+  )
+}

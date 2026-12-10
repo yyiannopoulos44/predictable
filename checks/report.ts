@@ -7,7 +7,7 @@ import { questRecommender } from '../src/services/recommenderService'
 import { questsForDay } from '../src/services/dayQuests'
 import { pruneHiddenAnswers } from '../src/services/profileBuilder'
 
-const { ok, fail } = checks('report')
+const { ok, fail, assert } = checks('report')
 
 const profile: UserProfile = {
   identity: { name: 'Nikos Pappas', email: 'n@e.gr', age: 22, gender: 'male' },
@@ -205,3 +205,45 @@ const again = collectReport({
 })
 if (again.day === report.day) ok('the same day stamps the same, so the store replaces rather than piles up')
 else fail('two collections of one day disagree on the day')
+
+/*
+ * What comes back out of storage.
+ *
+ * `outOf` and a quest's `ofTheDay` arrived in phase 12 with the day that is
+ * worth ten. A report written before them cannot answer what its day asked
+ * for, and the validator used to keep it: `worthIn` then read it as a day
+ * that asked for nothing, which quietly shrank the week's denominator and
+ * the board with it. The bets' validator drops a phase 11 bet for the same
+ * reason — a record that cannot answer the question is worse than none.
+ */
+import { isReport } from '../src/store/reportStorage'
+
+const whole = {
+  day: '2026-12-10',
+  filedAt: 1,
+  predictability: 60,
+  points: 4,
+  outOf: 10,
+  defied: 1,
+  total: 3,
+  predictions: [],
+  quests: [
+    { id: 'q', title: 'q', category: 'food', worth: 4, ofTheDay: true, shared: false },
+  ],
+  categories: [],
+}
+
+assert('a whole report comes back', isReport(whole))
+assert('one with no outOf is dropped', !isReport({ ...whole, outOf: undefined }))
+assert(
+  'one whose quests predate the day is dropped',
+  !isReport({ ...whole, quests: [{ id: 'q', title: 'q', category: 'food', shared: false }] }),
+)
+assert(
+  'and one whose quests carry no worth',
+  !isReport({ ...whole, quests: [{ id: 'q', title: 'q', category: 'food', ofTheDay: true, shared: false }] }),
+)
+assert('a quest list may still be empty', isReport({ ...whole, quests: [] }))
+for (const missing of ['day', 'filedAt', 'predictability', 'points', 'defied', 'total'])
+  assert(`one with no ${missing} is dropped`, !isReport({ ...whole, [missing]: undefined }))
+assert('and anything that is not an object', !isReport('a report') && !isReport(null))

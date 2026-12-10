@@ -1,6 +1,6 @@
 import { checks } from './harness'
 import { CATEGORIES, QUESTS } from '../src/data'
-import type { UserProfile } from '../src/data'
+import type { QuestFeedback, UserProfile } from '../src/data'
 import { makeRandom, shuffle } from '../src/services/random'
 import { questRecommender } from '../src/services/recommenderService'
 import { predictionEngine } from '../src/services/predictionService'
@@ -397,5 +397,61 @@ for (let i = 0; i < 40; i += 1) {
     assert(`${date.toDateString()} still pays ten after the fall`, worthOf(after) === DAY_WORTH)
   } else {
     assert(`${date.toDateString()} pays what it can when nothing fits`, worthOf(after) <= DAY_WORTH)
+  }
+}
+
+/*
+ * A reaction that is not "not this one" never moves the day — including on
+ * a quest whose like has come round.
+ *
+ * This one is here because it was false. `selectionState` read today's
+ * reactions and nothing else, so pressing "more like this" on a returning
+ * like wrote 'more' over the 'liked' the quest was standing on, the
+ * returning-like bonus went with it, and the quest the user had just asked
+ * for more of fell off the day. The screen then said so, in those words:
+ * "more like this, so it is off today". Over twelve hundred lived days it
+ * happened thirty-four times, with 'skipped' and 'done' doing the same.
+ *
+ * The property holds the rule rather than the symptom: of the five
+ * reactions, exactly two may take a quest off the day.
+ */
+const REMOVES: QuestFeedback[] = ['less', 'liked']
+const ALL_FEEDBACK: QuestFeedback[] = ['more', 'less', 'skipped', 'liked', 'done']
+
+for (let i = 0; i < 24; i += 1) {
+  const date = new Date(2026, 5, 1 + i)
+  const person = profileFor(i % 2 ? { chronotype: 'night' } : {})
+  let worn = questRecommender.initialState(person)
+
+  // Wear the state in: a fortnight of likes, so some of them have come
+  // round by the time the reactions below are given.
+  const seedDay = new Date(2026, 4, 1 + i)
+  for (const quest of QUESTS.slice(i % 7, (i % 7) + 9)) {
+    worn = questRecommender.applyFeedback(worn, quest.id, 'liked', seedDay.getTime())
+  }
+
+  const morning = worn
+  const day = questsForDay(rankOn(selectionState(morning, worn), person, date), date)
+
+  for (const row of day) {
+    for (const feedback of ALL_FEEDBACK) {
+      const after = questsForDay(
+        rankOn(
+          selectionState(
+            morning,
+            questRecommender.applyFeedback(worn, row.quest.id, feedback, date.getTime()),
+          ),
+          person,
+          date,
+        ),
+        date,
+      )
+      const stillOn = after.some((entry) => entry.quest.id === row.quest.id)
+      assert(
+        `“${row.quest.title}” + ${feedback} ${REMOVES.includes(feedback) ? 'leaves' : 'holds'} the day`,
+        stillOn === !REMOVES.includes(feedback),
+        `${date.toDateString()}: ${feedback} left it ${stillOn ? 'on' : 'off'}`,
+      )
+    }
   }
 }
