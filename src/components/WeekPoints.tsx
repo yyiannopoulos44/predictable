@@ -104,12 +104,15 @@ export function WeekPoints({ quests, bets }: Props) {
         </p>
       )}
 
+      {/* The ten-a-day rule, stated once in the app and here, because this
+          is the card that adds the week up. Quests used to print it again
+          under its own total, where the badges already showed it. The line
+          about predictability being a different number went with it: this
+          screen labels one card "Points this week" and the figure at the
+          top "predictable, all time", and Results explains the pair. */}
       <p className="mt-3 border-t border-border pt-3 text-[12px] leading-relaxed text-muted">
-        Every day pays ten between its quests, however many of them there are,
-        so a full week is seventy. A bet is the one thing that can take you
-        past that or below nothing: it pays what the quest pays your friend,
-        and costs the same if you read them wrong. How predictable you are is
-        a different number and nothing here can touch it.
+        Ten a day from the quests, seventy a week. Only a bet can push you
+        past that, or below nothing.
       </p>
     </Card>
   )

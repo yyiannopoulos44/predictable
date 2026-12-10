@@ -35,7 +35,7 @@ function HistoryChart() {
       <div className="flex items-baseline justify-between">
         <h2 className="text-[13px] font-semibold">How predictable you were</h2>
         <span className="text-[11px] text-muted tabular-nums">
-          avg {average}% predictable
+          avg {average}%
         </span>
       </div>
 
@@ -126,7 +126,7 @@ export function You({
           daysBought > 0
             ? ` and the ${daysBought === 1 ? 'day' : `${daysBought} days`} a wild card bought`
             : ''
-        }, never the sample fortnight below.`
+        }.`
 
   return (
     <div className="flex min-h-full flex-col gap-4 px-5 pt-5 pb-8">
@@ -169,7 +169,7 @@ export function You({
           </span>
           <span className="text-[12px] leading-snug text-muted">
             {lifetime.days === 0
-              ? 'No days filed yet. This is your figure for all the time you use the app, and it starts tonight.'
+              ? 'Nothing filed yet. This counts every day you use the app, starting tonight.'
               : `predictable, all time — over the ${lifetime.days} ${
                   lifetime.days === 1 ? 'day' : 'days'
                 } you have filed`}
@@ -210,8 +210,8 @@ export function You({
               ))}
           </ul>
           <p className="mt-2.5 border-t border-border pt-2.5 text-[12px] leading-relaxed text-muted">
-            One challenge a week, and each one you finish buys a day with no
-            quests. Spend them from the Quests screen.
+            One challenge a week. Each one you finish buys a day off, spent
+            from the Quests screen.
           </p>
         </Card>
       )}
@@ -258,8 +258,8 @@ export function You({
               the user work it out from two cards that do not mention each
               other. */}
           {lifetime.days === 0
-            ? 'The figure at the top of this screen counts every day you file.'
-            : 'The figure at the top of this screen is the other one: every day you have filed, with no window on it.'}
+            ? 'The figure at the top counts every day you file.'
+            : 'The figure at the top is the other one: every day you have filed, with no window on it.'}
         </p>
       </Card>
 
@@ -291,7 +291,7 @@ export function You({
           Badges
         </h2>
         <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-          For range and for nerve. None of them are for turning up every day.
+          For range and nerve, never for turning up.
         </p>
         <ul className="mt-2 space-y-2">
           {achievements.map(({ achievement, earned, progress }) => (
@@ -359,12 +359,12 @@ export function You({
           What you go for
         </h2>
         <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-          Shifts every time you react to a side quest.{' '}
+          Shifts every time you react to a quest.{' '}
           {reportDays === 0
             ? 'Once you file a day, it carries over to the next one.'
             : reportDays === 1
               ? 'One filed day is in these numbers too.'
-              : `${reportDays} filed days are in these numbers too.`}
+              : `${reportDays} filed days are in here too.`}
         </p>
         <Card className="mt-2">
           <ul className="space-y-2.5">
@@ -436,7 +436,7 @@ export function You({
             label="Share finished quests automatically"
             hint={
               shareByDefault
-                ? 'A finished quest goes to your crew as soon as you add the photo. You can still turn any single one off.'
+                ? 'A finished quest goes to your crew with the photo. You can still turn one off.'
                 : 'Off. Each finished quest stays private until you share it yourself.'
             }
           />
@@ -447,8 +447,8 @@ export function You({
               label="Show your days in a row"
               hint={
                 shareStreak
-                  ? 'Your crew see the number beside your name, the way you see theirs. A broken run shows too — that is the honest half of it.'
-                  : 'Off. Your crew see what you post, and not how long you have kept it up.'
+                  ? 'Your crew see it beside your name, the way you see theirs. A broken run shows too.'
+                  : 'Off. Your crew see what you post, not how long you have kept it up.'
               }
             />
           </div>

@@ -96,17 +96,18 @@ export function Leaderboard({ rows }: Props) {
         ))}
       </ol>
 
+      {/* This was eighty-five words, four facts deep. Two of them are drawn
+          rather than written: "Points this week" sits in gold over the
+          column, which says what the order is, and the percentage under each
+          name is small and grey, which says it is not. What is left is the
+          ceiling, the one row that can break it, and the run. */}
       <p className="mt-2.5 border-t border-border pt-2.5 text-[12px] leading-relaxed text-muted">
-        The number is what this week came to. Every day is worth ten to
-        everybody, however many quests it takes, so a full week is seventy —
-        and your own row carries your bets on top of that, which is why it is
-        the only one that can go past seventy or below nothing. Beside each
-        name is how predictable the model finds them: the other number about
-        the same week, and not the one this is sorted on.
+        Ten a day for everybody, seventy a full week. Only your row carries
+        bets, so only it can pass seventy or fall below nothing.
         {longest &&
           (longest.rank === 1
-            ? ` The longest run here happens to be at the top, which the order had nothing to do with: a run counts for nothing in it.`
-            : ` A run counts for nothing in the order either — the longest one here is ${ordinal(longest.rank)} on the board.`)}
+            ? ` The longest run here is top, which the order had nothing to do with.`
+            : ` A run counts for nothing in the order — the longest one here is ${ordinal(longest.rank)}.`)}
       </p>
     </section>
   )
