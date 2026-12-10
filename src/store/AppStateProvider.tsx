@@ -663,20 +663,27 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   )
 
   /**
-   * The crew ranked by how badly the model reads them. Built here, because
-   * screens do not compute — and because the user's own number has to come
-   * off the filed days rather than the sample fortnight, which is a rule
-   * worth having in one place.
+   * The crew ranked by the points they took off this week. Built here,
+   * because screens do not compute — and because the user's own numbers
+   * have to come off the days they actually filed rather than the sample
+   * fortnight, which is a rule worth having in one place.
    */
   const board = useMemo<BoardRow[]>(
     () =>
-      leaderboard(profileService.crew(), filed, {
-        name: profileService.summary(profile).name,
-        initials: profileService.summary(profile).initials,
-        streak: streak.days,
-        showsStreak: shareStreak,
-      }),
-    [filed, profile, shareStreak, streak.days],
+      leaderboard(
+        profileService.crew(),
+        filed,
+        {
+          name: profileService.summary(profile).name,
+          initials: profileService.summary(profile).initials,
+          streak: streak.days,
+          showsStreak: shareStreak,
+          points: pointsWeek.got,
+          outOf: pointsWeek.of,
+        },
+        today,
+      ),
+    [filed, pointsWeek, profile, shareStreak, streak.days, today],
   )
 
   const toggleQuestShare = useCallback(

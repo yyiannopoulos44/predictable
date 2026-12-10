@@ -44,33 +44,17 @@ export function dayShapes(total: number = DAY_WORTH): number[][] {
 
 const SHAPES = dayShapes()
 
-/**
- * Plain score order, ties by id.
- *
- * `rank` hands back its first three places reshuffled to span categories,
- * which is right for a list somebody scrolls and wrong as the ground the
- * day is built on: that reshuffle moves when the list's membership moves,
- * so a quest leaving changed the order of places it had nothing to do
- * with. The day spans categories itself, a place at a time, and so wants
- * the order underneath — which only moves when a score does.
- */
-const byScore = (ranked: RankedQuest[]): RankedQuest[] =>
-  [...ranked].sort(
-    (a, b) => b.score - a.score || a.quest.id.localeCompare(b.quest.id),
-  )
-
-/** How many quests of each worth the ranking still has to offer. */
-function stock(ranked: RankedQuest[]): Map<number, number> {
+/** How many quests of each worth a list still has to offer. */
+function stock(quests: Quest[]): Map<number, number> {
   const counts = new Map<number, number>()
-  for (const { quest } of ranked) {
+  for (const quest of quests) {
     counts.set(quest.worth, (counts.get(quest.worth) ?? 0) + 1)
   }
   return counts
 }
 
-/** Can this list cover that shape, one quest per place? */
-export function canFill(ranked: RankedQuest[], shape: number[]): boolean {
-  const left = stock(ranked)
+const fits = (quests: Quest[], shape: number[]): boolean => {
+  const left = stock(quests)
   for (const part of shape) {
     const have = left.get(part) ?? 0
     if (have === 0) return false
@@ -79,35 +63,40 @@ export function canFill(ranked: RankedQuest[], shape: number[]): boolean {
   return true
 }
 
+/** Can this list cover that shape, one quest per place? */
+export const canFill = (ranked: { quest: Quest }[], shape: number[]): boolean =>
+  fits(
+    ranked.map((entry) => entry.quest),
+    shape,
+  )
+
 /**
- * Fill a shape from the ranking, dearest place first.
+ * Fill a shape from an ordered pool, dearest place first.
  *
  * Dearest first because the hard end of the pool is the thin end: seven
  * quests in the whole pool are worth five and sixteen are worth two, so
  * whichever place picks last should be the one with most left to pick from.
- * Inside a place the ranking decides, except that a category already on
+ * Inside a place the order decides, except that a category already on
  * the day steps aside if anything else can take the place — three sleep
  * quests is a correct ranking and a useless day, which is the rule the
  * ranked list's own head has followed since phase 3.
  */
-function fill(ranked: RankedQuest[], shape: number[]): RankedQuest[] {
-  const order = byScore(ranked)
+function fill(order: Quest[], shape: number[]): Quest[] {
   const left = [...order]
-  const picked: RankedQuest[] = []
+  const picked: Quest[] = []
   const used = new Set<string>()
 
   for (const part of [...shape].sort((a, b) => b - a)) {
-    const here = left.filter((r) => r.quest.worth === part)
+    const here = left.filter((quest) => quest.worth === part)
     if (here.length === 0) continue
-    const chosen =
-      here.find((r) => !used.has(r.quest.category)) ?? here[0]
+    const chosen = here.find((quest) => !used.has(quest.category)) ?? here[0]
     picked.push(chosen)
-    used.add(chosen.quest.category)
+    used.add(chosen.category)
     left.splice(left.indexOf(chosen), 1)
   }
 
-  // Back into score order: the shape decided what each place pays, not
-  // which quest the user should see first.
+  // Back into the pool's own order: the shape decided what each place pays,
+  // not which quest the user should see first.
   return picked.sort((a, b) => order.indexOf(a) - order.indexOf(b))
 }
 
@@ -117,34 +106,63 @@ function fill(ranked: RankedQuest[], shape: number[]): RankedQuest[] {
  * still fits under ten. The day then pays less than ten and says so on
  * screen, which is the honest end of a list this short.
  */
-function bestEffort(ranked: RankedQuest[]): RankedQuest[] {
-  const picked: RankedQuest[] = []
+function bestEffort(order: Quest[]): Quest[] {
+  const picked: Quest[] = []
   let total = 0
-  for (const entry of byScore(ranked)) {
-    if (total + entry.quest.worth > DAY_WORTH) continue
-    picked.push(entry)
-    total += entry.quest.worth
+  for (const quest of order) {
+    if (total + quest.worth > DAY_WORTH) continue
+    picked.push(quest)
+    total += quest.worth
   }
   return picked
 }
 
 /**
- * The quests the day is made of. Their worths add up to ten whenever the
- * pool can manage it.
+ * A day built out of an ordered pool: the shape belongs to the date, the
+ * quests to whatever order was handed in.
  *
  * The shape is drawn from a seeded order over all seven rather than by
  * index into the ones that happen to fit, so turning a quest down moves the
  * day to the next shape in the same order instead of to an unrelated one —
  * the lesson phase 9 learned about the group challenge and phase 11 learned
  * again about the bet.
+ *
+ * It takes the day as a stamp rather than a `Date` because the crew's days
+ * are built from stamps the week hands out, and two ways of saying which
+ * day it is would eventually disagree about one.
+ */
+export function dayFrom(order: Quest[], day: string): Quest[] {
+  const shapes = shuffle(SHAPES, makeRandom(`day-${day}`))
+  const shape = shapes.find((candidate) => fits(order, candidate))
+  return shape ? fill(order, shape) : bestEffort(order)
+}
+
+/**
+ * The quests the day is made of, in the ranking's own order. Their worths
+ * add up to ten whenever the pool can manage it.
+ *
+ * The order handed to `dayFrom` is plain score order, ties by id. `rank`
+ * hands back its first three places reshuffled to span categories, which is
+ * right for a list somebody scrolls and wrong as the ground the day is built
+ * on: that reshuffle moves when the list's membership moves, so a quest
+ * leaving changed the order of places it had nothing to do with. The day
+ * spans categories itself, a place at a time, and so wants the order
+ * underneath — which only moves when a score does.
  */
 export function questsForDay(
   ranked: RankedQuest[],
   today: Date,
 ): RankedQuest[] {
-  const order = shuffle(SHAPES, makeRandom(`day-${dayKey(today)}`))
-  const shape = order.find((candidate) => canFill(ranked, candidate))
-  return shape ? fill(ranked, shape) : bestEffort(ranked)
+  const order = [...ranked].sort(
+    (a, b) => b.score - a.score || a.quest.id.localeCompare(b.quest.id),
+  )
+  const chosen = new Set(
+    dayFrom(
+      order.map((entry) => entry.quest),
+      dayKey(today),
+    ).map((quest) => quest.id),
+  )
+  return order.filter((entry) => chosen.has(entry.quest.id))
 }
 
 /**

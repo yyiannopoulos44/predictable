@@ -150,6 +150,8 @@ export type {
 export { accountedFor, streakFrom } from './streak'
 export { leaderboard, myPredictability } from './leaderboard'
 export type { BoardRow, BoardSelf } from './leaderboard'
+export { crewDayQuests, crewDidOn, crewPointsOn, crewWeek } from './crewWeek'
+export type { CrewDay, CrewWeek } from './crewWeek'
 export { challengeDone, crewChallengeFor, nameList } from './crewChallenge'
 export type { CrewChallenge, CrewReading } from './crewChallenge'
 export {

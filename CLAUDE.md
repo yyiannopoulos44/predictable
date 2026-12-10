@@ -667,11 +667,20 @@ added to one is a line that has to be added identically to the other.
   defensible is which number it ranks.
 - **Less predictable is higher.** You climb it with a day the model did not
   see coming — not by turning up, not by finishing the most quests, not by
-  posting the most photographs.
+  posting the most photographs. *Reversed in phase 12 by the user's
+  decision: the board ranks the week's points and prints the predictability
+  beside them. What this rule was protecting — that a board is only as
+  defensible as the number it ranks — is why the points had to be given a
+  ceiling first, and is written up there rather than deleted.*
 - **The streak is printed and never sorted on.** That is the one thing
   keeping this from becoming an attendance chart, and the sample crew is
   arranged so it reads without explanation: Thanasis has no run and is top;
   Nefeli has thirty-one days, the longest on the screen, and is bottom.
+  *Phase 12 took the sentence off the screen rather than rewriting it. The
+  order is the points now, so where the longest run lands is the order's
+  business and not the data's, and the board works it out — "the longest
+  one here is 3rd on the board" — instead of printing a claim that was true
+  of a sort it no longer uses.*
   Nefeli used to hide that number, and the person who most needed reading
   against her own run was the one whose run was not on the board, so she
   shows it now. Despina still hides hers, so the hidden case stays in the
@@ -679,14 +688,22 @@ added to one is a line that has to be added identically to the other.
 - **Predictability has no switch, unlike the streak.** A score people can
   hide is not a ranking. The board says so, and says which way round it runs,
   rather than leaving somebody at the bottom to work out that they are
-  winning.
+  winning. *It is not the ranking after phase 12 and still has no switch: it
+  is now the one number on the board that cannot be turned off and is not
+  sorted on, which is the honest place for a number that is about the model
+  rather than about the person.*
 - **The user's own figure is the days they filed**, never the sample
-  fortnight the You screen charts. That history is stored as offsets from
+  fortnight the You screen charts. *Still true of the predictability printed
+  beside their name; their points are this week's, counted live.* That
+  history is stored as offsets from
   today so it cannot go stale, which also means it cannot change, and a
   position on a board that cannot move is not a position — the same trap the
   streak fell into in phase 8. Until a day is filed the user sits at the
   bottom unranked, with "No days filed yet" rather than a zero, which up
-  there would read as the best score on the board.
+  there would read as the best score on the board. *The unranked case went
+  with the phase 12 reversal: zero points reads as what it is — a week in
+  which nothing was finished — so everybody has a place from Monday
+  morning, and what is missing for a new user is the predictability.*
 - **Ties fall out alphabetically**, so the board never wobbles between
   renders. The same discipline the ranking has followed since phase 3.
 

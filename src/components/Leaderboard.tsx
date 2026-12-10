@@ -4,26 +4,39 @@ import type { BoardRow } from '../services'
 
 type Props = { rows: BoardRow[] }
 
+/** 1st, 2nd, 3rd, 4th — including the teens, which break the pattern. */
+const ordinal = (n: number) => {
+  const tail = n % 100
+  if (tail >= 11 && tail <= 13) return `${n}th`
+  return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
+}
+
 const streakLabel = (name: string, days: number) =>
   days === 0
     ? `${name}'s run has broken.`
     : `${name} has turned up ${days} days in a row.`
 
 /**
- * Where the crew stand, least predictable first.
+ * Where the crew stand, most points this week first.
  *
  * This is a league table, and the app spent seven phases refusing to draw
- * one. What makes it worth drawing is the direction: you climb it by being
- * hard to read, which is the thing the whole app is about, rather than by
- * turning up most or doing the most quests. The screen says which way round
- * it goes rather than leaving somebody at the bottom to work out that they
- * are winning.
+ * one. What makes it worth drawing is which number it ranks. It ranked
+ * predictability until phase 12 and ranks the week's points now, by the
+ * user's decision: ten a day for everybody, whatever their day holds, so
+ * the climb is doing the things the app puts in front of you rather than
+ * turning up oftenest or posting most.
  *
- * The run is printed and is not part of the order, and the sample data is
- * arranged so that reads at a glance: the longest streak on the board is at
- * the bottom of it.
+ * The run is printed and is not part of the order. The sentence that says
+ * so used to name where the longest one sat, and the board's own order
+ * decided whether that was still true — so the screen works it out rather
+ * than claiming it.
  */
 export function Leaderboard({ rows }: Props) {
+  const shown = rows.filter((row) => row.streak !== null)
+  const longest = shown.length
+    ? shown.reduce((best, row) => ((row.streak ?? 0) > (best.streak ?? 0) ? row : best))
+    : null
+
   return (
     <section className="rounded-2xl border border-border bg-surface p-4">
       <div className="flex items-baseline justify-between gap-3">
@@ -31,7 +44,7 @@ export function Leaderboard({ rows }: Props) {
           Standing
         </h2>
         <p className="text-[11px] font-semibold text-accent-ink">
-          Less predictable is higher
+          Points this week
         </p>
       </div>
 
@@ -45,9 +58,9 @@ export function Leaderboard({ rows }: Props) {
           >
             <span
               className="w-5 shrink-0 text-right text-[13px] font-bold tabular-nums text-muted"
-              aria-label={row.rank === null ? 'Unranked' : `Rank ${row.rank}`}
+              aria-label={`Rank ${row.rank}`}
             >
-              {row.rank ?? '–'}
+              {row.rank}
             </span>
             <Avatar initials={row.initials} mine={row.mine} size="sm" />
 
@@ -55,10 +68,15 @@ export function Leaderboard({ rows }: Props) {
               <p className="truncate text-[13px] leading-snug font-semibold">
                 {row.mine ? 'You' : row.name}
               </p>
+              {/* The other number about the same week, kept small and kept
+                  here: printing it the same size as the points would be two
+                  scores in one row with nothing saying which is the order. */}
               <p className="text-[11px] leading-snug text-muted">
                 {row.predictability === null
-                  ? 'No days filed yet'
-                  : `over ${row.days} ${row.days === 1 ? 'day' : 'days'}`}
+                  ? 'Not read yet — no days filed'
+                  : `${row.predictability} predictable \u00b7 ${row.days} ${
+                      row.days === 1 ? 'day' : 'days'
+                    }`}
               </p>
             </div>
 
@@ -72,18 +90,22 @@ export function Leaderboard({ rows }: Props) {
             )}
 
             <span className="w-10 shrink-0 text-right text-[15px] font-semibold tabular-nums">
-              {row.predictability ?? '—'}
+              {row.points}
             </span>
           </li>
         ))}
       </ol>
 
       <p className="mt-2.5 border-t border-border pt-2.5 text-[12px] leading-relaxed text-muted">
-        The number is predictability: how well the model had the day worked
-        out, averaged over the days behind it. Everybody&rsquo;s is on here.
-        The run beside it is only shown by the people who chose to, and it
-        counts for nothing in the order — the longest run on this board
-        belongs to the person at the bottom of it.
+        The number is what this week&rsquo;s quests paid. Every day is worth
+        ten to everybody, however many quests it takes, so a full week is
+        seventy. Beside each name is how predictable the model finds them —
+        the other number about the same week, and not the one this is sorted
+        on.
+        {longest &&
+          (longest.rank === 1
+            ? ` The longest run here happens to be at the top, which the order had nothing to do with: a run counts for nothing in it.`
+            : ` A run counts for nothing in the order either — the longest one here is ${ordinal(longest.rank)} on the board.`)}
       </p>
     </section>
   )

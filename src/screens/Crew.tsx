@@ -138,8 +138,8 @@ export function Crew() {
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-muted">
           Where you all stand, this week&rsquo;s challenge, and what people
-          chose to show. You climb the board by being hard to read, not by
-          turning up.
+          chose to show. You climb the board with the week&rsquo;s quests —
+          ten a day for everybody, whatever their day holds.
         </p>
       </header>
 
