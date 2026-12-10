@@ -62,16 +62,15 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
       <Explainer
         summary={
           <>
-            Tonight&rsquo;s score is the model&rsquo;s own confidence turned
-            against it. Letting a guess come true counts for what it was sure
-            of; breaking it counts for the rest. Lower is harder to predict.
+            Tonight you mark each guess right or wrong. The surer the model
+            was, the more it costs you to let it be right. Low is good.
           </>
         }
         example={
           <>
             A guess the model is <strong>85% sure</strong> of counts{' '}
             <strong>85</strong> if it happens and <strong>15</strong> if you
-            break it. Your three are averaged into one number.
+            break it. The three are averaged.
           </>
         }
       />
@@ -129,8 +128,8 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
               Check in on today
             </Button>
             <p className="text-center text-[12px] leading-relaxed text-muted">
-              Once a day, in the evening. Mark each one as it happened, or did
-              not — you can change your mind until you see the verdict.
+              Once a day, in the evening. You can change your answers until
+              you see the score.
             </p>
           </>
         )}
@@ -156,8 +155,8 @@ function GuessLine({
     Math.abs(gap) < 8
       ? 'Close enough. You know yourself.'
       : gap > 0
-        ? 'The model thinks it has you more worked out than you do.'
-        : 'You rate yourself as more of a creature of habit than the model does.'
+        ? 'The model thinks it knows you better than you do.'
+        : 'You think you are more predictable than the model does.'
 
   return (
     <section className="rounded-2xl border border-border bg-surface p-4">
@@ -166,10 +165,10 @@ function GuessLine({
       </h2>
       {/* The number is a predictability, and two bare percentages side by
           side do not say so. Everything else on this screen is a confidence,
-          which is a different number about the same day. */}
+          which is a different number about the same day. The two labels
+          under the figures carry the rest of what this used to spell out. */}
       <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-        How predictable you are, 0 to 100 — your figure against the
-        model&rsquo;s for today.
+        How predictable you are, 0 to 100.
       </p>
       <div className="mt-3 flex items-end gap-4">
         <div>

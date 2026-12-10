@@ -103,8 +103,8 @@ export function BetCard({
             A bet lands at {bet.sent}.
           </p>
           <p className="mt-1 text-[12px] leading-relaxed text-muted">
-            One of your crew, one of their quests, worth what it pays them.
-            You will not know which until it arrives.
+            One of your crew, one of their quests. You find out which when it
+            lands.
           </p>
         </>
       ) : (
@@ -123,7 +123,7 @@ export function BetCard({
                 {bet.quest.title}
                 <span className="font-normal text-muted">
                   {' '}
-                  &middot; {bet.worth} on their day
+                  &middot; {bet.worth} points
                 </span>
               </p>
               <p className="mt-1 text-[12px] leading-relaxed text-muted">
@@ -135,11 +135,11 @@ export function BetCard({
           {/* The reading, and why the question is worth asking at all: the
               app only brings one of these when it does not know either. */}
           <p className="mt-3 border-t border-border pt-3 text-[13px] text-muted">
-            The model reads {they} at{' '}
+            The model puts {they} at{' '}
             <span className="font-semibold tabular-nums text-text">
               {chance}%
             </span>{' '}
-            — near enough a coin toss that it has nothing to tell you.
+            — too close to call, which is why it is asking.
           </p>
 
           {/* The reading is foldable, never withheld — the same stance the
@@ -177,14 +177,14 @@ export function BetCard({
           )}
 
           {settled ? (
-            <Outcome mine={mine} result={result} they={they} chance={chance} />
+            <Outcome mine={mine} result={result} />
           ) : mine ? (
             <p className="mt-3 rounded-xl bg-accent-soft px-3 py-2.5 text-[12px] leading-relaxed">
               <span className="font-semibold">
-                You say {they}{' '}
+                You said {they}{' '}
                 {mine.side === 'will' ? 'will' : 'will not'}
               </span>
-              , for {mine.worth} either way. You find out at {bet.resolves}.
+              . {mine.worth} either way, settled at {bet.resolves}.
             </p>
           ) : refusal === null ? (
             picking === null ? (
@@ -201,12 +201,12 @@ export function BetCard({
                     onClick={() => setPicking('wont')}
                   />
                 </div>
-                {/* What it is worth and which way, at the moment of deciding
-                    rather than on another screen. */}
+                {/* The buttons carry the price, so this carries the one
+                    thing they cannot: that the friend is not playing. It
+                    used to repeat the figure under the two buttons that had
+                    just printed it. */}
                 <p className="mt-2 text-[12px] text-muted">
-                  {bet.worth} to your week if you have them right,{' '}
-                  {bet.worth} off it if you do not. It costs {they} nothing
-                  either way: this is your read, not their day.
+                  Either way it costs {they} nothing.
                 </p>
               </>
             ) : (
@@ -245,20 +245,13 @@ export function BetCard({
           crew rather than about any one of them. */}
       <p className="mt-3 border-t border-border pt-2.5 text-[12px] leading-relaxed text-muted">
         {bet.state === 'upcoming' ? (
-          <>
-            Your crew are made up, and what they do is drawn from the
-            model&rsquo;s reading of them &mdash; the only arrangement in which
-            a number like that is true of the thing it describes.
-          </>
+          <>Your crew are invented, and so is what they do.</>
         ) : (
           <>
-            {they} is made up, and what they do today is drawn from that{' '}
-            {chance}% &mdash; the only arrangement in which a number like it is
-            true of the thing it describes.
+            {they} is invented, and what they do is drawn from that {chance}%.
           </>
         )}{' '}
-        Nothing buzzed your phone either: there is no server here to send it
-        from.
+        There is no server here, so nothing really buzzed your phone.
       </p>
 
       {!settled && (
@@ -316,19 +309,14 @@ function SideButton({
 function Outcome({
   mine,
   result,
-  they,
-  chance,
 }: {
   mine: PlacedBet | undefined
   result: BetResult | undefined
-  they: string
-  chance: number
 }) {
   if (!mine || !result)
     return (
       <p className="mt-3 rounded-xl bg-surface-2 px-3 py-2.5 text-[12px] leading-relaxed text-muted">
-        You were not in on this one. The model read {they} at {chance}%, and
-        there are two or three of these a week.
+        You sat this one out. There are two or three a week.
       </p>
     )
 
@@ -346,8 +334,8 @@ function Outcome({
       </span>
       you said {mine.side === 'will' ? 'they would' : 'they would not'}.{' '}
       {result.won
-        ? `That is +${result.net} on your week, and it cost ${they} nothing.`
-        : `That is ${Math.abs(result.net)} off your week.`}
+        ? `+${result.net} on your week.`
+        : `${Math.abs(result.net)} off your week.`}
     </p>
   )
 }
@@ -362,7 +350,7 @@ function Refused({
 }) {
   const line =
     refusal === 'closed'
-      ? `Betting closed at ${closes}. A bet on a day that has already happened is not a bet.`
+      ? `Betting closed at ${closes}.`
       : refusal === 'upcoming'
         ? 'Not yet.'
         : 'Nothing to bet on.'
