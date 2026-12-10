@@ -15,6 +15,13 @@ import type { DayScore, RankedQuest } from './types'
 import { verdictFor } from './predictionService'
 import { dayRange, longDay, longWeekday, shortWeekday } from './story'
 
+/**
+ * A statement with its full stop taken off, so a clause can be joined to it.
+ * Prediction statements are authored as sentences, which left the best break
+ * on the card reading "…two minutes of waking. — it was 95% sure."
+ */
+const sentence = (text: string) => text.replace(/\.\s*$/, '')
+
 /** The local calendar day, which is the one the user lived. */
 export function dayStamp(date: Date): string {
   const month = `${date.getMonth() + 1}`.padStart(2, '0')
@@ -194,7 +201,7 @@ export function reportCard(report: DailyReport, verdict: string): ReportCard {
           : `${report.defied} of its ${report.total} guesses went wrong.`,
     highlights,
     ...(breaks[0]
-      ? { bestBreak: `${breaks[0].statement} — it was ${breaks[0].confidence}% sure.` }
+      ? { bestBreak: `${sentence(breaks[0].statement)} — it was ${breaks[0].confidence}% sure.` }
       : {}),
     did: done.length > 0 ? done.map((q) => q.title) : where ? [where] : [],
   }
@@ -295,7 +302,7 @@ export function weekCard(reports: DailyReport[], now: Date): ReportCard | null {
     highlights,
     ...(breaks[0]
       ? {
-          bestBreak: `${breaks[0].statement} — it was ${breaks[0].confidence}% sure.`,
+          bestBreak: `${sentence(breaks[0].statement)} — it was ${breaks[0].confidence}% sure.`,
         }
       : {}),
     did: titles.length > 0 ? titles.slice(0, 3) : where ? [where] : [],

@@ -68,8 +68,8 @@ export function Report({ onDone, start = 'day' }: Props) {
                 reportDays === 1
                   ? 'The first day is in.'
                   : `${reportDays} days are in now.`
-              } The full report went to your profile and stays there. This is the part you can show people.`
-            : 'The last seven days, built only from the ones you filed. An empty day is a gap, not a zero.'}
+              } This is the part you can show people.`
+            : 'Only the days you filed. An empty day is a gap, not a zero.'}
         </p>
       </header>
 
@@ -102,7 +102,7 @@ export function Report({ onDone, start = 'day' }: Props) {
         <p className="rounded-xl border border-border bg-surface px-3.5 py-3 text-[13px] leading-relaxed text-muted">
           {view === 'day'
             ? 'Nothing is filed for today yet. Check in, then file the day.'
-            : 'Nothing is filed in the last seven days. File one day and the week starts to have a shape.'}
+            : 'Nothing filed in the last seven days. File one and the week takes shape.'}
         </p>
       )}
 
@@ -120,7 +120,7 @@ export function Report({ onDone, start = 'day' }: Props) {
         >
           {result === 'shared' && 'Sent to whatever you picked.'}
           {result === 'downloaded' &&
-            'Saved as a PNG — a story is 9:16, so it will fit straight into Instagram or Facebook.'}
+            'Saved as a PNG, sized 9:16 for stories.'}
           {result === 'failed' && 'The image would not render. Try again.'}
           {result === null &&
             !sharing &&

@@ -5,19 +5,20 @@ import { ScoreRing } from '../components/ScoreRing'
 import { profileService, type ScoredPrediction } from '../services'
 import { useAppState } from '../store/useAppState'
 
-/** What the user put behind a break, in a line. */
+/**
+ * What the user put behind a break, in a line.
+ *
+ * Every one of these used to end "· half again", which was the proof
+ * multiplier phase 3 added. Phase 12 took the multiplier out when the points
+ * became the quests', and left the label behind promising a bonus that no
+ * longer exists.
+ */
 function proofLabel(proof: NonNullable<ScoredPrediction['proof']>): string {
-  if (proof.kind === 'photo') return `Backed up with a photo · half again`
+  if (proof.kind === 'photo') return 'Backed up with a photo'
   if (proof.kind === 'note')
-    return proof.note
-      ? `“${proof.note}” · half again`
-      : 'Backed up with a note · half again'
-  const friend = profileService
-    .crew()
-    .find((m) => m.id === proof.friendId)
-  return friend
-    ? `${friend.name} saw it · half again`
-    : 'A friend saw it · half again'
+    return proof.note ? `“${proof.note}”` : 'Backed up with a note'
+  const friend = profileService.crew().find((m) => m.id === proof.friendId)
+  return friend ? `${friend.name} saw it` : 'A friend saw it'
 }
 
 function Line({ line }: { line: ScoredPrediction }) {
@@ -107,9 +108,9 @@ export function Results({
       <Explainer
         summary={
           <>
-            Each guess counts for how sure the model was when it came true,
-            and for the remainder when you broke it. The three are averaged.
-            Points are a separate number, and they come from the quests.
+            A guess that came true counts for how sure the model was; one
+            you broke counts for the rest. The three are averaged. Points
+            are separate, and come from the quests.
           </>
         }
         example={
@@ -199,11 +200,8 @@ export function Results({
           ))}
         </ul>
         <p className="mt-2 text-[12px] leading-relaxed text-muted">
-          The number on each line is how surprising it was: breaking a 90%
-          guess is a 90, and the model calling a 55% right is a 45. They are
-          what your predictability is the average of. Points are a different
-          thing and come from the quests, so backing a break up moves your
-          badges and never your score.
+          Breaking a 90% guess scores 90. Your predictability is the average
+          of the three.
         </p>
       </section>
 
@@ -226,7 +224,7 @@ export function Results({
         <p className="text-center text-[12px] leading-relaxed text-muted">
           {reportState === 'filed'
             ? 'Today is filed. The model has it from here.'
-            : 'Everything today — what it guessed, what you did about it, which side quests you took — goes to your profile. You will not see it again; it is what makes tomorrow’s quests sharper.'}
+            : 'Today goes to the model. You will not see it again — it is what sharpens tomorrow’s quests.'}
         </p>
         <Button variant="secondary" onClick={onDone} className="w-full">
           Done
@@ -256,5 +254,5 @@ function guessVerdict(guessed: number, actual: number): string {
     return 'You called it. One day is not proof, but you were close.'
   if (gap > 0)
     return `Today you came out ${gap}% more predictable than you thought. One day, though.`
-  return `Today you were ${-gap}% less predictable than you gave yourself credit for.`
+  return `Today you were ${-gap}% less predictable than you thought.`
 }

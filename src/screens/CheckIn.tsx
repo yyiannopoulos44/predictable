@@ -88,7 +88,7 @@ export function CheckIn({ onFinish, onCancel }: Props) {
           className="w-full"
         >
           {checkInComplete
-            ? 'See the verdict'
+            ? 'See the score'
             : `Mark ${predictions.length - marked} more`}
         </Button>
       </div>
