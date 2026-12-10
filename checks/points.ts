@@ -364,3 +364,40 @@ for (let i = 0; i < 30; i += 1) {
     pointsIn(liar) === report.points && worthIn(liar) === report.outOf,
   )
 }
+
+/*
+ * Every row is a fraction that reads.
+ *
+ * `got` and `of` are printed next to each other and read as one fraction,
+ * so they have to come from the same side of the day. Taking what a day
+ * paid from the record and what it asked for from the live day is how you
+ * get "4 of 0": a day the user finished four points of, saved, and then
+ * bought off with a wild card.
+ */
+for (let i = 0; i < 40; i += 1) {
+  const now = new Date(2026, 11, 1 + i, 21)
+  const today = dayStamp(now)
+  const paid: DailyReport = { ...filedWith(60, [4])[0]!, day: today, points: 4, outOf: DAY_WORTH }
+  const reports = [...filedWith(60, [2, 6, 10]), paid]
+
+  // Every live figure a day can hand in, a day off's nothing included.
+  for (const live of [
+    undefined,
+    { got: 0, of: 0 },
+    { got: 0, of: DAY_WORTH },
+    { got: 4, of: DAY_WORTH },
+    { got: DAY_WORTH, of: DAY_WORTH },
+  ]) {
+    const week = live ? weekPointsFrom(reports, now, live) : weekPointsFrom(reports, now)
+    assert(
+      `${today}: no row pays more than it asked for (live ${live ? `${live.got}/${live.of}` : 'none'})`,
+      week.days.every((day) => day.got <= day.of),
+      week.days.map((day) => `${day.label} ${day.got}/${day.of}`).join(' '),
+    )
+    assert(
+      `${today}: and the week adds up the same way`,
+      week.got === week.days.reduce((sum, day) => sum + day.got, 0) &&
+        week.of === week.days.reduce((sum, day) => sum + day.of, 0),
+    )
+  }
+}

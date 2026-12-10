@@ -423,8 +423,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     () => questsDoneOn(recommender, today),
     [recommender, today],
   )
-  /** What today is worth in full. */
-  const dayWorth = useMemo(() => worthOf(dayQuests), [dayQuests])
+  /** What the day's quests are worth in full, as this session has them. */
+  const dayWorthLive = useMemo(() => worthOf(dayQuests), [dayQuests])
   /**
    * What this session can see of today: the day's quests with a photo
    * behind them. A photo is held by the open page, so a reload takes this
@@ -440,8 +440,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
    * live, because it is not over and the user should see it move.
    */
   const pointsWeek = useMemo(
-    () => weekPointsFrom(filed, today, { got: dayPointsLive, of: dayWorth }),
-    [dayPointsLive, dayWorth, filed, today],
+    () => weekPointsFrom(filed, today, { got: dayPointsLive, of: dayWorthLive }),
+    [dayPointsLive, dayWorthLive, filed, today],
   )
   /**
    * What today has paid, as the week counts it — this session's view or the
@@ -453,10 +453,18 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
    * week that had four of today's points in it, after a reload had taken
    * the photographs with it.
    */
-  const dayPoints = useMemo(
-    () => pointsWeek.days.find((day) => day.day === dayStamp(today))?.got ?? dayPointsLive,
-    [pointsWeek, today, dayPointsLive],
+  const todayPaid = useMemo(
+    () => pointsWeek.days.find((day) => day.day === dayStamp(today)),
+    [pointsWeek, today],
   )
+  const dayPoints = todayPaid?.got ?? dayPointsLive
+  /**
+   * And what it asked for, from the same side as what it paid. These two
+   * are printed next to each other on Results and read as one fraction, so
+   * taking them from different places is how you get "4 of 0": the record
+   * remembering a day the user then bought off with a wild card.
+   */
+  const dayWorth = todayPaid?.of ?? dayWorthLive
 
   /**
    * The week's group challenge. Null on a day off for the same reason the

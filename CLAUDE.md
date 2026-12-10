@@ -1213,6 +1213,12 @@ photographs is the last thing that should be trusted to.
   next to a week with four of today's points in it. `dayPointsLive` is the
   session's view and feeds the record; `dayPoints` is what the week counts,
   and it is what every screen prints.
+- **A fraction comes from one side of the day.** `got` and `of` are
+  printed next to each other and read as one number, so pairing what the
+  record remembers with what the live day asked for gives "4 of 0" — a day
+  finished four points of, saved, then bought off with a wild card. The
+  store reads both from the week's own row, and a check holds that no row
+  ever pays more than it asked for.
 - **A verdict is a word, not a colour and a glyph.** The photo reviewer's
   checks are written as claims — "Big enough to show anything", "Taken
   today" — because that is what each one asks. On a failed check that put
