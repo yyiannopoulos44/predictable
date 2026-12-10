@@ -123,28 +123,26 @@ export { friendForecaster } from './friendForecast'
 export {
   betDaysIn,
   betFor,
+  betWeekFrom,
   closesAtOn,
   hasResolved,
-  ledgerFrom,
-  margin,
-  oddsFor,
+  isUnsure,
   outcomeFor,
   placedFrom,
   refusalFor,
   resolvesAtOn,
   resultOf,
-  returnOn,
   sentAtOn,
-  OPENING,
-  STAKE,
+  UNSURE_FROM,
+  UNSURE_TO,
 } from './bets'
 export type {
   Bet,
-  BetLedger,
   BetRefusal,
   BetResult,
   BetSide,
   BetState,
+  BetWeek,
   SettledBet,
 } from './bets'
 export { accountedFor, streakFrom } from './streak'

@@ -97,11 +97,12 @@ export function Leaderboard({ rows }: Props) {
       </ol>
 
       <p className="mt-2.5 border-t border-border pt-2.5 text-[12px] leading-relaxed text-muted">
-        The number is what this week&rsquo;s quests paid. Every day is worth
-        ten to everybody, however many quests it takes, so a full week is
-        seventy. Beside each name is how predictable the model finds them —
-        the other number about the same week, and not the one this is sorted
-        on.
+        The number is what this week came to. Every day is worth ten to
+        everybody, however many quests it takes, so a full week is seventy —
+        and your own row carries your bets on top of that, which is why it is
+        the only one that can go past seventy or below nothing. Beside each
+        name is how predictable the model finds them: the other number about
+        the same week, and not the one this is sorted on.
         {longest &&
           (longest.rank === 1
             ? ` The longest run here happens to be at the top, which the order had nothing to do with: a run counts for nothing in it.`

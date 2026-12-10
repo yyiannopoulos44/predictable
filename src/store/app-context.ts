@@ -4,7 +4,7 @@ import type { ReportState } from './reportState'
 import type {
   Answers,
   Bet,
-  BetLedger,
+  BetWeek,
   BetRefusal,
   BetResult,
   BetSide,
@@ -144,7 +144,7 @@ export type AppStateValue = {
   /** What their bet came to, once the day has answered. */
   myBetResult: BetResult | undefined
   /** The balance and its workings, derived from the bets and the filed days. */
-  betLedger: BetLedger
+  betWeek: BetWeek
   /** Why they cannot bet, or null when they can. Printed, never implied. */
   betRefusal: BetRefusal | null
   /** The clock the bet is read against, the sample skip included. */

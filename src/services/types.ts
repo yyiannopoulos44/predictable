@@ -184,16 +184,18 @@ export interface PhotoReviewer {
 
 /**
  * How likely one of the crew is to finish a given quest today, with the
- * working shown. The bets' odds come straight off `chance`, so this is the
- * one reading in the app the user is asked to put something behind.
+ * working shown. Two things read it: the bets, which are only offered where
+ * it comes out unsure, and the board, which draws each friend's week from
+ * it. It is the one reading in the app the user is asked to put something
+ * behind.
  */
 export type FriendForecast = {
   memberId: string
   questId: string
   /**
-   * 0–1, and never 0 or 1: nothing is certain, and either end would mean
-   * odds no bet can be made at. Rounded to the percentage the card prints,
-   * because the odds are taken from the number the user can see.
+   * 0–1, and never 0 or 1: nothing is certain, and either end would be a
+   * reading with no question left in it. Rounded to the percentage the card
+   * prints, so what the user is shown is what the draw is made against.
    */
   chance: number
   /** One sentence a first-time user can follow, naming the person. */
@@ -213,7 +215,7 @@ export type FriendForecast = {
  * The fourth interface, on the same terms as the other three: swap the
  * implementation and no screen changes.
  *
- * Whatever replaces it must keep the promises the odds are built on. The
+ * Whatever replaces it must keep the promises the bet is built on. The
  * chance stays strictly inside 0 and 1, it comes with a `reason` and
  * weighted `signals` like a prediction does, and it is a function of the
  * person and the quest alone — a forecast that moved between two renders of

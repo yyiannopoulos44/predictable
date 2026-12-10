@@ -1,6 +1,6 @@
 import { QUESTS } from '../data'
 import type { CrewMember, Quest } from '../data'
-import { outcomeFor, resolvesAtOn } from './bets'
+import { minutesInto, resolvesAtOn } from './betClock'
 import { DAY_WORTH, dayFrom } from './dayQuests'
 import { friendForecaster } from './friendForecast'
 import { dayKey, makeRandom, shuffle } from './random'
@@ -53,6 +53,24 @@ export type CrewWeek = {
   of: number
 }
 
+/**
+ * What the friend did. Drawn from the forecast and seeded by the day, the
+ * person and the quest, so it is the same answer however many times it is
+ * asked and whoever asks — the board and a bet about the same quest cannot
+ * come back with different ones. It is why the chance on a bet card is a
+ * true statement about how often it comes back `true`.
+ *
+ * It does not know whether a bet was placed. Their day does not wait for it.
+ */
+export function outcomeFor(
+  day: string,
+  memberId: string,
+  questId: string,
+  chance: number,
+): boolean {
+  return makeRandom(`did-${day}-${memberId}-${questId}`)() < chance
+}
+
 /** The quests that were put to them on a given day. */
 export const crewDayQuests = (member: CrewMember, day: string): Quest[] =>
   dayFrom(shuffle(POOL, makeRandom(`crew-day-${member.id}-${day}`)), day)
@@ -81,7 +99,7 @@ export const crewPointsOn = (member: CrewMember, day: string): number =>
 export function crewWeek(member: CrewMember, now: Date): CrewWeek {
   const monday = weekStart(now)
   const today = dayKey(now)
-  const minutes = now.getHours() * 60 + now.getMinutes()
+  const minutes = minutesInto(now)
 
   const days: CrewDay[] = []
   for (

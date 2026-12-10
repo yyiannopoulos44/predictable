@@ -167,15 +167,16 @@ export type WildCardToken = {
 
 /**
  * A bet the user actually placed. The one thing about a bet that cannot be
- * derived: everything else — whether it won, what it paid, what the balance
- * is — is worked out from this and the day it names, so no number here can
- * drift away from the days behind it.
+ * derived: everything else — whether it won and what it did to the week — is
+ * worked out from this and the day it names, so no number here can drift
+ * away from the days behind it.
  *
- * The odds and the chance are stored with the choice on purpose. They are
+ * The worth and the chance are stored with the choice on purpose. They are
  * the terms the bet was taken at, and a later build with different crew data
- * must not be able to re-price a bet somebody has already placed. The names
- * are stored for the same reason a wild card token keeps its title: the pool
- * may change under it, and a ledger row still has to read.
+ * or a reweighed pool must not be able to re-price a bet somebody has
+ * already placed. The names are stored for the same reason a wild card token
+ * keeps its title: the pool may change under it, and a row still has to
+ * read.
  */
 export type PlacedBet = {
   /** The bet's own id: day, friend and quest. */
@@ -188,10 +189,14 @@ export type PlacedBet = {
   questTitle: string
   /** Which way the user went. */
   side: 'will' | 'wont'
-  stake: number
-  /** The decimal odds on that side, as they stood when it was placed. */
-  odds: number
-  /** The chance those odds came from, so the result cannot be re-rolled. */
+  /**
+   * What the quest paid, written down with the bet. Read them right and it
+   * is yours; read them wrong and it comes off you. Stored rather than read
+   * off the quest later for the reason a filed day stores its own worths: a
+   * later build must not be able to re-price a bet somebody already took.
+   */
+  worth: number
+  /** The chance it was taken against, so the result cannot be re-rolled. */
   chance: number
   placedAt: number
 }
@@ -390,7 +395,7 @@ export type ReportedQuest = {
    * What it paid that day, 2 to 5. Written down with the day rather than
    * looked up later, so a filed day keeps the terms it was lived under even
    * if the pool is reweighed afterwards — the same reason a placed bet
-   * carries its own odds.
+   * carries what its own quest was worth.
    */
   worth: number
   /** Whether it was one of the day's own quests, or only near them. */

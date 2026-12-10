@@ -1,7 +1,6 @@
 import { useId, useState } from 'react'
 import { Avatar } from './Avatar'
 import { SignalList } from './SignalList'
-import { returnOn, STAKE } from '../services'
 import type {
   Bet,
   BetRefusal,
@@ -16,8 +15,6 @@ type Props = {
   mine: PlacedBet | undefined
   /** Why they cannot bet, or null when they can. */
   refusal: BetRefusal | null
-  /** What there is to bet with. */
-  balance: number
   onPlace: (side: BetSide) => void
   /** What their bet came to, once the day has answered. */
   result: BetResult | undefined
@@ -28,10 +25,14 @@ type Props = {
 }
 
 /**
- * Two or three times a week: will one of your crew finish one of today's
- * quests? The odds are the model's reading of them and nothing else, so this
- * is the one card in the app where its number has a price on it — and the
- * way to make money on it is to read your friend better than the model does.
+ * Two or three times a week: will one of your crew finish one of their own
+ * quests today? It is played for what that quest pays them — take it if you
+ * read them right, lose it if you do not — so the way to come out ahead is
+ * to read your friend better than the model does.
+ *
+ * Which is only possible where the model is unsure, and that is the whole
+ * reason the card appears as rarely as it does. At 90% the app would be
+ * handing out points for agreeing with it.
  *
  * Three things the card has to say out loud, and does.
  *
@@ -54,7 +55,6 @@ export function BetCard({
   bet,
   mine,
   refusal,
-  balance,
   onPlace,
   result,
   onSkip,
@@ -103,8 +103,8 @@ export function BetCard({
             A bet lands at {bet.sent}.
           </p>
           <p className="mt-1 text-[12px] leading-relaxed text-muted">
-            One of your crew, one of today&rsquo;s quests. You will not know
-            which until it arrives.
+            One of your crew, one of their quests, worth what it pays them.
+            You will not know which until it arrives.
           </p>
         </>
       ) : (
@@ -121,6 +121,10 @@ export function BetCard({
               </p>
               <p className="mt-0.5 text-[13px] leading-snug font-semibold text-accent-ink">
                 {bet.quest.title}
+                <span className="font-normal text-muted">
+                  {' '}
+                  &middot; {bet.worth} on their day
+                </span>
               </p>
               <p className="mt-1 text-[12px] leading-relaxed text-muted">
                 {bet.quest.blurb}
@@ -128,13 +132,14 @@ export function BetCard({
             </div>
           </div>
 
-          {/* The odds themselves are on the buttons that take them. A bare
-              pair of numbers up here read as a score rather than a price. */}
+          {/* The reading, and why the question is worth asking at all: the
+              app only brings one of these when it does not know either. */}
           <p className="mt-3 border-t border-border pt-3 text-[13px] text-muted">
             The model reads {they} at{' '}
             <span className="font-semibold tabular-nums text-text">
               {chance}%
-            </span>
+            </span>{' '}
+            — near enough a coin toss that it has nothing to tell you.
           </p>
 
           {/* The reading is foldable, never withheld — the same stance the
@@ -176,10 +181,10 @@ export function BetCard({
           ) : mine ? (
             <p className="mt-3 rounded-xl bg-accent-soft px-3 py-2.5 text-[12px] leading-relaxed">
               <span className="font-semibold">
-                {mine.stake} on {mine.side === 'will' ? 'them doing it' : 'them not'}
-              </span>{' '}
-              at {mine.odds}, which returns {returnOn(mine.odds, mine.stake)} if
-              you have them right. You find out at {bet.resolves}.
+                You say {they}{' '}
+                {mine.side === 'will' ? 'will' : 'will not'}
+              </span>
+              , for {mine.worth} either way. You find out at {bet.resolves}.
             </p>
           ) : refusal === null ? (
             picking === null ? (
@@ -187,23 +192,25 @@ export function BetCard({
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <SideButton
                     label={`${they} will`}
-                    odds={bet.odds.will}
+                    price={`+${bet.worth} if they do`}
                     onClick={() => setPicking('will')}
                   />
                   <SideButton
                     label={`${they} won't`}
-                    odds={bet.odds.wont}
+                    price={`+${bet.worth} if they don’t`}
                     onClick={() => setPicking('wont')}
                   />
                 </div>
-                {/* What it costs and what there is, at the moment of
-                    deciding rather than on another screen. */}
+                {/* What it is worth and which way, at the moment of deciding
+                    rather than on another screen. */}
                 <p className="mt-2 text-[12px] text-muted">
-                  {STAKE} a bet. You have {balance}.
+                  {bet.worth} to your week if you have them right,{' '}
+                  {bet.worth} off it if you do not. It costs {they} nothing
+                  either way: this is your read, not their day.
                 </p>
               </>
             ) : (
-              // A stake cannot be taken back, so it takes a second tap. The
+              // A bet cannot be taken back, so it takes a second tap. The
               // same rule spending a wild card follows.
               <div className="mt-3 space-y-2">
                 <button
@@ -214,10 +221,9 @@ export function BetCard({
                   }}
                   className="w-full rounded-xl bg-accent px-4 py-3 text-[13px] font-semibold text-accent-fg transition-all active:scale-[0.98]"
                 >
-                  Put {STAKE} on {they}{' '}
-                  {picking === 'will' ? 'doing it' : 'not doing it'}
+                  Say {they} {picking === 'will' ? 'will' : 'will not'}
                   {' · '}
-                  returns {returnOn(bet.odds[picking])}
+                  {bet.worth} either way
                 </button>
                 <button
                   type="button"
@@ -229,11 +235,7 @@ export function BetCard({
               </div>
             )
           ) : (
-            <Refused
-              refusal={refusal}
-              balance={balance}
-              closes={bet.closes}
-            />
+            <Refused refusal={refusal} closes={bet.closes} />
           )}
         </>
       )}
@@ -282,13 +284,17 @@ export function BetCard({
   )
 }
 
+/* The price is on the button that takes it, as it has been since phase 11.
+   It is the same number on both now, so what each one prints is the half of
+   it that is its own: two identical sub-lines would read as a rendering
+   mistake rather than as symmetry. */
 function SideButton({
   label,
-  odds,
+  price,
   onClick,
 }: {
   label: string
-  odds: number
+  price: string
   onClick: () => void
 }) {
   return (
@@ -298,9 +304,7 @@ function SideButton({
       className="rounded-xl border border-border bg-surface-2 px-3 py-2.5 text-left transition-all active:scale-[0.98] hover:bg-accent-soft"
     >
       <span className="block text-[13px] font-semibold">{label}</span>
-      <span className="mt-0.5 block text-[12px] text-muted tabular-nums">
-        &times;{odds} &middot; returns {returnOn(odds)}
-      </span>
+      <span className="mt-0.5 block text-[12px] text-muted">{price}</span>
     </button>
   )
 }
@@ -340,11 +344,10 @@ function Outcome({
       <span className="font-semibold">
         {result.won ? 'You read them right' : 'You read them wrong'}:{' '}
       </span>
-      you said {mine.side === 'will' ? 'they would' : 'they would not'}, at{' '}
-      {mine.odds}.{' '}
+      you said {mine.side === 'will' ? 'they would' : 'they would not'}.{' '}
       {result.won
-        ? `That is ${result.returned} back on ${mine.stake}, so ${result.net > 0 ? '+' : ''}${result.net} points.`
-        : `The ${mine.stake} is gone.`}
+        ? `That is +${result.net} on your week, and it cost ${they} nothing.`
+        : `That is ${Math.abs(result.net)} off your week.`}
     </p>
   )
 }
@@ -352,21 +355,17 @@ function Outcome({
 /** Why there is no bet to take, in words rather than a greyed-out button. */
 function Refused({
   refusal,
-  balance,
   closes,
 }: {
   refusal: BetRefusal
-  balance: number
   closes: string
 }) {
   const line =
-    refusal === 'short'
-      ? `You have ${balance} points and a bet costs ${STAKE}. Break a prediction tonight and you are back in.`
-      : refusal === 'closed'
-        ? `Betting closed at ${closes}. A bet on a day that has already happened is not a bet.`
-        : refusal === 'upcoming'
-          ? 'Not yet.'
-          : 'Nothing to bet on.'
+    refusal === 'closed'
+      ? `Betting closed at ${closes}. A bet on a day that has already happened is not a bet.`
+      : refusal === 'upcoming'
+        ? 'Not yet.'
+        : 'Nothing to bet on.'
 
   return (
     <p className="mt-3 rounded-xl bg-surface-2 px-3 py-2.5 text-[12px] leading-relaxed text-muted">

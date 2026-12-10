@@ -24,7 +24,6 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
     bet,
     myBet,
     myBetResult,
-    betLedger,
     betRefusal,
     betClockSkipped,
     placeBet,
@@ -95,7 +94,6 @@ export function Today({ onCheckIn }: { onCheckIn: () => void }) {
           bet={bet}
           mine={myBet}
           refusal={betRefusal}
-          balance={betLedger.balance}
           onPlace={placeBet}
           result={myBetResult}
           onSkip={skipToNext}

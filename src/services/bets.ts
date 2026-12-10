@@ -1,8 +1,9 @@
-import type { CrewMember, DailyReport, PlacedBet, Quest } from '../data'
+import type { CrewMember, PlacedBet, Quest } from '../data'
+import { betDaysIn, clock, closesAtOn, hasResolved, minutesInto, resolvesAtOn, sentAtOn } from './betClock'
+import { crewDayQuests, outcomeFor } from './crewWeek'
 import { friendForecaster } from './friendForecast'
 import { fillTemplate } from './profileBuilder'
 import { makeRandom, shuffle } from './random'
-import { stillOpenTo } from './recommenderService'
 import { dayStamp } from './reportService'
 import { longWeekday } from './story'
 import type { FriendForecast, RankContext, RecommenderState } from './types'
@@ -12,20 +13,28 @@ import { weekStart } from './wildCard'
  * Two or three times a week, on days nobody picks, the app asks you to put
  * something behind a reading: will this friend finish this quest today?
  *
- * The odds come off `friendForecaster` and nothing else, which is what makes
- * this the one screen in the app where the model's number has a price on it.
- * A 12% friend pays eight times your stake, and if you think the model has
- * them wrong, that is the bet to take.
+ * **What it is played for, since phase 12, is the quest's own points.** The
+ * quest on the card is one of that friend's own day — they get its worth if
+ * they finish it and nothing if they do not. Read them right and you take
+ * what they would have taken, without it costing them anything they earned.
+ * Read them wrong and the same number comes off you. No stake, no odds, no
+ * float: one quest, one price, both ways.
+ *
+ * That is why the bet is only offered where the model is genuinely unsure.
+ * A symmetric payout makes betting with the model correct at any other
+ * reading — backing a 90% friend would be free points for agreeing with the
+ * app, and the app would be paying people to trust it, which is the exact
+ * opposite of what every other screen here argues for. Between about a third
+ * and two thirds the model has no edge to hand over, and the question is
+ * worth asking because neither of you knows.
  *
  * The honest problem is the result. There is no server, Marina is sample
  * data, and nobody can tell you what she did — so the outcome is **drawn
- * from the forecast**, seeded by the bet. That is not a shortcut around the
- * missing half; it is the only arrangement in which the number on the card
- * is true of the thing it describes. Asked over a year, a friend the model
- * reads at 30% does it on about 30% of those days, and the check holds that
- * to within a few points. A mockup that resolved these by coin flip would be
- * printing a percentage it then ignored, which is the exact failure this app
- * is about.
+ * from the forecast**, seeded by the bet, by the same `outcomeFor` the
+ * board's week is built from. That is not a shortcut around the missing
+ * half; it is the only arrangement in which the number on the card is true
+ * of the thing it describes. A mockup that resolved these by coin flip would
+ * be printing a percentage it then ignored.
  *
  * Three states and two of the times matter. It arrives in the morning, it
  * closes in the late afternoon — you cannot bet on a day that has already
@@ -33,25 +42,15 @@ import { weekStart } from './wildCard'
  * notification the user asked for.
  */
 
-/** Two or three a week. Fewer is forgettable, more is a betting app. */
-const FEWEST = 2
-const MOST = 3
-
-/** Minutes past midnight, and the half-hour steps each one can land on. */
-const SENT = 8 * 60
-const CLOSES = 17 * 60
-const RESOLVES = 20 * 60
-const STEPS = 4
-const STEP = 30
-
-/** What one bet costs. The same for every bet: the odds are the variable. */
-export const STAKE = 20
 /**
- * What a new user has to bet with before they have earned anything. Stated
- * on screen rather than arranged quietly: a float nobody mentions is a
- * number the user cannot check.
+ * The band the model counts as unsure. Outside it one side is simply the
+ * better bet and the card would be a quiz with the answer printed on it.
  */
-export const OPENING = 100
+export const UNSURE_FROM = 0.35
+export const UNSURE_TO = 0.65
+
+export const isUnsure = (chance: number) =>
+  chance >= UNSURE_FROM && chance <= UNSURE_TO
 
 export type BetSide = 'will' | 'wont'
 
@@ -73,10 +72,14 @@ export type Bet = {
   weekday: string
   member: CrewMember
   quest: Quest
-  /** The reading the odds are taken from, with its own working. */
+  /**
+   * What the quest pays, which is what the bet is for in both directions.
+   * Carried on the bet rather than read off the quest at settling time: the
+   * terms a bet was taken at cannot be revised afterwards.
+   */
+  worth: number
+  /** The reading the bet is taken against, with its own working. */
   forecast: FriendForecast
-  /** Decimal odds: a winning side returns the stake times this. */
-  odds: Record<BetSide, number>
   /** Minutes past midnight. */
   sentAt: number
   closesAt: number
@@ -96,93 +99,20 @@ export type Bet = {
 
 export type BetResult = {
   won: boolean
-  /** What comes back, stake included. Zero on a loss. */
-  returned: number
-  /** What it made, which is what the ledger adds up. */
+  /** What it moved the week by: the quest's worth, either sign. */
   net: number
 }
 
-const dayOf = (from: Date, offset: number) =>
-  new Date(from.getFullYear(), from.getMonth(), from.getDate() + offset)
-
-const clock = (minutes: number) =>
-  `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
-
-const landing = (seed: string, from: number) =>
-  from + Math.floor(makeRandom(seed)() * STEPS) * STEP
+export { betDaysIn, hasResolved, resolvesAtOn, sentAtOn, closesAtOn } from './betClock'
+export { outcomeFor } from './crewWeek'
 
 /**
- * When a given day's bet arrives, closes and resolves. Read off the day
- * alone, so a bet placed weeks ago can still be told whether its day has
- * answered without rebuilding the day it was placed on.
- */
-export const sentAtOn = (day: string) => landing(`bet-sent-${day}`, SENT)
-export const closesAtOn = (day: string) => landing(`bet-closes-${day}`, CLOSES)
-export const resolvesAtOn = (day: string) => landing(`bet-resolves-${day}`, RESOLVES)
-
-/** Whether that day has answered yet, given the clock. */
-export function hasResolved(day: string, now: Date): boolean {
-  const today = dayStamp(now)
-  if (day !== today) return day < today
-  return now.getHours() * 60 + now.getMinutes() >= resolvesAtOn(day)
-}
-
-/**
- * Which days of this week carry a bet. Seeded by the week, like the wild
- * card's day and the crew challenge, so it is settled before the week starts
- * and the same all week.
- */
-export function betDaysIn(monday: Date): string[] {
-  const rand = makeRandom(`bets-${dayStamp(monday)}`)
-  const count = FEWEST + Math.floor(rand() * (MOST - FEWEST + 1))
-  return shuffle([0, 1, 2, 3, 4, 5, 6], rand)
-    .slice(0, count)
-    .sort((a, b) => a - b)
-    .map((offset) => dayStamp(dayOf(monday, offset)))
-}
-
-/** Decimal odds on both sides of a chance. */
-export function oddsFor(chance: number): Record<BetSide, number> {
-  return {
-    will: Math.round(100 / chance) / 100,
-    wont: Math.round(100 / (1 - chance)) / 100,
-  }
-}
-
-/**
- * What the two sides imply about the chance, minus one. A bookmaker's book
- * adds up to more than 100% and the difference is their cut; this one is
- * zero but for rounding, and the card says so. There is nothing here to take
- * a cut for.
- */
-export const margin = (odds: Record<BetSide, number>) =>
-  1 / odds.will + 1 / odds.wont - 1
-
-/** What a winning side returns, stake included. */
-export const returnOn = (odds: number, stake = STAKE) => Math.round(odds * stake)
-
-/**
- * What the friend did. Drawn from the forecast and seeded by the bet, so it
- * is the same answer however many times it is asked, and so the chance on
- * the card is a true statement about how often this comes back `true`.
- *
- * It does not know whether a bet was placed. Their day does not wait for it.
- */
-export function outcomeFor(
-  day: string,
-  memberId: string,
-  questId: string,
-  chance: number,
-): boolean {
-  return makeRandom(`did-${day}-${memberId}-${questId}`)() < chance
-}
-
-/**
- * Today's bet, or null: not every day has one, and an empty crew or an empty
- * pool has nothing to bet about.
+ * Today's bet, or null. Not every day has one, an empty crew has nothing to
+ * bet about, and a day the model is sure about every way it looks has no
+ * question worth asking.
  *
  * A day off is not decided here. It is the store's rule, in the one place
- * every other day-off rule lives, because that is where the ledger is read —
+ * every other day-off rule lives, because that is where the week is read —
  * and it does take the bet with it. A day the user bought off is a day the
  * app does not ask them for anything, and a bet is the one thing here that
  * asks for something back.
@@ -193,7 +123,7 @@ export function outcomeFor(
  * the whole app pretending it is tomorrow.
  */
 export function betFor(
-  state: RecommenderState,
+  _state: RecommenderState,
   context: RankContext,
   at: Date,
 ): Bet | null {
@@ -217,28 +147,39 @@ export function betFor(
     index % roster.length
   ]
 
-  const open = stillOpenTo(state, context)
-  if (open.length === 0) return null
+  /*
+   * The quest comes off that friend's own day, not the user's list.
+   *
+   * It used to come from the pool the user was being offered, which was
+   * fine while a bet was played for a stake out of a float. It is not fine
+   * now: the bet pays what the friend would have taken, so it has to be
+   * about something they could actually have taken. A quest that was never
+   * on Marina's day pays Marina nothing whatever she does, and the sentence
+   * on the card would be false.
+   */
+  const unsure = crewDayQuests(member, day)
+    .map((quest) => ({ quest, forecast: friendForecaster.forecast(member, quest) }))
+    .filter(({ forecast }) => isUnsure(forecast.chance))
 
-  // A seeded order over the pool rather than an index into it. The two are
-  // the same until the pool changes, and then they are not: picking by index
-  // would reshuffle the whole choice the moment the user turned down some
-  // unrelated quest, and the day's bet would quietly become another one.
-  const keyed = open
-    .map((quest) => ({
-      quest,
-      key: makeRandom(`bet-what-${day}-${member.id}-${quest.id}`)(),
+  // A seeded order over the candidates rather than an index into them. The
+  // two are the same until the list changes, and then they are not — the
+  // lesson phase 9 learned about the group challenge and phase 11 learned
+  // again here.
+  const keyed = unsure
+    .map((entry) => ({
+      ...entry,
+      key: makeRandom(`bet-what-${day}-${member.id}-${entry.quest.id}`)(),
     }))
     // Ties broken by id, so the choice cannot wobble between renders.
     .sort((a, b) => a.key - b.key || a.quest.id.localeCompare(b.quest.id))
-  const quest = keyed[0].quest
+  if (keyed.length === 0) return null
 
-  const forecast = friendForecaster.forecast(member, quest)
+  const { quest, forecast } = keyed[0]
   const sentAt = sentAtOn(day)
   const closesAt = closesAtOn(day)
   const resolvesAt = resolvesAtOn(day)
 
-  const minutes = at.getHours() * 60 + at.getMinutes()
+  const minutes = minutesInto(at)
   const betState: BetState =
     minutes < sentAt
       ? 'upcoming'
@@ -258,8 +199,8 @@ export function betFor(
       title: fillTemplate(quest.title, context.profile ?? null),
       blurb: fillTemplate(quest.blurb, context.profile ?? null),
     },
+    worth: quest.worth,
     forecast,
-    odds: oddsFor(forecast.chance),
     sentAt,
     closesAt,
     resolvesAt,
@@ -275,27 +216,24 @@ export function betFor(
 }
 
 /**
- * What a side came to, once the day has answered. The stake is gone either
- * way: a bet you cannot lose is not a bet, which is the whole reason the
- * balance is worth watching.
+ * What a side came to, once the day has answered. Symmetric: the quest's
+ * worth, with the sign of whether the user read their friend right.
  *
- * One copy, used by the ledger and by anything else that needs to say what a
+ * One copy, used by the week and by anything else that needs to say what a
  * bet made. Two copies of this arithmetic would be two places for the sign
  * to go the wrong way.
  */
 export function resultOf(
   side: BetSide,
   didIt: boolean,
-  odds: number,
-  stake = STAKE,
+  worth: number,
 ): BetResult {
   const won = side === (didIt ? 'will' : 'wont')
-  const returned = won ? returnOn(odds, stake) : 0
-  return { won, returned, net: returned - stake }
+  return { won, net: won ? worth : -worth }
 }
 
 /* ------------------------------------------------------------------ *
- * The ledger.
+ * The week.
  * ------------------------------------------------------------------ */
 
 /** A bet whose day has answered, with what it came to. */
@@ -305,17 +243,11 @@ export type SettledBet = {
   result: BetResult
 }
 
-export type BetLedger = {
-  /** What there is to bet with, right now. */
-  balance: number
-  /** The float a new user is given, stated rather than arranged quietly. */
-  opening: number
-  /** Points from the days the user filed. The same points a day scores. */
-  earned: number
-  /** What settled bets have made, net of what they cost. */
-  fromBets: number
-  /** Staked on bets their day has not answered yet. Out of the balance. */
-  held: number
+export type BetWeek = {
+  /** Monday's stamp: the week these bets belong to. */
+  from: string
+  /** What the week's settled bets have made, net. */
+  net: number
   /** Newest first. */
   settled: SettledBet[]
   /** Placed, and still waiting on the day. Newest first. */
@@ -328,45 +260,41 @@ const newestFirst = <T extends { placedAt: number }>(bets: T[]) =>
   [...bets].sort((a, b) => b.placedAt - a.placedAt)
 
 /**
- * The balance, and everything behind it. Derived on every read from the bets
- * placed and the days filed, so there is no total anywhere that can drift
- * away from them — the rule the streak was rewritten under in phase 8.
+ * This week's bets and what they came to.
  *
- * Points are the betting currency because they are already the thing a day
- * pays out. What they are not is the predictability: that is a number about
- * the model being right, and nothing a user bets can touch it. A bet moves
- * points and only points.
+ * It was a balance until phase 12 — a float of a hundred, a stake of twenty,
+ * and every bet the user had ever placed adding up to a number they carried
+ * around. The points are the quests' now and the quests are measured by the
+ * week, so the bets are too: what a bet does is move this week, up or down,
+ * by what the quest was worth.
+ *
+ * Nothing is stored but the choice and the terms. Whether it won and what it
+ * paid are worked out on every read — the same discipline the streak follows,
+ * and for the same reason: a stored total is one that can drift away from
+ * the days behind it.
  */
-export function ledgerFrom(
+export function betWeekFrom(
   placed: PlacedBet[],
-  reports: DailyReport[],
   now: Date,
-): BetLedger {
-  const resolved = placed.filter((bet) => hasResolved(bet.day, now))
-  const waiting = placed.filter((bet) => !hasResolved(bet.day, now))
+): BetWeek {
+  const from = dayStamp(weekStart(now))
+  const today = dayStamp(now)
+  const thisWeek = placed.filter((bet) => bet.day >= from && bet.day <= today)
+
+  const resolved = thisWeek.filter((bet) => hasResolved(bet.day, now))
+  const waiting = thisWeek.filter((bet) => !hasResolved(bet.day, now))
 
   const settled: SettledBet[] = newestFirst(resolved).map((bet) => {
     // The chance stored with the bet, never a fresh reading: the terms a bet
     // was taken at cannot be revised afterwards, and a later build with
     // different crew data must not be able to re-roll somebody's result.
     const didIt = outcomeFor(bet.day, bet.memberId, bet.questId, bet.chance)
-    return {
-      bet,
-      didIt,
-      result: resultOf(bet.side, didIt, bet.odds, bet.stake),
-    }
+    return { bet, didIt, result: resultOf(bet.side, didIt, bet.worth) }
   })
 
-  const earned = reports.reduce((sum, report) => sum + report.points, 0)
-  const fromBets = settled.reduce((sum, row) => sum + row.result.net, 0)
-  const held = waiting.reduce((sum, bet) => sum + bet.stake, 0)
-
   return {
-    balance: OPENING + earned + fromBets - held,
-    opening: OPENING,
-    earned,
-    fromBets,
-    held,
+    from,
+    net: settled.reduce((sum, row) => sum + row.result.net, 0),
     settled,
     open: newestFirst(waiting),
     won: settled.filter((row) => row.result.won).length,
@@ -387,22 +315,17 @@ export type BetRefusal =
   | 'upcoming'
   /** The window has gone. A bet on a day that already happened is not one. */
   | 'closed'
-  /** Already in. One bet per bet, at the odds it was taken at. */
+  /** Already in. One bet per bet, on the terms it was taken at. */
   | 'placed'
-  /** Not enough points behind it. */
-  | 'short'
 
 export function refusalFor(
   bet: Bet | null,
   mine: PlacedBet | undefined,
-  balance: number,
-  stake = STAKE,
 ): BetRefusal | null {
   if (!bet) return 'no-bet'
   if (mine) return 'placed'
   if (bet.state === 'upcoming') return 'upcoming'
   if (bet.state !== 'open') return 'closed'
-  if (balance < stake) return 'short'
   return null
 }
 
@@ -416,8 +339,7 @@ export function placedFrom(bet: Bet, side: BetSide, at = Date.now()): PlacedBet 
     questId: bet.quest.id,
     questTitle: bet.quest.title,
     side,
-    stake: STAKE,
-    odds: bet.odds[side],
+    worth: bet.worth,
     chance: bet.forecast.chance,
     placedAt: at,
   }

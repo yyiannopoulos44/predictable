@@ -7,7 +7,7 @@ import {
   readPhoto,
   crewChallengeFor,
   learnedFrom,
-  ledgerFrom,
+  betWeekFrom,
   placedFrom,
   predictionEngine,
   refusalFor,
@@ -51,7 +51,7 @@ import {
   type QuestProofLog,
   type WildCardToken,
   type Bet,
-  type BetLedger,
+  type BetWeek,
   type BetRefusal,
   type BetSide,
   type BoardRow,
@@ -249,42 +249,42 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   )
 
   /**
-   * The balance and everything behind it, worked out on every read from the
-   * bets placed and the days filed. No total is stored, so none can drift.
+   * This week's bets and what they came to, worked out on every read from
+   * the bets placed. No total is stored, so none can drift.
    */
-  const betLedger = useMemo<BetLedger>(
-    () => ledgerFrom(placedBets, filed, betClock),
-    [betClock, filed, placedBets],
+  const betWeek = useMemo<BetWeek>(
+    () => betWeekFrom(placedBets, betClock),
+    [betClock, placedBets],
   )
 
   /**
    * What the user's own bet came to, once the day has answered. Read off the
-   * ledger rather than worked out again on the card: screens do not compute,
+   * week rather than worked out again on the card: screens do not compute,
    * and two copies of the arithmetic would be two places for the sign to go
    * the wrong way.
    */
   const myBetResult = useMemo(
-    () => betLedger.settled.find((row) => row.bet.betId === bet?.id)?.result,
-    [betLedger.settled, bet?.id],
+    () => betWeek.settled.find((row) => row.bet.betId === bet?.id)?.result,
+    [betWeek.settled, bet?.id],
   )
 
   /** Why they cannot bet, or null. The card prints this rather than guessing. */
   const betRefusal = useMemo<BetRefusal | null>(
-    () => refusalFor(bet, myBet, betLedger.balance),
-    [bet, myBet, betLedger.balance],
+    () => refusalFor(bet, myBet),
+    [bet, myBet],
   )
 
   /**
-   * Takes the bet. There is no taking it back — the stake is gone the moment
-   * it is placed, which is why the card asks twice, as spending a wild card
-   * does.
+   * Takes the bet. There is no taking it back — what the quest pays is on
+   * the week either way from the moment it is placed, which is why the card
+   * asks twice, as spending a wild card does.
    */
   const placeBet = useCallback(
     (side: BetSide) => {
-      if (!bet || refusalFor(bet, myBet, betLedger.balance) !== null) return
+      if (!bet || refusalFor(bet, myBet) !== null) return
       setPlacedBets(betStore.place(placedFrom(bet, side)))
     },
-    [bet, myBet, betLedger.balance],
+    [bet, myBet],
   )
 
   /**
@@ -678,12 +678,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           initials: profileService.summary(profile).initials,
           streak: streak.days,
           showsStreak: shareStreak,
-          points: pointsWeek.got,
+          // The quests and the bets together: a bet pays what the quest
+          // would have paid the friend, so it lands in the same week the
+          // board ranks. The crew cannot bet, which makes the user the one
+          // person here whose week can go past seventy or below nothing.
+          points: pointsWeek.got + betWeek.net,
           outOf: pointsWeek.of,
         },
         today,
       ),
-    [filed, pointsWeek, profile, shareStreak, streak.days, today],
+    [betWeek.net, filed, pointsWeek, profile, shareStreak, streak.days, today],
   )
 
   const toggleQuestShare = useCallback(
@@ -897,7 +901,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       bet,
       myBet,
       myBetResult,
-      betLedger,
+      betWeek,
       betRefusal,
       betClock,
       betClockSkipped: skipped,
@@ -967,7 +971,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       bet,
       myBet,
       myBetResult,
-      betLedger,
+      betWeek,
       betRefusal,
       betClock,
       skipped,

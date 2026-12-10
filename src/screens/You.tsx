@@ -2,12 +2,11 @@ import { useState } from 'react'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { ShareToggle } from '../components/ShareToggle'
-import { BetLedger } from '../components/BetLedger'
+import { WeekPoints } from '../components/WeekPoints'
 import { StreakBadge } from '../components/StreakBadge'
 import { Meter } from '../components/Meter'
 import {
   CATEGORY_LABELS,
-  DAY_WORTH,
   SAMPLE_DATA_NOTICE,
   answerSummary,
   longDay,
@@ -95,7 +94,7 @@ export function You({
     setShareByDefault,
     reportDays,
     streak,
-    betLedger,
+    betWeek,
     pointsWeek,
     wildCardTokens,
     shareStreak,
@@ -191,61 +190,11 @@ export function You({
         </Card>
       )}
 
-      {/* Beside the wild card ledger, because it is the same kind of thing:
-          what was earned, what was spent, and the whole of the arithmetic
-          rather than a total to be taken on trust. Held back until there is
-          something in it — a purse on a screen with nothing to spend it on
-          is a feature introducing itself to the wrong person. */}
-      {(betLedger.earned > 0 ||
-        betLedger.settled.length > 0 ||
-        betLedger.open.length > 0) && <BetLedger ledger={betLedger} />}
-
       {/* The week's points, next to the week's predictability, because the
           two are the app's two numbers and keeping them apart is what stops
           either being read as the other. This one is about what was done;
           the one below is about how well the model called it. */}
-      <Card>
-        <h2 className="text-[13px] font-semibold">Points this week</h2>
-        <div className="mt-3 flex items-end gap-6">
-          <div>
-            <div className="text-[26px] leading-none font-semibold tabular-nums">
-              {pointsWeek.got}
-            </div>
-            <div className="mt-1 text-[11px] text-muted">
-              of the {pointsWeek.of} this week has asked for
-            </div>
-          </div>
-        </div>
-
-        <ul className="mt-4 flex items-end gap-1.5" aria-hidden>
-          {pointsWeek.days.map((day) => (
-            <li key={day.day} className="flex-1">
-              <div className="flex h-14 items-end">
-                <div
-                  className={`w-full rounded-t-sm ${
-                    day.live ? 'bg-accent-ink' : 'bg-accent'
-                  }`}
-                  style={{
-                    height: `${Math.max(day.got === 0 ? 2 : 8, (day.got / DAY_WORTH) * 100)}%`,
-                  }}
-                />
-              </div>
-              <div className="mt-1 text-center text-[10px] text-muted">
-                {day.label}
-              </div>
-            </li>
-          ))}
-        </ul>
-
-        <p className="mt-3 border-t border-border pt-3 text-[12px] leading-relaxed text-muted">
-          {/* Said out loud, because a bar at a third of the height is not a
-              number and the ceiling is what makes it one. */}
-          Every day pays ten between its quests, so a full week is seventy.
-          {pointsWeek.days.some((day) => day.live)
-            ? ' Today is the darker bar, and it is not over yet.'
-            : ''}
-        </p>
-      </Card>
+      <WeekPoints quests={pointsWeek} bets={betWeek} />
 
       <Card>
         <h2 className="text-[13px] font-semibold">

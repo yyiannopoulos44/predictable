@@ -35,8 +35,8 @@ export const betStore: BetStore = {
 
   place(bet) {
     const held = this.all()
-    // One bet per bet. Doubling down later in the day would be a second
-    // stake at the first one's odds, which is not what the card offered.
+    // One bet per bet. A second one later in the day would be the same
+    // question answered twice, for twice the quest's worth.
     if (held.some((b) => b.betId === bet.betId)) return held
     const next = [...held, bet]
     write(next)
@@ -73,8 +73,7 @@ function isPlacedBet(value: unknown): value is PlacedBet {
     typeof v.questId === 'string' &&
     typeof v.questTitle === 'string' &&
     (v.side === 'will' || v.side === 'wont') &&
-    typeof v.stake === 'number' &&
-    typeof v.odds === 'number' &&
+    typeof v.worth === 'number' &&
     typeof v.chance === 'number' &&
     typeof v.placedAt === 'number'
   )

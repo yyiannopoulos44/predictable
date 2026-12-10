@@ -110,8 +110,9 @@ export function Quests() {
           </div>
           <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
             Every day is worth ten between its quests, however many of them
-            there are and however hard they are. {pointsWeek.got} this week,
-            out of the {pointsWeek.of} the days so far have asked for.
+            there are and however hard they are. {pointsWeek.got} from quests
+            this week, out of the {pointsWeek.of} the days so far have asked
+            for.
           </p>
         </div>
       )}
