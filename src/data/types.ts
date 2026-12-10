@@ -372,7 +372,6 @@ export type ReportedPrediction = {
   statement: string
   confidence: number
   verdict: Verdict
-  points: number
   /**
    * What was offered to back a break up — the kind only. A photo's name and
    * a written note are the user's, and have no business leaving the device.
@@ -387,6 +386,15 @@ export type ReportedQuest = {
   id: string
   title: string
   category: Category
+  /**
+   * What it paid that day, 2 to 5. Written down with the day rather than
+   * looked up later, so a filed day keeps the terms it was lived under even
+   * if the pool is reweighed afterwards — the same reason a placed bet
+   * carries its own odds.
+   */
+  worth: number
+  /** Whether it was one of the day's own quests, or only near them. */
+  ofTheDay: boolean
   /** What the user did about it. Absent means it sat there, unanswered. */
   reaction?: QuestFeedback
   /** Whether the crew were shown it. */
@@ -403,7 +411,10 @@ export type DailyReport = {
   day: string
   filedAt: number
   predictability: number
+  /** What the day's quests paid, out of `outOf`. */
   points: number
+  /** What the day was worth in full: ten, unless the pool could not make it. */
+  outOf: number
   defied: number
   total: number
   /** What the user guessed about themselves, if they were ever asked. */

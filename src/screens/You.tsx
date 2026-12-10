@@ -7,6 +7,7 @@ import { StreakBadge } from '../components/StreakBadge'
 import { Meter } from '../components/Meter'
 import {
   CATEGORY_LABELS,
+  DAY_WORTH,
   SAMPLE_DATA_NOTICE,
   answerSummary,
   longDay,
@@ -95,6 +96,7 @@ export function You({
     reportDays,
     streak,
     betLedger,
+    pointsWeek,
     wildCardTokens,
     shareStreak,
     setShareStreak,
@@ -198,6 +200,53 @@ export function You({
         betLedger.settled.length > 0 ||
         betLedger.open.length > 0) && <BetLedger ledger={betLedger} />}
 
+      {/* The week's points, next to the week's predictability, because the
+          two are the app's two numbers and keeping them apart is what stops
+          either being read as the other. This one is about what was done;
+          the one below is about how well the model called it. */}
+      <Card>
+        <h2 className="text-[13px] font-semibold">Points this week</h2>
+        <div className="mt-3 flex items-end gap-6">
+          <div>
+            <div className="text-[26px] leading-none font-semibold tabular-nums">
+              {pointsWeek.got}
+            </div>
+            <div className="mt-1 text-[11px] text-muted">
+              of the {pointsWeek.of} this week has asked for
+            </div>
+          </div>
+        </div>
+
+        <ul className="mt-4 flex items-end gap-1.5" aria-hidden>
+          {pointsWeek.days.map((day) => (
+            <li key={day.day} className="flex-1">
+              <div className="flex h-14 items-end">
+                <div
+                  className={`w-full rounded-t-sm ${
+                    day.live ? 'bg-accent-ink' : 'bg-accent'
+                  }`}
+                  style={{
+                    height: `${Math.max(day.got === 0 ? 2 : 8, (day.got / DAY_WORTH) * 100)}%`,
+                  }}
+                />
+              </div>
+              <div className="mt-1 text-center text-[10px] text-muted">
+                {day.label}
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-3 border-t border-border pt-3 text-[12px] leading-relaxed text-muted">
+          {/* Said out loud, because a bar at a third of the height is not a
+              number and the ceiling is what makes it one. */}
+          Every day pays ten between its quests, so a full week is seventy.
+          {pointsWeek.days.some((day) => day.live)
+            ? ' Today is the darker bar, and it is not over yet.'
+            : ''}
+        </p>
+      </Card>
+
       <Card>
         <h2 className="text-[13px] font-semibold">
           How predictable, this week against last
@@ -224,8 +273,10 @@ export function You({
           {week.change === 0
             ? 'Exactly as predictable as the week before.'
             : week.change < 0
-              ? `${Math.abs(week.change)} points less predictable than the week before.`
-              : `${week.change} points more predictable than the week before.`}
+              ? // "Points" is what a quest pays now, so the word is kept
+                // off the other number entirely rather than qualified.
+                `${Math.abs(week.change)}% less predictable than the week before.`
+              : `${week.change}% more predictable than the week before.`}
         </p>
       </Card>
 

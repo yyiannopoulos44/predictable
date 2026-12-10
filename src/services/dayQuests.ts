@@ -149,23 +149,33 @@ export function questsForDay(
 
 /**
  * The state the day's list is chosen from: what the recommender knew this
- * morning, carrying only today's removals.
+ * morning, carrying only what takes a quest off the day.
  *
- * Reacting to a quest moves taste, and taste moves the ranking, so without
- * this a single "fewer like this" re-picked places it had nothing to do
- * with — measured over two hundred days, a quarter of the reactions moved a
- * card the user had not touched. With the morning's order held, a reaction
- * takes its own card and puts another in its place, which is the
- * recommender reacting in front of the user rather than behind them. What
- * the tap moved is still there tomorrow, where the day is built from it.
+ * Two things would otherwise move the day under the user's own finger.
+ *
+ * Taste, because reacting to a quest moves it and taste moves the ranking:
+ * measured over two hundred days, a quarter of the reactions re-picked a
+ * place the user had not touched. What the tap moved is waiting tomorrow,
+ * where the day is built from it.
+ *
+ * And finishing one. A finished quest leaves the pool for a week, so the
+ * day would have refilled its place and asked for ten all over again —
+ * ten points a quest, as often as the user liked. Today's `doneAt` is left
+ * behind here, which keeps the quest on the day it belongs to, and the
+ * reactions that come through are only the two that mean "not this one":
+ * turning it down, and saving it for another day. The rest are signals
+ * about tomorrow, and tomorrow is where they are read.
  */
 export const selectionState = (
   morning: RecommenderState,
   live: RecommenderState,
 ): RecommenderState => ({
   ...morning,
-  feedback: live.feedback,
-  doneAt: live.doneAt,
+  feedback: Object.fromEntries(
+    Object.entries(live.feedback).filter(
+      ([, reaction]) => reaction === 'less' || reaction === 'liked',
+    ),
+  ),
   likedAt: live.likedAt,
 })
 

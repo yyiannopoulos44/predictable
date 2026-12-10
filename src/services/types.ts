@@ -24,8 +24,6 @@ export type ScoredPrediction = {
   surprise: number
   /** What the user offered to back it up, if anything. */
   proof?: Proof
-  /** Points earned. Only a broken prediction scores, and proof pays more. */
-  points: number
 }
 
 /** The verdict on a finished day. */
@@ -43,10 +41,6 @@ export type DayScore = {
   /** One supporting sentence. */
   blurb: string
   lines: ScoredPrediction[]
-  /** Points for the day: the sum of the lines. */
-  points: number
-  /** What the day would have scored with nothing backed up. */
-  pointsWithoutProof: number
 }
 
 /**

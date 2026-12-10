@@ -442,6 +442,7 @@ const report = (points: number, day: string, predictability = 50): DailyReport =
   filedAt: 0,
   predictability,
   points,
+  outOf: 10,
   defied: 1,
   total: 3,
   predictions: [],

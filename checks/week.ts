@@ -28,7 +28,8 @@ function day(
     day: ago(daysAgo),
     filedAt: 0,
     predictability,
-    points: 100,
+    points: 6,
+    outOf: 10,
     defied: 1,
     total: 3,
     predictions: [],
@@ -112,7 +113,6 @@ function day(
     statement,
     confidence,
     verdict: 'defied',
-    points: 10,
   })
   const card = weekCard(
     [
@@ -140,7 +140,6 @@ function day(
             statement: 'Lunch after two',
             confidence: 70,
             verdict: 'defied',
-            points: 10,
             proof: 'note',
           },
         ],

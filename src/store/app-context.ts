@@ -1,4 +1,5 @@
 import { createContext } from 'react'
+import type { PointsWeek } from '../services/points'
 import type { ReportState } from './reportState'
 import type {
   Answers,
@@ -120,6 +121,11 @@ export type AppStateValue = {
    * five of them, depending on what the day's places are worth.
    */
   dayQuests: RankedQuest[]
+  /** What today has paid so far, and what it is worth in full. */
+  dayPoints: number
+  dayWorth: number
+  /** Monday to today: what each day paid, and the week's running total. */
+  pointsWeek: PointsWeek
   /** For each of today's predictions, the quest best aimed at breaking it. */
   breakers: Record<string, RankedQuest>
   /**

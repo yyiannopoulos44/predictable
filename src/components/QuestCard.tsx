@@ -5,7 +5,6 @@ import { ProofButton } from './ProofButton'
 import type { PhotoVerdict, QuestFeedback, RankedQuest } from '../services'
 
 type Props = {
-  rank: number
   ranked: RankedQuest
   reaction: QuestFeedback | undefined
   onReact: (feedback: QuestFeedback) => void
@@ -23,7 +22,6 @@ type Props = {
 const DISRUPTION_LABEL = ['', 'easy', 'a push', 'a real break'] as const
 
 export function QuestCard({
-  rank,
   ranked,
   reaction,
   onReact,
@@ -34,14 +32,48 @@ export function QuestCard({
   const { quest, why } = ranked
   const done = reaction === 'done'
 
+  // A finished quest stays on the day it was finished on — it is part of
+  // what the day came to. What is left to decide about it, the photo and
+  // who sees it, lives under Done today, so the card here is the receipt
+  // and nothing more.
+  if (done) {
+    return (
+      <Card className="bg-surface-2">
+        <div className="flex items-start gap-3">
+          <span
+            className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-win-soft text-[12px] font-bold tabular-nums text-win"
+            aria-label={`${quest.worth} points, earned`}
+          >
+            {quest.worth}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[16px] leading-snug font-semibold line-through">
+              {quest.title}
+            </h3>
+            <p className="mt-1 text-[12px] leading-relaxed text-muted">
+              <span className="font-semibold text-win" aria-hidden>
+                ✓
+              </span>{' '}
+              Done, and it paid {quest.worth}. The photo and who sees it are
+              under Done today.
+            </p>
+          </div>
+        </div>
+      </Card>
+    )
+  }
+
   return (
-    <Card className={done ? 'opacity-60' : undefined}>
+    <Card>
       <div className="flex items-start gap-3">
+        {/* The place the rank used to sit. What the user needs from a
+            card is what finishing it pays, and the order they are in says
+            the rest. */}
         <span
-          className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface-2 text-[12px] font-bold tabular-nums"
-          aria-label={`Ranked ${rank}`}
+          className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent-soft text-[12px] font-bold tabular-nums text-accent-ink"
+          aria-label={`Worth ${quest.worth} points`}
         >
-          {rank}
+          {quest.worth}
         </span>
         <div className="min-w-0 flex-1">
           <h3

@@ -27,12 +27,6 @@ const startOfDay = (date: Date) =>
 const PERSONAL_FRESH_DAYS = 3
 
 /**
- * What backing a break up is worth: half as much again. Enough to be worth
- * the trouble, not so much that an unproven break stops counting.
- */
-const PROOF_MULTIPLIER = 1.5
-
-/**
  * Habits the user said they want to break. The model reads that as "you do
  * this a lot", so it predicts it harder and says where that came from.
  */
@@ -190,13 +184,7 @@ export const predictionEngine: PredictionEngine = {
           : 100 - prediction.confidence
 
       const backed = proof[prediction.id]
-      // Only a broken prediction scores: the game is about breaking them.
-      const points =
-        verdict === 'defied'
-          ? Math.round(surprise * (backed ? PROOF_MULTIPLIER : 1))
-          : 0
-
-      return { prediction, verdict, surprise, proof: backed, points }
+      return { prediction, verdict, surprise, proof: backed }
     })
 
     const defied = lines.filter((l) => l.verdict === 'defied').length
@@ -222,11 +210,6 @@ export const predictionEngine: PredictionEngine = {
       verdict: band.verdict,
       blurb: band.blurb,
       lines,
-      points: lines.reduce((sum, l) => sum + l.points, 0),
-      pointsWithoutProof: lines.reduce(
-        (sum, l) => sum + (l.verdict === 'defied' ? l.surprise : 0),
-        0,
-      ),
     }
   },
 }

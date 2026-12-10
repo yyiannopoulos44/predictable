@@ -23,6 +23,15 @@ function reactionNote(
   const name = `“${reaction.title}”`
   const said = REACTION_WORD[reaction.feedback]
 
+  // Finishing one keeps it where it is: it is part of what the day came
+  // to, and the day's list is the day rather than a list of things left.
+  if (reaction.feedback === 'done')
+    return reaction.worth === null
+      ? // Finished from somewhere else: the wild card and the week's
+        // challenge are quests too, and neither is one of the day's ten.
+        `${name} — finished. It is not one of today’s, so it pays nothing, and it rests for a week.`
+      : `${name} — finished, and it paid ${reaction.worth}. It stays on today, and rests for a week after that.`
+
   if (reaction.stillOn) {
     // It is still one of today's, so nothing on this screen moved. Saying
     // "noted" and leaving it there would read as the tap having done
@@ -32,8 +41,6 @@ function reactionNote(
     return `${name} — you said ${said}. It stays on today, and the model takes it into tomorrow.`
   }
 
-  if (reaction.feedback === 'done')
-    return `${name} — done. It is resting for a week so tomorrow is not a repeat.`
   if (reaction.feedback === 'liked')
     return `${name} — saved. It comes back on a day you are not expecting, somewhere in the next week or so.`
 
@@ -47,6 +54,9 @@ function reactionNote(
 export function Quests() {
   const {
     dayQuests,
+    dayPoints,
+    dayWorth,
+    pointsWeek,
     crewChallenge,
     crewChallengeDone,
     takeCrewChallenge,
@@ -84,6 +94,27 @@ export function Quests() {
             : 'Today’s quests, picked for you. Turn one down and another takes its place. A photo is what finishes one, and the app looks at it first.'}
         </p>
       </header>
+
+      {/* What the day is worth, in the one place the quests are. A total
+          the user has to add up themselves is a total they will not trust. */}
+      {!dayOff && dayQuests.length > 0 && (
+        <div className="rounded-xl border border-border bg-surface px-3.5 py-3">
+          <div className="flex items-baseline justify-between">
+            <span className="font-display text-[17px] font-semibold">
+              Today pays {dayWorth}
+            </span>
+            <span className="text-[13px] tabular-nums">
+              <span className="font-semibold">{dayPoints}</span>
+              <span className="text-muted"> so far</span>
+            </span>
+          </div>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+            Every day is worth ten between its quests, however many of them
+            there are and however hard they are. {pointsWeek.got} this week,
+            out of the {pointsWeek.of} the days so far have asked for.
+          </p>
+        </div>
+      )}
 
       {dayOff && (
         <Card className="border-accent-ink/30 bg-accent-soft">
@@ -182,10 +213,9 @@ export function Quests() {
         </Card>
       ) : (
         <ol className="space-y-3">
-          {dayQuests.map((ranked, index) => (
+          {dayQuests.map((ranked) => (
             <li key={ranked.quest.id}>
               <QuestCard
-                rank={index + 1}
                 ranked={ranked}
                 reaction={questFeedback[ranked.quest.id]}
                 onReact={(feedback) => reactToQuest(ranked.quest.id, feedback)}

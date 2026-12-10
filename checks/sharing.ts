@@ -66,7 +66,7 @@ const report = collectReport({
   predictions,
   proof: {},
   followUps: {},
-  quests,
+  dayQuests: quests,
   doneToday: [shown, kept],
   questFeedback: { [shown.id]: 'done', [kept.id]: 'done' },
   // The second one was done and deliberately not shown to anybody.
@@ -90,7 +90,7 @@ assert('both quests are in the report whatever was shared', entry(shown.id) !== 
 
 console.log('\n3. a quest in the report can carry no picture')
 
-const ALLOWED = ['id', 'title', 'category', 'reaction', 'shared']
+const ALLOWED = ['id', 'title', 'category', 'worth', 'ofTheDay', 'reaction', 'shared']
 for (const q of report.quests) {
   const extra = Object.keys(q).filter((k) => !ALLOWED.includes(k))
   assert(`"${q.id}" carries nothing but what the model needs`, extra.length === 0, extra.join(', '))

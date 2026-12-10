@@ -29,6 +29,7 @@ const filed = (...scores: number[]): DailyReport[] =>
         filedAt: 0,
         predictability,
         points: 0,
+        outOf: 10,
         defied: 0,
         total: 3,
         predictions: [],

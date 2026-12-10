@@ -4,6 +4,7 @@ import type { CheckIn, Prediction, Proof, ProofLog, UserProfile } from '../src/d
 import { collectReport, dayStamp, reportCard } from '../src/services/reportService'
 import { predictionEngine } from '../src/services/predictionService'
 import { questRecommender } from '../src/services/recommenderService'
+import { questsForDay } from '../src/services/dayQuests'
 import { pruneHiddenAnswers } from '../src/services/profileBuilder'
 
 const { ok, fail } = checks('report')
@@ -25,6 +26,8 @@ const today = new Date(2026, 2, 17)
 const predictions = predictionEngine.predictionsFor(today, profile)
 const state = questRecommender.initialState(profile)
 const quests = questRecommender.rank(state, { today, predictions, crew: [], profile })
+/** The day's own: the ones the report is built around. */
+const dayQuests = questsForDay(quests, today)
 
 // Two broken, one that happened; one break backed up with a written note.
 const checkIn: CheckIn = {}
@@ -45,7 +48,7 @@ for (const p of predictions)
     followUps[p.id] = p.followUp.options[0].value
 
 const report = collectReport({
-  today, score, predictions, proof, followUps, quests,
+  today, score, predictions, proof, followUps, dayQuests,
   doneToday: [doneQuest], questFeedback: feedback, sharedQuests: shared,
   guess: profile.guess,
 })
@@ -64,9 +67,18 @@ else fail(`${report.predictions.length} of ${predictions.length} predictions`)
 if (report.defied === 2 && report.total === 3) ok(`${report.defied} of ${report.total} broken`)
 else fail(`counted ${report.defied} of ${report.total}`)
 
-if (report.predictability === score.predictability && report.points === score.points)
-  ok(`score ${report.predictability}, points ${report.points}`)
+if (report.predictability === score.predictability)
+  ok(`score ${report.predictability}`)
 else fail('the report disagrees with the score on screen')
+
+// The points are the day's quests, not the predictions. A day with one
+// finished quest carries what that quest was worth and nothing else.
+if (report.points === doneQuest.worth || !dayQuests.some((r) => r.quest.id === doneQuest.id))
+  ok(`points ${report.points}, from the quests`)
+else fail(`points ${report.points}, wanted ${doneQuest.worth}`)
+if (report.outOf === dayQuests.reduce((sum, r) => sum + r.quest.worth, 0))
+  ok(`out of ${report.outOf}`)
+else fail(`out of ${report.outOf}`)
 
 if (report.guessed === 40) ok('the user\'s own guess travels')
 else fail('the guess was dropped')
@@ -98,7 +110,7 @@ const forcedScore = predictionEngine.score(forced, forcedCheckIn)!
 const chosen = withQ.followUp!.options[1]
 const forcedReport = collectReport({
   today, score: forcedScore, predictions: forced, proof: {},
-  followUps: { [withQ.id]: chosen.value }, quests, doneToday: [],
+  followUps: { [withQ.id]: chosen.value }, dayQuests, doneToday: [],
   questFeedback: {}, sharedQuests: {},
 })
 const carried = forcedReport.predictions[0].followUp
@@ -109,7 +121,7 @@ else fail(`the follow-up answer did not make it: ${JSON.stringify(carried)}`)
 // And the question is dropped when it was never answered.
 const unanswered = collectReport({
   today, score: forcedScore, predictions: forced, proof: {}, followUps: {},
-  quests, doneToday: [], questFeedback: {}, sharedQuests: {},
+  dayQuests, doneToday: [], questFeedback: {}, sharedQuests: {},
 })
 if (unanswered.predictions[0].followUp === undefined)
   ok('an unanswered follow-up is absent rather than empty')
@@ -165,7 +177,7 @@ for (let mask = 0; mask < 8; mask += 1) {
       predictions.forEach((p, i) => { ci[p.id] = (mask >> i) & 1 ? 'defied' : 'hit' })
       const sc = predictionEngine.score(predictions, ci)!
       const r = collectReport({
-        today, score: sc, predictions, proof: {}, followUps: {}, quests,
+        today, score: sc, predictions, proof: {}, followUps: {}, dayQuests,
         doneToday: done, questFeedback: Object.fromEntries(done.map((q) => [q.id, 'done' as const])),
         sharedQuests: {}, ...(withGuess ? { guess: profile.guess } : {}),
       })
@@ -187,7 +199,7 @@ ok(`${combos} shapes of day, all of them postable`)
 console.log('\n5. a day is filed once')
 
 const again = collectReport({
-  today, score, predictions, proof, followUps, quests,
+  today, score, predictions, proof, followUps, dayQuests,
   doneToday: [doneQuest], questFeedback: feedback, sharedQuests: shared,
   guess: profile.guess,
 })

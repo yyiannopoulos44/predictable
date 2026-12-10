@@ -29,7 +29,7 @@ export function ProofPicker({ proof, onChange, label }: Props) {
       <p className="text-[12px] font-semibold">
         Back it up?{' '}
         <span className="font-normal text-muted">
-          Optional, and worth more points.
+          Optional. It stands behind the claim and cannot move your score.
         </span>
       </p>
 

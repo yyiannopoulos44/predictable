@@ -3,16 +3,18 @@ import type { CheckIn, Prediction, ProofLog } from '../src/data'
 import { predictionEngine } from '../src/services/predictionService'
 
 /**
- * Points, and what backing a break up is worth. The rule the whole screen
- * rests on is that proof pays and proof never flatters: it multiplies the
- * points and it cannot move the predictability by a single point, because
- * predictability is about the model being right, not about the user being
- * believed.
+ * Backing a break up, and what it is allowed to touch.
+ *
+ * It used to pay: a photo behind a break multiplied the points. Points are
+ * the quests' now — ten a day, whatever the day holds — and a prediction
+ * pays nothing at all, so what proof is for is the badge and the claim.
+ * The rule that survives is the one that mattered: proof cannot move the
+ * predictability by a single point, because predictability is about the
+ * model being right and not about the user being believed. That was true
+ * when proof paid, and it is the only thing holding it up now that it does
+ * not.
  */
 const { assert } = checks('proof')
-
-/** The service's own multiplier for a backed-up break. */
-const PROOF_MULTIPLIER = 1.5
 
 const today = new Date(2026, 11, 8)
 const live = predictionEngine.predictionsFor(today, null)
@@ -25,66 +27,35 @@ const at = (confidences: number[]): Prediction[] =>
 const verdicts = (ps: Prediction[], which: ('hit' | 'defied')[]): CheckIn =>
   Object.fromEntries(ps.map((p, i) => [p.id, which[i]]))
 
-console.log('\n1. only a break scores, and it scores what the model was sure of')
+console.log('\n1. a break is as surprising as the model was sure')
 
 const ps = at([90, 60, 30])
 const none = predictionEngine.score(ps, verdicts(ps, ['hit', 'hit', 'hit']))!
-assert('a day the model called perfectly scores nothing', none.points === 0, `${none.points}`)
-assert('and every line is worth nothing', none.lines.every((l) => l.points === 0))
-
-const one = predictionEngine.score(ps, verdicts(ps, ['defied', 'hit', 'hit']))!
-assert('breaking a 90% is worth 90', one.points === 90, `${one.points}`)
+assert('a day the model called perfectly surprises nobody', none.lines[0].surprise === 10, `${none.lines[0].surprise}`)
+assert('and the one it was least sure of is the least dull', none.lines[2].surprise === 70)
 
 const all = predictionEngine.score(ps, verdicts(ps, ['defied', 'defied', 'defied']))!
-assert('breaking all three pays each one', all.points === 90 + 60 + 30, `${all.points}`)
+assert('breaking a 90% is a 90', all.lines[0].surprise === 90, `${all.lines[0].surprise}`)
+assert('breaking a 30% is a 30', all.lines[2].surprise === 30)
 assert(
-  'a surer prediction is worth more than a coin toss',
-  all.lines[0].points > all.lines[2].points,
-  `${all.lines[0].points} vs ${all.lines[2].points}`,
+  'a surer prediction is a bigger upset than a coin toss',
+  all.lines[0].surprise > all.lines[2].surprise,
+  `${all.lines[0].surprise} vs ${all.lines[2].surprise}`,
 )
 
-console.log('\n2. proof is worth half as much again, and only on a break')
+console.log('\n2. proof is recorded where it was offered, and nowhere else')
 
 const backed: ProofLog = { p0: { kind: 'photo' }, p1: { kind: 'note', note: 'kept here' } }
 const withProof = predictionEngine.score(ps, verdicts(ps, ['defied', 'hit', 'hit']), backed)!
-assert(
-  'a backed-up break pays the multiplier',
-  withProof.points === Math.round(90 * PROOF_MULTIPLIER),
-  `${withProof.points}`,
-)
-assert(
-  'proof on a prediction that came true pays nothing',
-  withProof.lines[1].points === 0,
-  `${withProof.lines[1].points}`,
-)
 assert('the line says it was backed up', withProof.lines[0].proof !== undefined)
+assert('the kind is carried, for the screen to name', withProof.lines[0].proof?.kind === 'photo')
 assert('and an unbacked line does not', withProof.lines[2].proof === undefined)
-
-const bothBacked = predictionEngine.score(ps, verdicts(ps, ['defied', 'defied', 'hit']), backed)!
 assert(
-  'two backed breaks each pay the multiplier',
-  bothBacked.points === Math.round(90 * PROOF_MULTIPLIER) + Math.round(60 * PROOF_MULTIPLIER),
-  `${bothBacked.points}`,
+  'proof on a prediction that came true is still recorded',
+  withProof.lines[1].proof !== undefined,
 )
 
-console.log('\n3. the day says what it would have scored without the photos')
-
-assert(
-  'pointsWithoutProof counts the breaks at face value',
-  bothBacked.pointsWithoutProof === 90 + 60,
-  `${bothBacked.pointsWithoutProof}`,
-)
-assert(
-  'and is below the real total once something is backed up',
-  bothBacked.pointsWithoutProof < bothBacked.points,
-)
-assert(
-  'with nothing backed up the two agree',
-  all.points === all.pointsWithoutProof,
-  `${all.points} vs ${all.pointsWithoutProof}`,
-)
-
-console.log('\n4. proof cannot touch the score the model is judged on')
+console.log('\n3. proof cannot touch the score the model is judged on')
 
 for (const which of [
   ['hit', 'hit', 'hit'],
@@ -99,29 +70,57 @@ for (const which of [
     bare.predictability === shown.predictability,
     `${bare.predictability} vs ${shown.predictability}`,
   )
-  assert(
-    `${which.join('/')}: so is the verdict`,
-    bare.verdict === shown.verdict,
-  )
+  assert(`${which.join('/')}: so is the verdict`, bare.verdict === shown.verdict)
   assert(
     `${which.join('/')}: and the count of breaks`,
     bare.defied === shown.defied && bare.hit === shown.hit,
   )
+  assert(
+    `${which.join('/')}: and every line's surprise`,
+    bare.lines.every((line, i) => line.surprise === shown.lines[i].surprise),
+  )
 }
 
-console.log('\n5. the weighting is the point: a break on a 94 beats one on a 55')
+console.log('\n4. the weighting is the point: a break on a 94 beats one on a 55')
 
 const sure = at([94, 94, 94])
 const coin = at([55, 55, 55])
 const sureBroken = predictionEngine.score(sure, verdicts(sure, ['defied', 'hit', 'hit']))!
 const coinBroken = predictionEngine.score(coin, verdicts(coin, ['defied', 'hit', 'hit']))!
 assert(
-  'breaking a sure thing pays more',
-  sureBroken.points > coinBroken.points,
-  `${sureBroken.points} vs ${coinBroken.points}`,
+  'breaking a sure thing is the bigger upset',
+  sureBroken.lines[0].surprise > coinBroken.lines[0].surprise,
+  `${sureBroken.lines[0].surprise} vs ${coinBroken.lines[0].surprise}`,
+)
+// And the line itself counts for less towards the day: the broken 94 adds
+// 6 to the average, the broken 55 adds 45. The day as a whole still reads
+// more predictable, because the other two 94s were called right — which is
+// the arithmetic working, not a bug in it.
+assert(
+  'and that break counts for less towards the day',
+  100 - sureBroken.lines[0].surprise < 100 - coinBroken.lines[0].surprise,
+  `${100 - sureBroken.lines[0].surprise} vs ${100 - coinBroken.lines[0].surprise}`,
 )
 assert(
-  'and a day of met certainties reads as more predictable',
-  predictionEngine.score(sure, verdicts(sure, ['hit', 'hit', 'hit']))!.predictability >
-    predictionEngine.score(coin, verdicts(coin, ['hit', 'hit', 'hit']))!.predictability,
+  'while two calls it got right still read as predictable',
+  sureBroken.predictability > coinBroken.predictability,
+  `${sureBroken.predictability} vs ${coinBroken.predictability}`,
 )
+
+console.log('\n5. predictability is the average of what the day did not surprise')
+
+for (const which of [
+  ['hit', 'hit', 'hit'],
+  ['defied', 'hit', 'defied'],
+  ['defied', 'defied', 'defied'],
+] as ('hit' | 'defied')[][]) {
+  const day = predictionEngine.score(ps, verdicts(ps, which))!
+  const mean = Math.round(
+    day.lines.reduce((sum, line) => sum + (100 - line.surprise), 0) / day.lines.length,
+  )
+  assert(
+    `${which.join('/')}: the two halves of the screen agree`,
+    day.predictability === mean,
+    `${day.predictability} vs ${mean}`,
+  )
+}

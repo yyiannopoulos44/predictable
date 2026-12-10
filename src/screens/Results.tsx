@@ -51,9 +51,9 @@ function Line({ line }: { line: ScoredPrediction }) {
           defied ? 'text-win' : 'text-muted'
         }`}
       >
-        {defied ? `+${line.points}` : '0'}
+        {line.surprise}
         <span className="block text-[10px] font-normal text-muted">
-          {defied && line.proof ? 'backed up' : 'points'}
+          {defied ? 'surprise' : 'as called'}
         </span>
       </span>
     </li>
@@ -68,8 +68,15 @@ export function Results({
   /** Where the user lands once the day is filed: the card they can share. */
   onFiled: () => void
 }) {
-  const { score, resetCheckIn, profile, reportState, submitReport } =
-    useAppState()
+  const {
+    score,
+    resetCheckIn,
+    profile,
+    reportState,
+    submitReport,
+    dayPoints,
+    dayWorth,
+  } = useAppState()
   const average = profileService.averagePredictability()
 
   if (!score) {
@@ -102,7 +109,7 @@ export function Results({
           <>
             Each guess counts for how sure the model was when it came true,
             and for the remainder when you broke it. The three are averaged.
-            Points are separate: only breaks score.
+            Points are a separate number, and they come from the quests.
           </>
         }
         example={
@@ -166,15 +173,19 @@ export function Results({
           <span className="font-semibold tabular-nums">{average}</span>
         </div>
         <div className="mt-2.5 flex items-center justify-between text-[13px]">
-          <span className="text-muted">Points today</span>
-          <span className="font-semibold tabular-nums">{score.points}</span>
+          <span className="text-muted">Points from today’s quests</span>
+          <span className="font-semibold tabular-nums">
+            {dayPoints} of {dayWorth}
+          </span>
         </div>
         <p className="mt-3 border-t border-border pt-3 text-[12px] leading-relaxed text-muted">
           {diff === 0
             ? 'Exactly as predictable as usual.'
             : diff < 0
-              ? `${Math.abs(diff)} points less predictable than your average.`
-              : `${diff} points more predictable than your average.`}
+              ? // Not "points": those are the quests' now, and this
+                // screen prints both numbers within a thumb of each other.
+                `${Math.abs(diff)}% less predictable than your average.`
+              : `${diff}% more predictable than your average.`}
         </p>
       </Card>
 
@@ -188,16 +199,11 @@ export function Results({
           ))}
         </ul>
         <p className="mt-2 text-[12px] leading-relaxed text-muted">
-          Only breaks score, and the surer the model was, the more a break is
-          worth: beating a 90% pays 90, beating a 55% pays 55. Backing one up
-          pays half as much again.
-          {score.points > score.pointsWithoutProof && (
-            <>
-              {' '}
-              Yours came to {score.points} instead of{' '}
-              {score.pointsWithoutProof}.
-            </>
-          )}
+          The number on each line is how surprising it was: breaking a 90%
+          guess is a 90, and the model calling a 55% right is a 45. They are
+          what your predictability is the average of. Points are a different
+          thing and come from the quests, so backing a break up moves your
+          badges and never your score.
         </p>
       </section>
 
@@ -249,6 +255,6 @@ function guessVerdict(guessed: number, actual: number): string {
   if (Math.abs(gap) < 8)
     return 'You called it. One day is not proof, but you were close.'
   if (gap > 0)
-    return `Today you came out ${gap} points more predictable than you thought. One day, though.`
-  return `Today you were ${-gap} points less predictable than you gave yourself credit for.`
+    return `Today you came out ${gap}% more predictable than you thought. One day, though.`
+  return `Today you were ${-gap}% less predictable than you gave yourself credit for.`
 }

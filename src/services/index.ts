@@ -102,6 +102,13 @@ export {
   MAX_WORTH,
   MIN_WORTH,
 } from './dayQuests'
+export {
+  pointsIn,
+  pointsSoFar,
+  weekPointsFrom,
+  worthIn,
+} from './points'
+export type { PointsDay, PointsWeek } from './points'
 export { profileService } from './profileService'
 export { readPhoto } from './photoFile'
 export {

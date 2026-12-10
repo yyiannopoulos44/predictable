@@ -15,9 +15,6 @@ import type { DayScore, RankedQuest } from './types'
 import { verdictFor } from './predictionService'
 import { dayRange, longDay, longWeekday, shortWeekday } from './story'
 
-/** How many of the day's suggestions the report carries. */
-const QUESTS_REPORTED = 8
-
 /** The local calendar day, which is the one the user lived. */
 export function dayStamp(date: Date): string {
   const month = `${date.getMonth() + 1}`.padStart(2, '0')
@@ -31,7 +28,8 @@ export type ReportInput = {
   predictions: Prediction[]
   proof: ProofLog
   followUps: FollowUpLog
-  quests: RankedQuest[]
+  /** The day's own quests: the ones that were worth something. */
+  dayQuests: RankedQuest[]
   doneToday: Quest[]
   questFeedback: Record<string, QuestFeedback>
   sharedQuests: Record<string, boolean>
@@ -58,7 +56,6 @@ export function collectReport(input: ReportInput): DailyReport {
       statement: line.prediction.statement,
       confidence: line.prediction.confidence,
       verdict: line.verdict,
-      points: line.points,
       ...(input.proof[line.prediction.id]
         ? { proof: input.proof[line.prediction.id]!.kind }
         : {}),
@@ -68,16 +65,24 @@ export function collectReport(input: ReportInput): DailyReport {
     }
   })
 
-  // Everything the day finished, plus what was near the top and left alone.
-  // What somebody ignored is as much a signal as what they did.
-  const offered = input.quests.slice(0, QUESTS_REPORTED).map((r) => r.quest)
+  // The day's own quests, plus anything else finished today. What somebody
+  // ignored is as much a signal as what they did, so a day's quest is in
+  // here whether or not it was touched.
+  const ofTheDay = new Set(input.dayQuests.map((r) => r.quest.id))
   const seen = new Map<string, Quest>()
-  for (const quest of [...input.doneToday, ...offered]) seen.set(quest.id, quest)
+  for (const quest of [
+    ...input.dayQuests.map((r) => r.quest),
+    ...input.doneToday,
+  ]) {
+    seen.set(quest.id, quest)
+  }
 
   const quests: ReportedQuest[] = [...seen.values()].map((quest) => ({
     id: quest.id,
     title: quest.title,
     category: quest.category,
+    worth: quest.worth,
+    ofTheDay: ofTheDay.has(quest.id),
     ...(input.questFeedback[quest.id]
       ? { reaction: input.questFeedback[quest.id] }
       : {}),
@@ -95,7 +100,15 @@ export function collectReport(input: ReportInput): DailyReport {
     day: dayStamp(input.today),
     filedAt: Date.now(),
     predictability: input.score.predictability,
-    points: input.score.points,
+    // What the day's quests paid. Worked out here from what is written
+    // down, rather than passed in, so the filed day and the number on it
+    // can never tell different stories.
+    points: quests
+      .filter((quest) => quest.ofTheDay && quest.reaction === 'done')
+      .reduce((sum, quest) => sum + quest.worth, 0),
+    outOf: quests
+      .filter((quest) => quest.ofTheDay)
+      .reduce((sum, quest) => sum + quest.worth, 0),
     defied: input.score.defied,
     total: input.score.total,
     ...(input.guess ? { guessed: input.guess.predictability } : {}),
@@ -153,7 +166,7 @@ export function reportCard(report: DailyReport, verdict: string): ReportCard {
 
   const highlights: Highlight[] = [
     { label: 'Proved wrong', value: `${report.defied} of ${report.total}` },
-    { label: 'Points', value: `${report.points}` },
+    { label: 'Points', value: `${report.points} of ${report.outOf}` },
   ]
   if (done.length > 0)
     highlights.push({ label: 'Side quests', value: `${done.length} done` })
@@ -241,7 +254,10 @@ export function weekCard(reports: DailyReport[], now: Date): ReportCard | null {
   const highlights: Highlight[] = [
     { label: 'Days filed', value: `${filed.length} of ${WEEK_DAYS}` },
     { label: 'Proved wrong', value: `${defied} of ${total}` },
-    { label: 'Points', value: `${sum((r) => r.points)}` },
+    {
+      label: 'Points',
+      value: `${sum((r) => r.points)} of ${sum((r) => r.outOf)}`,
+    },
   ]
   // The day it knew you least is the week's own statistic: a day's card has
   // no way to say it, and it is the thing a user would point at.

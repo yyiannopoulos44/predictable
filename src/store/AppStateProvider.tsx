@@ -13,8 +13,11 @@ import {
   refusalFor,
   profileService,
   questById,
+  pointsSoFar,
   questsForDay,
   selectionState,
+  weekPointsFrom,
+  worthOf,
   questForPrediction,
   questRecommender,
   questsDoneOn,
@@ -404,6 +407,20 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     () => questsDoneOn(recommender, today),
     [recommender, today],
   )
+  /** What today is worth in full, and what it has paid so far. */
+  const dayWorth = useMemo(() => worthOf(dayQuests), [dayQuests])
+  const dayPoints = useMemo(
+    () => pointsSoFar(dayQuests, doneToday.map((quest) => quest.id)),
+    [dayQuests, doneToday],
+  )
+  /**
+   * Monday to today. Filed days carry what they paid; today is handed in
+   * live, because it is not over and the user should see it move.
+   */
+  const pointsWeek = useMemo(
+    () => weekPointsFrom(filed, today, { got: dayPoints, of: dayWorth }),
+    [dayPoints, dayWorth, filed, today],
+  )
 
   /**
    * The week's group challenge. Null on a day off for the same reason the
@@ -580,7 +597,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       predictions,
       proof,
       followUps,
-      quests,
+      dayQuests,
       doneToday,
       questFeedback: recommender.feedback,
       sharedQuests,
@@ -601,7 +618,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     predictions,
     proof,
     followUps,
-    quests,
+    dayQuests,
     doneToday,
     recommender.feedback,
     sharedQuests,
@@ -681,10 +698,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         )
         // Read the title while it is still on screen: a reaction can take the
         // quest off the day, and then there is nothing left to look up.
-        const title =
-          dayBefore.find((r) => r.quest.id === questId)?.quest.title ??
-          questById(questId)?.title ??
-          ''
+        const onTheDay = dayBefore.find((r) => r.quest.id === questId)
+        const title = onTheDay?.quest.title ?? questById(questId)?.title ?? ''
 
         const next = questRecommender.applyFeedback(prev, questId, feedback)
         const dayAfter = questsForDay(
@@ -704,7 +719,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           feedback,
           stillOn,
           replacedBy: stillOn ? null : (arrived?.quest.title ?? null),
-          worth: arrived?.quest.worth ?? null,
+          // The quest's own worth, which is also whatever replaced it: a
+          // place on the day keeps what it pays whoever is standing in it.
+          worth: onTheDay?.quest.worth ?? null,
         })
         return next
       })
@@ -865,6 +882,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       spendWildCard,
       quests,
       dayQuests,
+      dayPoints,
+      dayWorth,
+      pointsWeek,
       breakers,
       board,
       bet,
@@ -932,6 +952,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       filed,
       quests,
       dayQuests,
+      dayPoints,
+      dayWorth,
+      pointsWeek,
       breakers,
       board,
       bet,
