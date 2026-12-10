@@ -13,6 +13,8 @@ import {
   refusalFor,
   profileService,
   questById,
+  questsForDay,
+  selectionState,
   questForPrediction,
   questRecommender,
   questsDoneOn,
@@ -114,6 +116,24 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [proof, setProofLog] = useState<ProofLog>({})
   const [recommender, setRecommender] = useState<RecommenderState>(() =>
     startingState(profile, today),
+  )
+  /**
+   * The same state as it stood this morning, held apart from the live one.
+   * Today's quests are chosen from this, so a reaction takes its own card
+   * off the day and puts another in its place instead of re-picking places
+   * it had nothing to do with. What the tap moved is waiting tomorrow.
+   */
+  const [morning, setMorning] = useState<RecommenderState>(() =>
+    startingState(profile, today),
+  )
+  /** Both sides of it, whenever the answers underneath change. */
+  const rebuildRecommender = useCallback(
+    (next: UserProfile | null) => {
+      const start = startingState(next, today)
+      setMorning(start)
+      setRecommender(start)
+    },
+    [today],
   )
   const [lastReaction, setLastReaction] =
     useState<AppStateValue['lastReaction']>(null)
@@ -361,6 +381,25 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     () => (dayOff ? [] : questRecommender.rank(recommender, rankContext)),
     [dayOff, recommender, rankContext],
   )
+  /**
+   * The day's quests: the ones that count. Their worths add up to ten, so
+   * how many there are is whatever the day's shape came to — between two
+   * and five. The full ranking stays above for everything that reads it,
+   * but this is the list the user is given.
+   */
+  const dayQuests = useMemo(
+    () =>
+      dayOff
+        ? []
+        : questsForDay(
+            questRecommender.rank(
+              selectionState(morning, recommender),
+              rankContext,
+            ),
+            today,
+          ),
+    [dayOff, morning, recommender, rankContext, today],
+  )
   const doneToday = useMemo(
     () => questsDoneOn(recommender, today),
     [recommender, today],
@@ -414,10 +453,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       saveProfile(next)
       // The answers are what the recommender is built from, so it has to be
       // rebuilt rather than left holding the neutral starting profile.
-      setRecommender(startingState(next, today))
+      rebuildRecommender(next)
       return next
     })
-  }, [today])
+  }, [rebuildRecommender])
 
   const saveColdStart = useCallback((coldStart: ColdStart) => {
     setProfile((prev) => {
@@ -426,10 +465,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       saveProfile(next)
       // The swipes are part of what the starting state is built from, so the
       // recommender is rebuilt rather than left where the answers alone put it.
-      setRecommender(startingState(next, today))
+      rebuildRecommender(next)
       return next
     })
-  }, [today])
+  }, [rebuildRecommender])
 
   const saveGuess = useCallback((guess: SelfGuess) => {
     setProfile((prev) => {
@@ -454,9 +493,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     setCheckIn({})
     setFollowUps({})
     // After the store is cleared, so the filed days go with the profile.
-    setRecommender(startingState(null, today))
+    rebuildRecommender(null)
     setLastReaction(null)
-  }, [today])
+  }, [rebuildRecommender])
 
   const setFollowUp = useCallback(
     (predictionId: string, value: string) => {
@@ -636,23 +675,41 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const reactToQuest = useCallback(
     (questId: string, feedback: QuestFeedback) => {
       setRecommender((prev) => {
-        const ranked = questRecommender.rank(prev, rankContext)
-        const before = ranked.findIndex((r) => r.quest.id === questId)
+        const dayBefore = questsForDay(
+          questRecommender.rank(selectionState(morning, prev), rankContext),
+          today,
+        )
         // Read the title while it is still on screen: a reaction can take the
-        // quest out of the list, and then there is nothing left to look up.
-        const title = ranked[before]?.quest.title ?? ''
+        // quest off the day, and then there is nothing left to look up.
+        const title =
+          dayBefore.find((r) => r.quest.id === questId)?.quest.title ??
+          questById(questId)?.title ??
+          ''
 
         const next = questRecommender.applyFeedback(prev, questId, feedback)
-        const after = questRecommender
-          .rank(next, rankContext)
-          .findIndex((r) => r.quest.id === questId)
+        const dayAfter = questsForDay(
+          questRecommender.rank(selectionState(morning, next), rankContext),
+          today,
+        )
+        const stillOn = dayAfter.some((r) => r.quest.id === questId)
+        // Whatever came in to keep the day at ten. Named, because a card
+        // appearing out of nowhere is the app moving without saying so.
+        const arrived = dayAfter.find(
+          (r) => !dayBefore.some((was) => was.quest.id === r.quest.id),
+        )
 
-        setLastReaction({ questId, title, feedback, from: before, to: after })
+        setLastReaction({
+          questId,
+          title,
+          feedback,
+          stillOn,
+          replacedBy: stillOn ? null : (arrived?.quest.title ?? null),
+          worth: arrived?.quest.worth ?? null,
+        })
         return next
       })
-
     },
-    [],
+    [morning, rankContext, today],
   )
 
   /**
@@ -807,6 +864,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       takeWildCard,
       spendWildCard,
       quests,
+      dayQuests,
       breakers,
       board,
       bet,
@@ -873,6 +931,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       spendWildCard,
       filed,
       quests,
+      dayQuests,
       breakers,
       board,
       bet,

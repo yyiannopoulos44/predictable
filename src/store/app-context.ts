@@ -110,7 +110,16 @@ export type AppStateValue = {
   /** Spends one on today. There is no taking it back. */
   spendWildCard: () => void
 
+  /**
+   * Everything the recommender would offer, ranked. The day draws from it;
+   * the screens that ask "what would break this prediction" read it whole.
+   */
   quests: RankedQuest[]
+  /**
+   * The day's quests: the ones that count, worth ten between them. Two to
+   * five of them, depending on what the day's places are worth.
+   */
+  dayQuests: RankedQuest[]
   /** For each of today's predictions, the quest best aimed at breaking it. */
   breakers: Record<string, RankedQuest>
   /**
@@ -180,15 +189,18 @@ export type AppStateValue = {
   /** Every reaction so far, so each card can show its own state. */
   questFeedback: Record<string, QuestFeedback>
   reactToQuest: (questId: string, feedback: QuestFeedback) => void
-  /** Set when the last reaction moved a quest, for the "it moved" note. */
+  /** Set when the last reaction changed the day, for the note on screen. */
   lastReaction: {
     questId: string
     /** Carried along, because a removed quest is no longer in the list. */
     title: string
     feedback: QuestFeedback
-    from: number
-    /** -1 when the reaction took it out of the list altogether. */
-    to: number
+    /** Whether it is still one of today's, or the reaction took it off. */
+    stillOn: boolean
+    /** What took its place, so the day still adds up to ten. */
+    replacedBy: string | null
+    /** What that one is worth, which is what the one it replaced was worth. */
+    worth: number | null
   } | null
 }
 

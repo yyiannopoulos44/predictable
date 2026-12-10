@@ -8,9 +8,6 @@ import { ProofButton } from '../components/ProofButton'
 import { ShareToggle } from '../components/ShareToggle'
 import { useAppState } from '../store/useAppState'
 
-/** How many are on screen before the user asks for more. */
-const VISIBLE = 8
-
 const REACTION_WORD = {
   more: 'more like this',
   less: 'fewer like this',
@@ -26,24 +23,30 @@ function reactionNote(
   const name = `“${reaction.title}”`
   const said = REACTION_WORD[reaction.feedback]
 
-  // A reaction can take a quest out of the list entirely, and then there is
-  // no new position to report — saying "#-1" would be nonsense.
-  if (reaction.to === -1) {
-    if (reaction.feedback === 'done')
-      return `${name} — done. It is resting for a week so tomorrow is not a repeat.`
-    // Hiding something the user just said they wanted needs explaining, or it
-    // reads as the app having thrown it away.
-    if (reaction.feedback === 'liked')
-      return `${name} — saved. It comes back on a day you are not expecting, somewhere in the next week or so.`
-    return `${name} — you said ${said}, so it is off the list.`
+  if (reaction.stillOn) {
+    // It is still one of today's, so nothing on this screen moved. Saying
+    // "noted" and leaving it there would read as the tap having done
+    // nothing at all.
+    if (reaction.feedback === 'more')
+      return `${name} — you said ${said}. It stays on today; what it moves is which quests fill tomorrow.`
+    return `${name} — you said ${said}. It stays on today, and the model takes it into tomorrow.`
   }
 
-  return `${name} — you said ${said}, so it moved from #${reaction.from + 1} to #${reaction.to + 1}. The rest shifted with it.`
+  if (reaction.feedback === 'done')
+    return `${name} — done. It is resting for a week so tomorrow is not a repeat.`
+  if (reaction.feedback === 'liked')
+    return `${name} — saved. It comes back on a day you are not expecting, somewhere in the next week or so.`
+
+  // Something had to take its place, or the day would stop adding up to ten.
+  const taken = reaction.replacedBy
+    ? ` “${reaction.replacedBy}” takes its place, and is worth the same.`
+    : ''
+  return `${name} — you said ${said}, so it is off today.${taken}`
 }
 
 export function Quests() {
   const {
-    quests,
+    dayQuests,
     crewChallenge,
     crewChallengeDone,
     takeCrewChallenge,
@@ -63,15 +66,11 @@ export function Quests() {
     wildCardsHeld,
     spendWildCard,
   } = useAppState()
-  const [showAll, setShowAll] = useState(false)
   // Spending a wild card cannot be undone, so it takes a second tap — the
   // same thing the delete button does for the same reason.
   const [confirmingSpend, setConfirmingSpend] = useState(false)
 
-  const moved =
-    lastReaction && lastReaction.from !== lastReaction.to ? lastReaction : null
-  const shown = showAll ? quests : quests.slice(0, VISIBLE)
-  const hidden = quests.length - shown.length
+  const moved = lastReaction
 
   return (
     <div className="flex min-h-full flex-col gap-4 px-5 pt-5 pb-8">
@@ -82,7 +81,7 @@ export function Quests() {
         <p className="mt-2 text-[14px] leading-relaxed text-muted">
           {dayOff
             ? 'You spent a wild card on today. Nothing is being suggested, and the day still counts.'
-            : 'Small ways out of your routine, ranked for you. React to any of them and the order changes. A photo is what finishes one, and the app looks at it first.'}
+            : 'Today’s quests, picked for you. Turn one down and another takes its place. A photo is what finishes one, and the app looks at it first.'}
         </p>
       </header>
 
@@ -171,7 +170,7 @@ export function Quests() {
         />
       )}
 
-      {quests.length === 0 ? (
+      {dayQuests.length === 0 ? (
         <Card>
           <p className="text-[14px] leading-relaxed font-semibold">
             Nothing left to suggest.
@@ -183,7 +182,7 @@ export function Quests() {
         </Card>
       ) : (
         <ol className="space-y-3">
-          {shown.map((ranked, index) => (
+          {dayQuests.map((ranked, index) => (
             <li key={ranked.quest.id}>
               <QuestCard
                 rank={index + 1}
@@ -277,16 +276,6 @@ export function Quests() {
         </section>
       )}
 
-      {hidden > 0 && !dayOff && (
-        <Button variant="secondary" onClick={() => setShowAll(true)}>
-          Show {hidden} more
-        </Button>
-      )}
-      {showAll && !dayOff && quests.length > VISIBLE && (
-        <Button variant="ghost" onClick={() => setShowAll(false)}>
-          Show fewer
-        </Button>
-      )}
     </div>
   )
 }

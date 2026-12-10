@@ -92,6 +92,16 @@ export {
   questsDoneOn,
   tasteBreakdown,
 } from './recommenderService'
+export {
+  canFill,
+  dayShapes,
+  questsForDay,
+  selectionState,
+  worthOf,
+  DAY_WORTH,
+  MAX_WORTH,
+  MIN_WORTH,
+} from './dayQuests'
 export { profileService } from './profileService'
 export { readPhoto } from './photoFile'
 export {
