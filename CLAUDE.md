@@ -138,6 +138,13 @@ src/
 - **The "why" is never hidden.** Every prediction card can open its evidence:
   the weighted signals and what would count as proving it wrong. A confidence
   number with no reasoning behind it is the thing this app is arguing against.
+- **Copy has a budget, and the layout is part of the explanation.** A
+  screen's subtitle is under 14 words, a card's headline under 10, a
+  supporting line under 16, and a footer is one line at phone width.
+  Anything longer goes behind a disclosure the user opened. Before writing a
+  paragraph, check whether a heading, a column label or a badge already says
+  it — on the board, two of four sentences were facts the layout was already
+  stating. See the copy pass below.
 - **Small, clean commits**, one per completed step.
 - No GitHub repo and no push unless the user asks.
 
@@ -213,7 +220,9 @@ Thirteen changes from a round of user testing. Each landed as its own commit.
 - [x] **4. Proof at check-in** — photo, note or a witness, optional, worth
       half as much again in points. *The multiplier went in phase 12, when
       points became the quests'. Proof still backs the break up and still
-      cannot move the score.*
+      cannot move the score — but every proof line on Results went on
+      printing "· half again" for a whole phase after the multiplier was
+      deleted, and the copy pass is what caught it.*
 - [x] **5. The score explained** — "How is this calculated?" on Today and
       Results, with a worked example; Today says when to check in.
 - [x] **6. Forty-two quests** — seven per category.
@@ -1025,6 +1034,88 @@ week needs the evening minute to know whether a day has answered, and the
 bets need the crew's draw: neither module should have to import the other, so
 the clock came out and `outcomeFor` went to the crew, which is whose draw it
 is.
+
+## The copy pass — six steps over the whole interface
+
+Twelve phases of features had left about 3,350 words of interface copy,
+most of it 40-to-60-word muted paragraphs at the foot of every card, with
+the same facts repeated across five screens. The user's instruction was to
+cut what is not needed, make the vocabulary literal, and shorten what
+genuinely needs explaining for somebody who does not know the concept.
+
+Six steps, one commit each: Today and the bet card; Quests; Results and the
+report; You, the week card and the board; Crew and the entry flow; then this
+section and a sweep of everything the five steps did not touch.
+
+**The interface went from 3,356 words to 2,865. The explanatory prose — every
+run of twelve words or more, which is the paragraphs and never a label, a
+heading or a button — went from 1,484 to 866: 41% of it is gone.**
+
+### The budget
+
+Set in step 1 and applied to every step after it. A screen's subtitle is
+under 14 words; a card's headline under 10; a supporting line under 16; a
+footer is one line at phone width. Anything longer lives behind a disclosure
+the user chose to open — the Explainer on Today and Results, and the streak
+badge on You. Those three are the only places a paragraph is still allowed
+to be a paragraph, because the user asked for it.
+
+### The rules it settled
+
+- **Say it once, on the screen that owns it.** "Every day is worth ten"
+  belongs to the card that adds the week up, which is on You. Quests printed
+  it again under a heading that already said "Today pays 10", above badges
+  that add up to ten in front of the reader. The same for the day going to
+  the model: Results says it where the button is, and Report no longer says
+  it again in the next breath.
+- **Delete what the layout already says.** The board's footer was 85 words
+  and four facts deep; two of them were drawn rather than written. "Points
+  this week" sits in gold over the points column, which says what the order
+  is, and the percentage under each name is small and grey, which says it is
+  not. Those sentences went, and nothing a reader can see changed.
+- **A reaction message is read, because it appears under the user's thumb.**
+  They were the longest-serving prose in the app and the most often read.
+  Finishing a quest said it paid, that it stays on today and that it rests
+  for a week; it now says "finished, +4 points", and the Done today section
+  says the rest where the quest now is.
+- **Literal beats clever, except where the word is the concept.**
+  *Filed* became *saved*, "the day pays ten" became "10 points a day", a
+  quest's badge reads "4 pts". *Predictable* and *predictability* stay: they
+  are the app's name and its whole argument.
+- **Honesty lines are kept and cut, never dropped.** Every claim about there
+  being no server, nobody notified and nothing stored survives this pass at
+  about half its length. The group challenge's is the one still at nineteen
+  words, because a group challenge is exactly the feature a user assumes sent
+  somebody a notification.
+- **Shortening changes meaning, so read the result.** Cutting the "not today"
+  reaction produced "skipped. It stays on today" — a sentence arguing with
+  itself. Skipping got its own line instead.
+
+### Two things the pass found that were simply wrong
+
+Neither is a length problem. Both had been on screen for a phase or more.
+
+- **Every proof line on Results ended "· half again".** That was the
+  multiplier phase 3 gave proof, and phase 12 deleted it when the points
+  became the quests'. The label went on promising a bonus that no longer
+  existed. A user who backed up a break and then looked for the extra would
+  have found nothing and been right to distrust the next number too.
+- **The best break on the shareable card read "…two minutes of waking. — it
+  was 95% sure."** Prediction statements are authored as sentences, so the
+  dash was landing after a full stop. `sentence()` in `reportService` takes
+  the stop off; both renderers read from there, so the DOM preview and the
+  canvas were wrong together and are fixed together.
+
+### What the sweep covers
+
+The last step re-reads every screen and component and lists every run of
+seventeen words or more still standing. Nineteen were left, and all of them
+are deliberate: the two Explainer summaries behind their disclosures, the
+swipe deck's aria-label, which a screen reader needs in full, and the
+honesty lines. The reason sentences in `services/` — why the model believes
+a prediction, why a friend is priced where they are — were left alone
+entirely. They run 14 to 19 words each and they are the content, not the
+packaging.
 
 ## The checks
 

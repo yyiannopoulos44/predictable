@@ -152,4 +152,16 @@ case where it is not — including properties about the data itself, because a
 feature nothing in the sample data can trigger is indistinguishable from a
 broken one.
 
+## The copy
+
+Twelve phases of features left about 3,350 words of interface copy, most of
+it muted paragraphs at the foot of every card saying the same things on five
+different screens. A six-step pass cut the explanatory prose — every run of
+twelve words or more — by 41%, to 866 words, under a budget that keeps a
+subtitle under 14 words and a card's footer to one line at phone width.
+
+What survives is what the layout cannot say by itself, plus the honesty
+lines: there is no server, nobody was notified, the photo is gone on reload,
+these people are invented. Those were shortened, never dropped.
+
 `CLAUDE.md` holds the project's conventions and the decisions behind them.

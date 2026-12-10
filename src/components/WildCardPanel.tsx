@@ -80,7 +80,7 @@ export function WildCardPanel({
             Something harder than usual, on {card.weekday}.
           </p>
           <p className="mt-1 text-[12px] leading-relaxed text-wild-muted">
-            You will not know what until it arrives. That is the point of it.
+            You will not know what until it arrives. That is the point.
           </p>
         </>
       )}
@@ -106,11 +106,11 @@ export function WildCardPanel({
             yours now — spend it on the Quests screen, any day you like.
           </>
         ) : card.first ? (
-          'Your first one is waiting for you. After this week it lands on a day you do not pick.'
+          'Your first one is waiting. After this week it lands on a day you do not pick.'
         ) : live ? (
-          'A photo finishes it, once the app has looked at it: a day off, with no quests, and your run holds anyway.'
+          'A photo finishes it: a day off, with no quests, and your run holds.'
         ) : (
-          'Finish it and you earn a day off: a day with no quests, and your run holds anyway.'
+          'Finish it and you earn a day off: no quests, and your run holds.'
         )}
       </p>
     </section>
