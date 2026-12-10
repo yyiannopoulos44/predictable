@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { AppShell } from './components/AppShell'
 import { BottomNav } from './components/BottomNav'
 import { CheckIn } from './screens/CheckIn'
@@ -40,13 +40,26 @@ export default function App() {
   const guessedAlready = profile?.guess !== undefined
   // Pick up wherever the sign-up flow was left, so a reload mid-way does not
   // start the intro over.
-  const [screen, setScreen] = useState<ScreenId>(() => {
+  const [requested, setScreen] = useState<ScreenId>(() => {
     if (profileComplete) {
       if (!swipedAlready) return 'coldstart'
       return guessedAlready ? 'today' : 'reading'
     }
     return profile ? 'lifestyle' : 'onboarding'
   })
+  // Deleting the profile has to take the user back to the start. Without it
+  // they stay on You, looking at the sample person the services fall back
+  // to, which reads as the delete having failed.
+  //
+  // Derived rather than pushed back into the state by an effect: with the
+  // effect, the frame between the delete and the effect running still drew
+  // You with no profile behind it, and every screen here is written for a
+  // user who has one. The two screens the rule exempts are the two that
+  // exist to get a profile.
+  const screen: ScreenId =
+    !profile && requested !== 'onboarding' && requested !== 'signup'
+      ? 'onboarding'
+      : requested
   /**
    * Where the sign-up flow should land when it finishes. During first run
    * that is Today; when the flow was opened from You to edit something, it
@@ -58,15 +71,6 @@ export default function App() {
    * You asks for the week, which is reachable without filing today.
    */
   const [reportView, setReportView] = useState<'day' | 'week'>('day')
-
-  // Deleting the profile has to take the user back to the start. Without
-  // this they stay on You, looking at the sample person the services fall
-  // back to, which reads as the delete having failed.
-  useEffect(() => {
-    if (!profile && screen !== 'onboarding' && screen !== 'signup') {
-      setScreen('onboarding')
-    }
-  }, [profile, screen])
 
   const editFrom = (tab: TabId, target: ScreenId) => {
     setReturnTo(tab)
