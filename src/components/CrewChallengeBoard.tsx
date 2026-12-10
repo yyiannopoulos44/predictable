@@ -107,9 +107,8 @@ export function CrewChallengeBoard({
       )}
 
       <p className="mt-2.5 border-t border-accent-ink/20 pt-2.5 text-[12px] leading-relaxed text-muted">
-        “Done it” means this person has done this quest at some point, which is
-        all the app knows. Nobody has been invited and nobody has agreed —
-        there is nothing here to send a message with.
+        “Done it” means they have done this quest at some point. Nobody
+        was invited and nobody agreed to anything.
       </p>
     </section>
   )

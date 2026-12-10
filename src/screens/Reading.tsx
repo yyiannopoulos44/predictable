@@ -74,16 +74,16 @@ export function Reading({ onDone, onBack }: Props) {
           What we think we understood
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-muted">
-          Every prediction you are about to see is built on these. If one of
-          them is wrong, say so now.
+          Every prediction you see is built on these. If one is wrong, say
+          so now.
         </p>
       </div>
 
       <div className="mt-6 space-y-3">
         {readings.length === 0 && (
           <p className="text-[14px] leading-relaxed text-muted">
-            Not enough answers yet to claim anything. The model will start
-            from what little it has and correct itself as the days go.
+            Not enough answers yet to claim anything. The model starts
+            from what it has and corrects itself.
           </p>
         )}
 
@@ -132,8 +132,8 @@ export function Reading({ onDone, onBack }: Props) {
           Now your turn
         </h2>
         <p className="mt-2 text-[14px] leading-relaxed text-muted">
-          Before you see a single prediction: how predictable do you reckon you
-          actually are?
+          Before you see a single prediction: how predictable do you think
+          you are?
         </p>
 
         <div className="mt-5">

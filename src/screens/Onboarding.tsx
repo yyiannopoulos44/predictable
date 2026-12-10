@@ -85,7 +85,7 @@ const STEPS: Step[] = [
         we <em className="italic">guess</em> your day.
       </>
     ),
-    body: 'Three predictions, each with a confidence and the reason behind it. Nothing is hidden from you.',
+    body: 'Three predictions, each with a confidence and the reason behind it.',
     figure: PredictionPreview,
   },
   {
@@ -96,7 +96,7 @@ const STEPS: Step[] = [
         prove us <em className="italic">wrong</em>.
       </>
     ),
-    body: 'Check in at the end of the day. Breaking a prediction the model was sure about counts for more.',
+    body: 'Check in at the end of the day. Breaking a prediction it was sure about counts for more.',
     figure: VerdictPreview,
   },
   {
@@ -107,7 +107,7 @@ const STEPS: Step[] = [
         if you need a <em className="italic">push</em>.
       </>
     ),
-    body: 'Small nudges out of your routine. Tell us what you think of them and the list rearranges itself.',
+    body: 'Small nudges out of your routine. React to them and the list rearranges itself.',
     figure: QuestPreview,
   },
 ]

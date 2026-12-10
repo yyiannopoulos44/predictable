@@ -137,9 +137,8 @@ export function Crew() {
           Crew
         </h1>
         <p className="mt-2 text-[14px] leading-relaxed text-muted">
-          Where you all stand, this week&rsquo;s challenge, and what people
-          chose to show. You climb the board with the week&rsquo;s quests —
-          ten a day for everybody, whatever their day holds.
+          Where you all stand, this week&rsquo;s challenge, and what
+          people chose to show.
         </p>
       </header>
 
@@ -164,8 +163,8 @@ export function Crew() {
 
       {mine.length === 0 && (
         <p className="rounded-xl border border-border bg-surface px-3.5 py-2.5 text-[12px] leading-relaxed text-muted">
-          You have nothing up today. Finish a side quest, add the photo, and
-          decide whether it goes here.
+          Nothing up today. Finish a quest, add the photo, and decide if
+          it comes here.
         </p>
       )}
 
@@ -210,8 +209,8 @@ export function Crew() {
       )}
 
       <p className="mt-auto pt-2 text-center text-[12px] leading-relaxed text-muted">
-        These people are invented for the project, and so are their pictures
-        and their numbers. Nobody is being compared to anybody real.
+        These people are invented, and so are their pictures and their
+        numbers.
       </p>
     </div>
   )

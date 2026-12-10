@@ -85,8 +85,8 @@ export function ColdStart({ onDone, onBack }: Props) {
           <div className="mt-6 space-y-4">
             {summary.moved.length === 0 ? (
               <p className="text-[14px] leading-relaxed text-muted">
-                Nothing moved far enough to show. The model starts from your
-                answers alone, and the first few days will do the rest.
+                Nothing moved far enough to show. The model starts from
+                your answers alone.
               </p>
             ) : (
               summary.moved.map((m) => {
@@ -136,9 +136,8 @@ export function ColdStart({ onDone, onBack }: Props) {
               Ten quick ones
             </h1>
             <p className="mt-2 text-[14px] leading-relaxed text-muted">
-              Real side quests from the app. Say whether each one sounds like
-              you — swipe the card, or use the buttons. Nothing here commits
-              you to anything.
+              Real quests from the app. Does each one sound like you?
+              Nothing here commits you to doing them.
             </p>
           </div>
 
