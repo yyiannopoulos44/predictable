@@ -1213,6 +1213,15 @@ photographs is the last thing that should be trusted to.
   next to a week with four of today's points in it. `dayPointsLive` is the
   session's view and feeds the record; `dayPoints` is what the week counts,
   and it is what every screen prints.
+- **Trusting the record means bounding it.** `pointsIn` reading the
+  report's own figure is right, and it moved the arithmetic onto untrusted
+  JSON: while the week re-added the quest list it was bounded by it, and
+  afterwards `"points": 999` in localStorage was 999 on the board, a
+  negative `outOf` printed "0 of -10", and one `NaN` turned the whole week
+  into one. The validator bounds every number it keeps — nothing negative,
+  nothing infinite, no day paying more than it asked for, no predictability
+  outside 0 to 100. A number that cannot be true of a day is not one this
+  app will print.
 - **A fraction comes from one side of the day.** `got` and `of` are
   printed next to each other and read as one number, so pairing what the
   record remembers with what the live day asked for gives "4 of 0" — a day

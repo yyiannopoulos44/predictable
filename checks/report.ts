@@ -247,3 +247,28 @@ assert('a quest list may still be empty', isReport({ ...whole, quests: [] }))
 for (const missing of ['day', 'filedAt', 'predictability', 'points', 'defied', 'total'])
   assert(`one with no ${missing} is dropped`, !isReport({ ...whole, [missing]: undefined }))
 assert('and anything that is not an object', !isReport('a report') && !isReport(null))
+
+/*
+ * And the numbers are bounded, not only typed.
+ *
+ * They did not need to be while the week re-added the report's quest list
+ * and was bounded by it. Now that `pointsIn` reads the record's own figure,
+ * `"points": 999` in localStorage is 999 on the board, a negative `outOf`
+ * prints "0 of -10", and one NaN turns the whole week into one. A number
+ * that cannot be true of a day is not a number this app will print.
+ */
+for (const points of [-5, 11, 999, NaN, Infinity, -Infinity])
+  assert(`points of ${points} is dropped`, !isReport({ ...whole, points }))
+for (const outOf of [-10, 11, 1e9, NaN, Infinity])
+  assert(`an outOf of ${outOf} is dropped`, !isReport({ ...whole, outOf }))
+for (const predictability of [-1, 101, NaN, Infinity])
+  assert(`a predictability of ${predictability} is dropped`, !isReport({ ...whole, predictability }))
+
+assert('points may equal what the day asked for', isReport({ ...whole, points: 10, outOf: 10 }))
+assert('a day that paid nothing is a day', isReport({ ...whole, points: 0 }))
+assert(
+  'a short day is a day, and still cannot overpay',
+  isReport({ ...whole, points: 7, outOf: 7 }) && !isReport({ ...whole, points: 8, outOf: 7 }),
+)
+assert('more defied than there were predictions is dropped', !isReport({ ...whole, defied: 4, total: 3 }))
+assert('and a filedAt that is not a time', !isReport({ ...whole, filedAt: NaN }))

@@ -1,3 +1,4 @@
+import { DAY_WORTH } from '../services'
 import type { DailyReport } from '../services'
 
 const KEY = 'predictable.reports'
@@ -68,18 +69,28 @@ function write(reports: DailyReport[]): void {
  * was wrong and nothing on screen could have told the user why. The bets'
  * validator drops a phase 11 bet for the same reason: a record that cannot
  * answer the question is worse than no record.
+ *
+ * The numbers are bounded here as well as typed, which they did not need
+ * to be while the week re-added the quest list and was bounded by it. Now
+ * that `pointsIn` reads the record's own figure, `"points": 999` in
+ * localStorage is 999 on the board, a negative `outOf` prints "0 of -10",
+ * and one `NaN` turns the whole week into one. A number that cannot be
+ * true of a day is not a number this app will print.
  */
+const dayNumber = (value: unknown, max: number): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= max
 export function isReport(value: unknown): value is DailyReport {
   if (typeof value !== 'object' || value === null) return false
   const v = value as Partial<DailyReport>
   return (
     typeof v.day === 'string' &&
     typeof v.filedAt === 'number' &&
-    typeof v.predictability === 'number' &&
-    typeof v.points === 'number' &&
-    typeof v.outOf === 'number' &&
-    typeof v.defied === 'number' &&
-    typeof v.total === 'number' &&
+    Number.isFinite(v.filedAt) &&
+    dayNumber(v.predictability, 100) &&
+    dayNumber(v.outOf, DAY_WORTH) &&
+    dayNumber(v.points, v.outOf) &&
+    dayNumber(v.total, Number.MAX_SAFE_INTEGER) &&
+    dayNumber(v.defied, v.total) &&
     Array.isArray(v.predictions) &&
     Array.isArray(v.quests) &&
     v.quests.every(
