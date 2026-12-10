@@ -23,8 +23,10 @@ of a network call.
 
 A fourth joined in phase 11: **the friend forecaster**, which reads how likely
 one of the crew is to finish a given quest. It is the only reading in the app
-the user is asked to put something behind, because the bets' odds come
-straight off it.
+the user is asked to put something behind. Phase 12 gave it a second job:
+every crew member's week on the leaderboard is drawn from it, by the same
+draw the bets resolve with, so the board and a bet about the same quest
+cannot come back with different answers.
 
 Every one of them is mocked today, but they live behind the interfaces in
 `services/types.ts` so a real model can replace them without touching a single
@@ -50,9 +52,12 @@ How the numbers work:
   between renders — only feedback moves it. The first three places are then
   reshuffled to span categories, so score order holds from index 3 on, not
   from index 0.
-- **Points are separate from predictability.** Only a break scores, worth the
-  confidence the model had; backing it up pays half as much again.
-  Predictability is about the model being right and proof never touches it.
+- **Points are separate from predictability.** They come from the quests, ten
+  a day whatever the day holds, and a bet can move them. Predictability is
+  about the model being right; nothing the user earns or bets touches it, and
+  proof never has. *Until phase 12 the points were a break's own confidence,
+  with proof paying half as much again. That half of the rule is gone; the
+  half that mattered is the one still standing.*
 
 ## Stack
 
@@ -206,12 +211,15 @@ Thirteen changes from a round of user testing. Each landed as its own commit.
 - [x] **3. Quests linked to predictions** — `breaks` on every quest, "Break
       it with" on prediction cards, and aim factored into the ranking.
 - [x] **4. Proof at check-in** — photo, note or a witness, optional, worth
-      half as much again in points.
+      half as much again in points. *The multiplier went in phase 12, when
+      points became the quests'. Proof still backs the break up and still
+      cannot move the score.*
 - [x] **5. The score explained** — "How is this calculated?" on Today and
       Results, with a worked example; Today says when to check in.
 - [x] **6. Forty-two quests** — seven per category.
 - [x] **7. Variety rules** — "fewer" removes, "done" rests for seven days,
-      the top three span categories, eight shown at a time.
+      the top three span categories, eight shown at a time. *Phase 12
+      replaced the eight with the day: two to five quests adding up to ten.*
 - [x] **8. Sharing is a decision** — per-quest switch and a standing choice,
       both off by default.
 - [x] **9. Crew without scores** — only what people shared. *Reversed in
@@ -323,8 +331,8 @@ Rules this phase adds:
 
 Two changes. At the end of a scored day, Results offers **Submit your daily
 report**. `collectReport` gathers the day — every prediction with its verdict,
-confidence, kind of proof and follow-up answer; the eight quests the model put
-in front of the user and every quest they actually did, with their reaction and
+confidence, kind of proof and follow-up answer; the day's quests and every
+quest they actually did, with what each was worth, their reaction and
 whether they shared it — and `reportStore.upload` writes it to
 `predictable.reports`, which no screen ever reads back. Day by day that is the
 profile the recommender is meant to grow on.
@@ -841,12 +849,155 @@ bet.
   was wrong on either side, which is the kind of bug the sample data is
   arranged to produce.
 
+## Phase 12 — the day is worth ten
+
+The points had never been worth anything. They came off each broken
+prediction's confidence, with proof adding half as much again, which meant a
+day was worth whatever the model happened to be sure about that morning and
+a week was worth nothing in particular. Then phase 10 put a board in front of
+them. A number nobody can state the ceiling of is not something to rank
+people on, and the user's answer was to give the day one: **however many
+quests a day holds, the day is worth ten, collected over the week.**
+
+Three decisions came with it, all the user's:
+
+1. **The board ranks the week's points**, reversing phase 10's "less
+   predictable is higher". The predictability is still printed, and is now
+   the one number up there that cannot be hidden and is not sorted on.
+2. **The bets are played for quest points** rather than for a float: the
+   quest's own worth to the friend it is about, won or lost in full.
+3. **The Quests screen shows the day's quests**, not eight suggestions.
+
+### What a quest is worth
+
+Every quest in the pool carries a `worth` of 2 to 5, authored beside it. It
+is the quest's difficulty and nothing else — not its category, not how well
+it fits this user, not how much the model would like them to do it.
+
+- **The worth is a property of the quest, not of the ranking.** The hardest
+  tier pays most whoever is offered it; a quest that fits you perfectly pays
+  what it pays anybody. The ranking decides what you are *shown*, which is
+  already its whole job, and letting it also decide what you are *paid* would
+  quietly make the recommender a scoring system.
+- **The pool has to be able to make a day.** Seven multisets of {2,3,4,5}
+  sum to ten in two to five parts, and a day is one of them. If the pool ran
+  short of a worth the day's shape would be unbuildable and the arithmetic
+  would fail silently — so a check holds that every shape can be filled from
+  the pool as it stands, not merely that the shapes exist.
+
+### The day that adds up to ten
+
+`questsForDay` takes the ranked list and cuts it to a day: a shape is chosen
+by a **seeded order over all seven shapes**, and the first one the ranked
+quests can fill is the day. Not the first shape that happens to fit, which
+would be an index into whatever is available and would move when something
+unrelated moved — the same lesson the group challenge learned in phase 9 and
+the bets learned in phase 11.
+
+- **The day is worth ten whatever shape it takes.** Two quests of five or
+  five quests of two: a day the user finishes is ten either way. That is what
+  makes a week comparable with another week and one person's board row
+  comparable with another's.
+- **A finished quest does not free up its slot.** This was the bug the check
+  suite found, and it was a real one: a done quest rests for a week, so the
+  pool it left behind refilled its place and the day asked for ten *again* —
+  unlimited points for anybody who finished early. The day is now anchored to
+  the morning's list, and the only things carried forward from the live state
+  are the two reactions that mean *not this one*. Restoring the old behaviour
+  breaks eight hundred and forty properties.
+- **The day holds still while you read it.** Reacting to a quest, liking one,
+  finishing one: none of them reshuffles what today is worth. A number that
+  changed while the user was looking at it would be unarguable, which is the
+  opposite of everything else here.
+
+### The week, and what the board ranks
+
+`weekPointsFrom` derives the week from the filed reports plus today, live. It
+is a week rather than a running total because that is what the points are
+for: a board that ranked an all-time pile would be unclimbable by anybody who
+joined late, and a week resets on Monday for everybody.
+
+- **An unfiled past day asked for ten and paid nothing.** The alternative —
+  leaving it out of the denominator — would make a week of four lived days
+  look identical to a perfect week, and the one number the user most needs to
+  see is the gap.
+- **The crew get a week the only way they honestly can.** Each member is
+  given a day of quests by the same `dayFrom`, and whether they did each one
+  is drawn from `friendForecaster` through the bets' own `outcomeFor`. So the
+  board, the bet card and the crew screen cannot come back with different
+  answers about the same person on the same day, and the percentage on a bet
+  card stays a true statement about the thing it describes.
+- **A day counts for the crew once it has resolved**, by the same evening
+  minute the bets use. Marina's today is as unfinished as the user's.
+- **The streak is still printed and still not sorted on.** Phase 10's rule
+  survives its own reversal: what ranks is the points, and what the board
+  refuses to rank is the turning up.
+
+### The bets, in quest points
+
+The odds are gone. So are the stake, the float, the balance and the ledger.
+A bet is now played for **what the quest pays the friend it is about**: read
+them right and you take that number, read them wrong and the same number
+comes off you, and it costs them nothing either way.
+
+- **The quest comes off their day, not the user's list.** A quest that was
+  never put to Despina pays Despina nothing whatever she does, and the
+  sentence on the card would be false. This also puts the bet out of the
+  user's reach entirely: turning down any quest in the pool — or all
+  forty-eight — leaves today's bet exactly where it was.
+- **It is only asked where the model is unsure**, between 35% and 65%. A
+  symmetric payout makes agreeing with the app correct at every other
+  reading, and an app that pays people to trust it is arguing the opposite of
+  everything else in this project. Some bet days now find nothing in the band
+  and carry no bet at all; the check holds that this happens *and* that most
+  days still carry one, because a rule the sample data can never exercise is
+  indistinguishable from a comment.
+- **Ten is the ceiling for the quests, not for the week.** A won bet goes on
+  top and a lost one comes off, so the user is the only person in the app
+  whose week can pass seventy or fall below nothing — they are the only one
+  who can bet. The board says so rather than leaving the odd row out to be
+  worked out.
+- **`short` is gone with the stake.** With nothing held back there is nothing
+  to be short of, and a week in the red is a week, not a locked door.
+- **The terms still go in with the choice.** `worth` replaces `odds` in the
+  stored bet for exactly the reason the odds were there: a later build with a
+  reweighed pool must not be able to re-price a bet somebody already placed.
+  Bets stored by phase 11 do not satisfy the validator and are dropped on
+  load, which is what that validator is for.
+
+### What moved on screen
+
+- **The quest badge is what it pays**, where the rank used to be. The rank
+  was the recommender showing its work, and it had a screen of its own for
+  that; the number on a card the user is deciding about should be the number
+  that decides it.
+- **One card on You.** The float, the ledger and the separate points panel
+  are one week: the total, the days as bars, what the quests paid, what the
+  bets did to it, and the bets themselves. Two cards about one week is two
+  places for the arithmetic to disagree.
+- **Each side of a bet prints its own half of the price.** The price is the
+  same number on both buttons now, and two identical sub-lines read as a
+  rendering mistake rather than as symmetry, so one says "+4 if they do" and
+  the other "+4 if they don't".
+- **Quests shows the day, and says what it is worth.** "Today pays 10 · 4 so
+  far" at the top, and a finished quest keeps a one-line receipt rather than
+  a full card, because what is left to decide about it lives under Done
+  today.
+
+### Where the clock lives now
+
+`betClock.ts` is new and holds nothing but the bets' timetable. The crew's
+week needs the evening minute to know whether a day has answered, and the
+bets need the crew's draw: neither module should have to import the other, so
+the clock came out and `outcomeFor` went to the crew, which is whose draw it
+is.
+
 ## The checks
 
 `npm run check` bundles `checks/run.ts` with esbuild and runs it on node. No
 test framework: each file states properties about the services out loud and
 the harness counts them, so the output reads as an argument rather than as a
-list of green ticks. Twenty-eight checks, a little over fifteen thousand
+list of green ticks. Thirty-two checks, a little over twenty-seven thousand
 properties. The bundle is ESM rather than CJS so a check file can use
 top-level await: `PhotoReviewer.review` is async, and a suite that could only
 reach synchronous services would quietly stop covering it the day a real
@@ -865,15 +1016,19 @@ liked         a like hides the quest and brings it back unpredictably
 links         every id that points at something points at something real
 peers         the peer line is said only where two of them did it
 photo         what the reviewer can honestly check, and what it cannot
-proof         points, the multiplier, and proof never touching predictability
+proof         what proof is allowed to touch, which is nothing but the badge
 quests        the pool itself: tags, gates, templates, categories
 reading       the model's three claims, each one correctable
 report        the day collected, and what it deliberately drops
 badge         a run is shown because its owner chose to, and ranks nobody
-board         less predictable is higher, and the streak ranks nobody
+board         the week's points rank, and neither the streak nor the reading
 challenge     the group challenge: all four readings, each one true
 forecast      reading a friend, and whether the data can price a bet at all
-bets          the schedule, the book, the draw, and the balance behind it
+bets          the schedule, the band, the draw, and the week behind it
+worth         what each quest is worth, and that the day can always be made
+day           the day that adds up to ten, and holds still while you read it
+points        ten a day, from the quests and from nothing else
+crew points   everybody's ten-point day, drawn from the reading of them
 sharing       off by default, and no photo in the filed report
 streak        what counts as turning up, and that the number can fall
 variety       the head spans categories, the tail is score order
@@ -926,7 +1081,7 @@ Rules the suite is built on:
 ```bash
 npm install
 npm run dev              # http://localhost:5173
-npm run check            # the check suite: 28 checks over the services
+npm run check            # the check suite: 32 checks over the services
 npm run build            # tsc -b && vite build  -> dist/
 npm run build:standalone # one self-contained HTML -> Predictable.html
 ```

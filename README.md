@@ -18,7 +18,7 @@ npm run build   # type-check and bundle into dist/
 ```
 
 ```bash
-npm run check   # the check suite: 28 checks over the services
+npm run check   # the check suite: 32 checks over the services
 ```
 
 ### A copy that opens by double-click
@@ -58,6 +58,8 @@ profile. React to one and the list reorders in front of you — the app says
 where the quest moved to and why — and the underlying profile shifts with it,
 which you can watch on the You screen. Turning one down removes it; finishing
 one rests it for a week; the top three always span different categories.
+What you are shown is a day rather than a list: two to five quests whose
+worths add up to ten, however hard they are.
 
 **The two are joined.** Every quest names the predictions it breaks, so a
 prediction card suggests one and a quest says which of today's guesses it is
@@ -76,7 +78,7 @@ printed rather than quietly passed.
 **The friend forecaster.** How likely one of your crew is to finish a given
 quest, read from what they have done, what their day revolves around, and how
 far the quest breaks a routine. It shows its working like a prediction does,
-and the bets are priced off it.
+and both the bets and everybody's week on the board are drawn from it.
 
 All four sit behind interfaces in `src/services/types.ts`. Swapping in a real
 model is a change in one file and no screen knows.
@@ -90,15 +92,22 @@ model is a change in one file and no screen knows.
   it and you earn a day off: no quests, and your run holds anyway.
 - **One thing a week put to the whole crew**, chosen by reading where you all
   stand — who has done it, who has not, whose part of the day it is.
-- **A leaderboard you climb by being hard to read.** Less predictable is
-  higher. Everyone's run is printed on it and nothing is ranked by it.
+- **Ten points a day, collected over the week.** Every day is worth ten
+  between its quests, whether it holds two of them or five, so one week is
+  comparable with the next and one person's week with anybody else's.
+- **A leaderboard of the week's points.** How predictable the model finds
+  each of you is printed beside your name — the one number up there that
+  cannot be hidden and is not what the board sorts on. Everyone's run is
+  printed too, and nothing is ranked by it.
 - **Bets, two or three times a week.** Will one of your crew finish one of
-  today's quests? The odds are `1/p` on the forecaster's reading, so the two
-  sides add up to one chance and the app takes no cut. Twenty points a bet out
-  of a float of a hundred, and backing the obvious pays what the obvious is
-  worth. Nobody can tell you what an invented friend did, so the result is
-  drawn from that same percentage — which is the only arrangement in which the
-  number on the card is true of the thing it describes.
+  *their* quests today? It pays what that quest pays them, and costs you the
+  same if you read them wrong, while costing them nothing either way. The app
+  only asks where its own reading is near a coin toss: with a payout that
+  even, agreeing with the model anywhere else would be free points, and an
+  app that pays you to trust it is arguing the opposite of this one. Nobody
+  can tell you what an invented friend did, so the result is drawn from that
+  same percentage — the only arrangement in which the number on the card is
+  true of the thing it describes.
 
 Nothing claims to have been sent anywhere. There is no server: a bet's
 notification is the card itself with the time it would have been sent on it,
@@ -131,8 +140,8 @@ compute.
 
 ## The checks
 
-`npm run check` runs twenty-eight checks over the services: a little over
-fifteen thousand properties, with no test framework. Each one states something
+`npm run check` runs thirty-two checks over the services: a little over
+twenty-seven thousand properties, with no test framework. Each one states something
 the app is supposed to be true of and walks the real sample data looking for a
 case where it is not — including properties about the data itself, because a
 feature nothing in the sample data can trigger is indistinguishable from a
